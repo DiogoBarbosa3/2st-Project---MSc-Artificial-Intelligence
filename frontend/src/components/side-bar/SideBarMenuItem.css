@@ -1,0 +1,22 @@
+.menu {
+    list-style-type: none;
+    padding: 0;
+    width: 100%;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    gap: 15px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.menu-item:hover {
+    background-color: #34495e;
+}
+
+.icon {
+    font-size: 1.5rem;
+}

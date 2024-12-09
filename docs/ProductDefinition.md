@@ -5,7 +5,7 @@
 The product aims to act as a backoffice web application for the automated and AI assisted
 scheduling of employees shifts in retail stores, according to the store's needs and the employees
 preferences and restrictions. The application will also leverage the prediction capabilities to allow
-the managers to make predictions about the store's demand separately of the scheduling process.
+the managers to anticipate the store's demand separately of the scheduling process.
 
 For the store's needs, the application will take into account the stores' predicted demand based on
 historical data.
@@ -21,7 +21,7 @@ and the employees preferences and restrictions
 - Allow the manager to make predictions about the store's demand separately of the scheduling process
 
 ## Notes:
-As for the MVP, the application will generate the schedules for all stores at the same time, in the future
+As for the MVP, the application will generate the schedules, of a given week, for all stores at the same time, in the future
 it could be considered to generate per area of stores. 
 
 That, and other performance improvements, will be considered in the future versions of the product, as well
@@ -58,16 +58,19 @@ and the employees preferences and restrictions.
 
 The input file format for the scheduling module will be a CSV file with the following columns:
 
-**EmployeeID ; WeeklyHours ; StoreIDs ; SlotRestrictions ; SlotPreferences ; StorePreferences ; Priority**
+| EmployeeID | WeeklyHours | StoreIDs  | SlotRestrictions | SlotPreferences | StorePreferences | Priority |
+|------------|-------------|-----------|-------------------|-----------------|------------------|----------|
+| 1235       | 32          | 1,2,3     | 0-3,4,5-1        | 1,2,3-1         | 2                | 1        |
+
 
 Where:
 - **EmployeeID**: The employee's ID
 - **WeeklyHours**: The number of hours the employee must work in a week 
 (must be a multiple of 4, ranging from 20 to 40)
-- **StoreIDs**: The IDs of the stores the employee can work
-- **SlotRestrictions**: The slots the employee can't work (WEEKDAY-SLOT or WEEKDAY, e.g. 0-1)
-- **SlotPreferences**: The slots the employee prefers to work (WEEKDAY-SLOT or WEEKDAY, e.g. 0-1)
-- **StorePreferences**: The stores the employee prefers to work (by ID)
+- **StoreIDs**: The IDs of the stores the employee can work, seperated by comma
+- **SlotRestrictions**: The slots the employee can't work (WEEKDAY-SLOT or WEEKDAY, e.g. 0-1), seperated by comma
+- **SlotPreferences**: The slots the employee prefers to work (WEEKDAY-SLOT or WEEKDAY, e.g. 0-1), seperated by comma
+- **StorePreferences**: The stores the employee prefers to work (by ID), seperated by comma
 - **Priority**: The employee's priority in the scheduling process (1 to 5)
 
 ## Architecture

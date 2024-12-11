@@ -26,6 +26,7 @@ class ShiftSchedulerCommons:
         :return:
             float: The fitness score of the individual.
         """
+
         pass
 
     @staticmethod

@@ -1,5 +1,6 @@
 from ..domain.Employee import Employee
 
+
 class ShiftSchedulerCommons:
     @staticmethod
     def create_individual() -> list[Employee]:
@@ -13,14 +14,15 @@ class ShiftSchedulerCommons:
         pass
 
     @staticmethod
-    def evaluate_fitness(individual) -> float:
+    def evaluate_fitness(individual: list[Employee], stores_ideal_employee_number) -> float:
         """
         Evaluate the fitness of an individual.
 
-        Args:
+        :param:
             individual (list): The individual to evaluate.
+            stores_ideal_employee_number (StoresIdealEmployeeNumber): The ideal number of employees by store and slot.
 
-        Returns:
+        :return:
             float: The fitness score of the individual.
         """
         pass
@@ -30,7 +32,9 @@ class ShiftSchedulerCommons:
         """
         Mutate an individual, by changing the stores assigned to the slots of the Employee's schedule.
 
-        mutation_rate (float): Probability of mutation for each slot.
+        Args:
+            individual (list): The individual to mutate.
+            mutation_rate (float): Probability of mutation for each slot.
 
         Returns:
             list: The mutated individual.

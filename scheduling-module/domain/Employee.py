@@ -4,14 +4,14 @@ class Employee:
 
     def __init__(self, employee_id, weekly_hours, store_ids, slot_restrictions, slot_preferences, store_preferences,
                  priority):
-        self.employee_id = employee_id # Unique identifier
-        self.weekly_hours = weekly_hours # Number of hours the employee must work per week
-        self.store_ids = store_ids # List of store_ids strings
-        self.slot_restrictions = slot_restrictions # List of slots strings
-        self.slot_preferences = slot_preferences # List of slots strings
-        self.store_preferences = store_preferences # List of store_ids strings
-        self.priority = priority # Value between 1 and 5 (5 is the highest priority)
-        self.schedule = {} # Key: WEEKDAY-SLOT, Value: store_id
+        self.employee_id = employee_id  # Unique identifier
+        self.weekly_hours = weekly_hours  # Number of hours the employee must work per week
+        self.store_ids = store_ids  # List of store_ids strings
+        self.slot_restrictions = slot_restrictions  # List of slots strings
+        self.slot_preferences = slot_preferences  # List of slots strings
+        self.store_preferences = store_preferences  # List of store_ids strings
+        self.priority = priority  # Value between 1 and 5 (5 is the highest priority)
+        self.schedule = {}  # Key: WEEKDAY-SLOT, Value: store_id
 
     def __repr__(self):
         return f"Employee({self.employee_id}, Schedule: {self.schedule})"

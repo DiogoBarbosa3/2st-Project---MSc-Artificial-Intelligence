@@ -1,16 +1,16 @@
 class StoresIdealEmployeeNumber:
-	def __init__(self):
-		# Key: STORE-WEEKDAY-SLOT, Value: ideal number of employees
-		self.idealEmployeesNumberByStoreAndSlot = {}
+    def __init__(self):
+        # Key: STORE-WEEKDAY-SLOT, Value: ideal number of employees
+        self.idealEmployeesNumberByStoreAndSlot = {}
 
-	def add_value(self, key, num_employees):
-		self.idealEmployeesNumberByStoreAndSlot[key] = num_employees
+    def add_value(self, key, num_employees):
+        self.idealEmployeesNumberByStoreAndSlot[key] = num_employees
 
-	def get_ideal_employees_number_by_store_and_slot(self, key):
-		return self.idealEmployeesNumberByStoreAndSlot[key]
+    def get_ideal_employees_number_by_store_and_slot(self, key):
+        return self.idealEmployeesNumberByStoreAndSlot[key]
 
-	def __repr__(self):
-		return f"StoresIdealEmployeeNumber({self.idealEmployeesNumberByStoreAndSlot})"
+    def __repr__(self):
+        return f"StoresIdealEmployeeNumber({self.idealEmployeesNumberByStoreAndSlot})"
 
 
 # TEMPORARY EXAMPLE OF USAGE

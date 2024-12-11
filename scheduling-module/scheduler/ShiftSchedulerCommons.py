@@ -1,22 +1,23 @@
-from ..domain.Employee import Employee
+from ..domain.EmployeeSchedule import EmployeeSchedule
+from ..domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 
 
 class ShiftSchedulerCommons:
     @staticmethod
-    def create_individual() -> list[Employee]:
+    def create_individual(employees_scheduling_data: list[EmployeeSchedule]) -> list[EmployeeSchedule]:
         """
         Create an individual for the population.
         An individual represents a list of employees where each employee has a schedule assigned.
 
-        Returns:
-            list: The list of employees with their schedules.
+        :return: employees (list): The list of employees with their schedules.
         """
         pass
 
     @staticmethod
-    def evaluate_fitness(individual: list[Employee], stores_ideal_employee_number) -> float:
+    def evaluate_fitness(individual: list[EmployeeSchedule],
+                         stores_ideal_employee_number: StoresIdealEmployeeNumber) -> float:
         """
-        Evaluate the fitness of an individual.
+        Evaluate the fitness of an individual, according to the hard and soft restrictions.
 
         :param:
             individual (list): The individual to evaluate.
@@ -28,7 +29,7 @@ class ShiftSchedulerCommons:
         pass
 
     @staticmethod
-    def mutate_individual(individual, mutation_rate) -> list[Employee]:
+    def mutate_individual(individual : list[EmployeeSchedule], mutation_rate: float) -> list[EmployeeSchedule]:
         """
         Mutate an individual, by changing the stores assigned to the slots of the Employee's schedule.
 
@@ -42,7 +43,7 @@ class ShiftSchedulerCommons:
         pass
 
     @staticmethod
-    def crossover_individuals(parent1, parent2) -> list[Employee]:
+    def crossover_individuals(parent1: list[EmployeeSchedule], parent2: list[EmployeeSchedule]) -> list[EmployeeSchedule]:
         """
         Perform crossover between two parent individuals.
 

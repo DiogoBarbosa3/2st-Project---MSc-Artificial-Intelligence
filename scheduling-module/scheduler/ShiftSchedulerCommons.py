@@ -40,25 +40,60 @@ class ShiftSchedulerCommons:
         # The number of employees assigned to each slot
         employees_by_slot = {}
 
+        # Distinct slots by store that have at least one employee assigned
+        slots_with_employees = set()
+
+        # All stores
+        stores = set()
+
         for employee in solution:
 
             # Ensure that the employee schedule respects the defined work hours
             if len(employee.schedule) != (employee.weekly_hours // 4):
                 return ShiftSchedulerCommons.INVALID_SOLUTION_SCORE
 
+            # Store and slot assigned to an employee in a given day
+            store_by_day = {}
+
+            # Number of slots assigned to an employee in a given day
+            slots_by_day = {}
+
             for slot_in_day, store_id in employee.schedule.items():
 
-                # Enforce hard store ids restrictions
+                # Split the week day and the slot
+                week_day = slot_in_day.split('-')[0]
+
+                # Enforce store ids restriction - hard
                 if store_id not in employee.store_ids:
                     return ShiftSchedulerCommons.INVALID_SOLUTION_SCORE
 
-                # Enforce hard slot restrictions
+                # Enforce unique store by day restriction - hard
+                if week_day not in store_by_day:
+                    store_by_day[week_day] = store_id
+                elif store_by_day[week_day] != store_id:
+                    return ShiftSchedulerCommons.INVALID_SOLUTION_SCORE
+
+                # Enforce at most two work slots per day
+                if week_day not in slots_by_day:
+                    slots_by_day[week_day] = 1
+                else:
+                    slots_by_day[week_day] += 1
+                    if slots_by_day[week_day] > 2:
+                        return ShiftSchedulerCommons.INVALID_SOLUTION_SCORE
+
+                # Enforce slot restriction - hard
                 if slot_in_day in employee.slot_restrictions:
                     return ShiftSchedulerCommons.INVALID_SOLUTION_SCORE
 
+                # Update the stores set
+                stores.add(employee.store_ids)
+
+                # Update the occupied slots set
+                slots_with_employees.add(slot_in_day)
+
                 # Reward respected store preferences
                 if (len(store_id) > 1) and (
-                    len(employee.store_preferences) < len(employee.store_ids)
+                        len(employee.store_preferences) < len(employee.store_ids)
                 ):
                     # TODO: Think about this calculation
                     solution_fitness += 0.0
@@ -74,9 +109,12 @@ class ShiftSchedulerCommons:
                 else:
                     employees_by_slot[slot_in_day] += 1
 
-            # Ensure that each slot has at least one employee and apply penalties to stores with more employees than needed
+        # Ensure that each slot has at least one employee
+        if len(stores) * 7 * 4 != len(slots_with_employees):
+            return ShiftSchedulerCommons.INVALID_SOLUTION_SCORE
 
-            print(employee)
+        # TODO: Apply penalties to stores with more employees than needed
+
         return 0
 
     @staticmethod

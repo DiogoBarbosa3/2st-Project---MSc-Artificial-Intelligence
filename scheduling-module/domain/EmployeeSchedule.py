@@ -2,11 +2,19 @@ class EmployeeSchedule:
     # Define a constant
     NO_STORE_ASSIGNED = -1
 
-    def __init__(self, employee_id: int, weekly_hours: int, store_ids: list[str], slot_restrictions: list[str],
-                 slot_preferences: list[str],
-                 store_preferences: list[str]):
+    def __init__(
+        self,
+        employee_id: int,
+        weekly_hours: int,
+        store_ids: list[str],
+        slot_restrictions: list[str],
+        slot_preferences: list[str],
+        store_preferences: list[str],
+    ):
         self.employee_id = employee_id  # Unique identifier
-        self.weekly_hours = weekly_hours  # Number of hours the employee must work per week
+        self.weekly_hours = (
+            weekly_hours  # Number of hours the employee must work per week
+        )
         self.store_ids = store_ids  # List of store_ids strings
         self.slot_restrictions = slot_restrictions  # List of slots strings
         self.slot_preferences = slot_preferences  # List of slots strings

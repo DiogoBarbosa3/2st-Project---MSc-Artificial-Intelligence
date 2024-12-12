@@ -4,8 +4,11 @@ from ..domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 
 
 class GeneticShiftScheduler(IShiftScheduler):
-    def generate_schedule(self, employees: list[EmployeeSchedule], stores_ideal_employee_number: StoresIdealEmployeeNumber) -> \
-            list[EmployeeSchedule]:
+    def generate_schedule(
+        self,
+        employees: list[EmployeeSchedule],
+        stores_ideal_employee_number: StoresIdealEmployeeNumber,
+    ) -> list[EmployeeSchedule]:
         """
         Generate the optimal schedule using a genetic algorithm.
         This method is the orchestrator of the algorithm execution.

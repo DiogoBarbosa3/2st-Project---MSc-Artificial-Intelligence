@@ -1,6 +1,6 @@
 from IShiftScheduler import IShiftScheduler
-from ..domain.EmployeeSchedule import EmployeeSchedule
-from ..domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
+from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
+from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 
 
 class GeneticShiftScheduler(IShiftScheduler):

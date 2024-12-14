@@ -120,7 +120,7 @@ class EmployeeSchedule:
 
     def slots_by_day(self, weekday: int) -> list[str]:
         slots = []
-        for key, _ in self.schedule.items():
+        for key, _ in self.schedule.keys():
             if int(key.split("-")[0]) == weekday:
                 slots.append(key)
 

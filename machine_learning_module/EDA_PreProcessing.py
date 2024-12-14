@@ -4,8 +4,8 @@ import seaborn as sns
 
 # Ler o arquivo CSV e preparar os dados
 df = pd.read_csv("retailigence_dataset_2024.csv", sep=';')
-# print("\nData Types -INÍCIO\n")
-# df.info()
+print("\nData Types do Dataset Original\n")
+df.info()
 
 # Pre-Processamento
 df['actual_date'] = pd.to_datetime(df['actual_date'])
@@ -131,6 +131,6 @@ plt.legend(title='Tipo de Item e Loja', bbox_to_anchor=(1.05, 1), loc='upper lef
 plt.tight_layout()
 plt.show()
 
-# print("\nData Types - FIM\n")
-# df.info()
+print("\nData Types do Dataset Processado\n")
+df.info()
 

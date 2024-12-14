@@ -1,142 +1,8 @@
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 from scheduling_module.scheduler.SolutionCreator import SolutionCreator
+import json
+import time
 
-employeesT = [
-    EmployeeSchedule(
-        employee_id=1,
-        weekly_hours=40,
-        store_ids=["S1", "S2"],
-        slot_restrictions=["0-1", "2-3"],  # Cannot work Monday morning and Wednesday afternoon
-        slot_preferences=["3-1", "4-2"],  # Prefers Thursday afternoon and Friday morning
-        main_store="S1"
-    ),
-    EmployeeSchedule(
-        employee_id=2,
-        weekly_hours=20,
-        store_ids=["S2"],
-        slot_restrictions=["1-2"],  # Cannot work Tuesday afternoon
-        slot_preferences=["0-0", "3-0"],  # Prefers Monday early morning and Thursday early morning
-        main_store="S2"
-    ),
-    EmployeeSchedule(
-        employee_id=3,
-        weekly_hours=28,
-        store_ids=["S1"],
-        slot_restrictions=[],  # No restrictions
-        slot_preferences=["4-1"],  # Prefers Friday afternoon
-        main_store="S1"
-    ),
-    EmployeeSchedule(
-        employee_id=4,
-        weekly_hours=20,
-        store_ids=["S1"],
-        slot_restrictions=["0-2"],  # Cannot work Monday afternoon
-        slot_preferences=["0-3"],  # Prefers Monday evening
-        main_store="S1"
-    ),
-    # New employees to ensure coverage
-    EmployeeSchedule(
-        employee_id=5,
-        weekly_hours=40,
-        store_ids=["S1", "S2"],
-        slot_restrictions=["1-0"],  # Cannot work Tuesday early morning
-        slot_preferences=["2-1", "4-0"],  # Prefers Wednesday afternoon and Friday early morning
-        main_store="S2"
-    ),
-    EmployeeSchedule(
-        employee_id=6,
-        weekly_hours=40,
-        store_ids=["S2"],
-        slot_restrictions=["0-1", "2-0"],  # Cannot work Monday morning and Wednesday early morning
-        slot_preferences=["3-1", "4-2"],  # Prefers Thursday afternoon and Friday morning
-        main_store="S2"
-    ),
-    EmployeeSchedule(
-        employee_id=7,
-        weekly_hours=40,
-        store_ids=["S1", "S2"],
-        slot_restrictions=["3-3"],  # Cannot work Thursday evening
-        slot_preferences=["0-0", "4-1"],  # Prefers Monday morning and Friday afternoon
-        main_store="S1"
-    ),
-    EmployeeSchedule(
-        employee_id=8,
-        weekly_hours=40,
-        store_ids=["S1"],
-        slot_restrictions=["1-3"],  # Cannot work Tuesday evening
-        slot_preferences=["2-2", "3-0"],  # Prefers Wednesday morning and Thursday early morning
-        main_store="S1"
-    ),
-    EmployeeSchedule(
-        employee_id=9,
-        weekly_hours=20,
-        store_ids=["S2"],
-        slot_restrictions=["2-2"],  # Cannot work Wednesday morning
-        slot_preferences=["3-0", "4-3"],  # Prefers Thursday early morning and Friday evening
-        main_store="S2"
-    ),
-    EmployeeSchedule(
-        employee_id=10,
-        weekly_hours=20,
-        store_ids=["S1"],
-        slot_restrictions=["3-2"],  # Cannot work Thursday afternoon
-        slot_preferences=["0-2", "4-0"],  # Prefers Monday afternoon and Friday early morning
-        main_store="S1"
-    ),
-    EmployeeSchedule(
-        employee_id=11,
-        weekly_hours=28,
-        store_ids=["S2"],
-        slot_restrictions=[],  # No restrictions
-        slot_preferences=["1-0", "4-2"],  # Prefers Tuesday early morning and Friday morning
-        main_store="S2"
-    ),
-    EmployeeSchedule(
-        employee_id=12,
-        weekly_hours=28,
-        store_ids=["S1", "S2"],
-        slot_restrictions=[],  # No restrictions
-        slot_preferences=["0-1", "2-3"],  # Prefers Monday morning and Wednesday afternoon
-        main_store="S1"
-    ),
-    EmployeeSchedule(
-        employee_id=13,
-        weekly_hours=28,
-        store_ids=["S1"],
-        slot_restrictions=[],  # No restrictions
-        slot_preferences=["3-1", "4-0"],  # Prefers Thursday afternoon and Friday early morning
-        main_store="S1"
-    ),
-    EmployeeSchedule(
-        employee_id=14,
-        weekly_hours=20,
-        store_ids=["S1", "S2"],
-        slot_restrictions=["0-3"],  # Cannot work Monday evening
-        slot_preferences=["1-0", "4-2"],  # Prefers Tuesday early morning and Friday morning
-        main_store="S2"
-    ),
-    EmployeeSchedule(
-        employee_id=15,
-        weekly_hours=20,
-        store_ids=["S2"],
-        slot_restrictions=["2-0"],  # Cannot work Wednesday early morning
-        slot_preferences=["3-3", "4-1"],  # Prefers Thursday evening and Friday afternoon
-        main_store="S2"
-    ),
-    EmployeeSchedule(
-        employee_id=16,
-        weekly_hours=40,
-        store_ids=["S1"],
-        slot_restrictions=["0-0"],  # Cannot work Monday early morning
-        slot_preferences=["1-2", "3-0"],  # Prefers Tuesday afternoon and Thursday early morning
-        main_store="S1"
-    )
-]
-# Create a possible solution for the scheduling problem
-
-sol1 = SolutionCreator.create_solution(employeesT)
-sol2 = SolutionCreator.create_solution(employeesT)
-sol3 = SolutionCreator.create_solution(employeesT)
 
 def print_solution_temp(solution: list[EmployeeSchedule]):
     """
@@ -163,11 +29,11 @@ def print_solution_temp(solution: list[EmployeeSchedule]):
 
     # Pretty print the solution (for "S1" store only, as per your example)
     for store_id, slots in sorted_solution.items():
-        if store_id == "S1":  # You can modify this condition to print for other stores or all stores
-            print(f"Store: {store_id}")
-            for slot, employee_ids in slots.items():
-                print(f"Slot: {slot}, Employees: {employee_ids}")
-            print("\n")
+        print(f"Store: {store_id}")
+        for slot, employee_ids in slots.items():
+            print(f"Slot: {slot}, Employees: {employee_ids}")
+        print("\n")
+
 
 def has_more_than_max_shifts_in_any_day(employee):
     for day in range(7):
@@ -178,10 +44,12 @@ def has_more_than_max_shifts_in_any_day(employee):
         if shifts > employee.MAX_SHIFTS_PER_DAY:
             return True
 
+
 def works_in_non_assignable_store(employee):
     for key in employee.schedule.keys():
         if employee.schedule[key] not in employee.store_ids:
             return True
+
 
 def perform_major_checks(solution: list[EmployeeSchedule]):
     for employee in solution:
@@ -194,11 +62,37 @@ def perform_major_checks(solution: list[EmployeeSchedule]):
             print(f"\033[91mEmployee {employee} \n works in a non-assignable store \n\033[0m")
 
 
-#process_solution(sol1)
-#perform_major_checks(sol1)
+def load_employees_from_json(file_path: str) -> list[EmployeeSchedule]:
+    with open(file_path, 'r') as file:
+        data = json.load(file)
 
-#process_solution(sol2)
-#perform_major_checks(sol2)
+    employees = []
+    for emp_data in data:
+        employee = EmployeeSchedule(
+            employee_id=emp_data["employee_id"],
+            weekly_hours=emp_data["weekly_hours"],
+            store_ids=emp_data["store_ids"],
+            slot_restrictions=emp_data["slot_restrictions"],
+            slot_preferences=emp_data["slot_preferences"],
+            main_store=emp_data["main_store"]
+        )
+        employees.append(employee)
+    return employees
 
-#process_solution(sol3)
-#perform_major_checks(sol3)
+
+employeesLoaded = load_employees_from_json(
+    "/Users/gustavo.jorge/IdeaProjects/Meia/second-challenge-g4/scheduling_module/testing_files/employees_500.json")
+
+start_time = time.time()
+gen_size = 500
+for i in range(gen_size):
+    sol = SolutionCreator.create_solution(employeesLoaded)
+    perform_major_checks(sol)
+
+end_time = time.time()
+
+
+elapsed_time = end_time - start_time
+elapsed_time_ms = (end_time - start_time) * 1000
+print(f"Time taken to create a population of 100: {elapsed_time_ms:.2f} ms")
+

@@ -3,6 +3,7 @@ from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmploy
 
 
 class ShiftSchedulerCommons:
+
     @staticmethod
     def create_individual(
         employees_scheduling_data: list[EmployeeSchedule],
@@ -30,9 +31,7 @@ class ShiftSchedulerCommons:
         :return:
             float: The fitness score of the solution.
         """
-        for employee in solution:
-            print(employee)
-        return 0
+        pass
 
     @staticmethod
     def mutate_individual(

@@ -33,11 +33,9 @@ class SolutionEvaluator:
     @classmethod
     def valid_employees_schedule(cls, solution: List[EmployeeSchedule]) -> bool:
         for employee in solution:
-            if (
-                    not cls.valid_slots_assignment(employee)
+            if (not cls.valid_slots_assignment(employee)
                     or not employee.has_enough_week_shifts()
-                    or not cls.valid_stores_assignment(employee)
-            ):
+                    or not cls.valid_stores_assignment(employee)):
                 return False
 
         return True
@@ -100,14 +98,12 @@ class SolutionEvaluator:
 
     @classmethod
     def slot_preferences_bonus(cls, employee: EmployeeSchedule) -> float:
-        if not employee.has_slot_preferences() and not employee.valid_slot_preferences():
+        if not employee.has_slot_preferences():
             return Configuration.NO_REWARD
-
-        number_slot_preferences = len(employee.get_slot_preferences())
 
         met_preferences = sum(1 for shift in employee.schedule if shift in employee.slot_preferences)
 
-        return met_preferences / number_slot_preferences * Configuration.SLOT_PREFERENCE_REWARD
+        return met_preferences / employee.get_weekly_num_slots() * Configuration.SLOT_PREFERENCE_REWARD
 
     @classmethod
     def main_store_bonus(cls, employee: EmployeeSchedule) -> float:
@@ -116,7 +112,7 @@ class SolutionEvaluator:
 
         met_main_store = sum(1 for store_id in employee.schedule.values() if store_id == employee.main_store)
 
-        return met_main_store / employee.weekly_work_slots() * Configuration.STORE_PREFERENCE_REWARD
+        return met_main_store / employee.get_weekly_num_slots() * Configuration.STORE_PREFERENCE_REWARD
 
     @classmethod
     def penalize_staff_discrepancy(cls, employees_per_store_slot: defaultdict[str, int],
@@ -124,7 +120,8 @@ class SolutionEvaluator:
         penalty = Configuration.NO_PENALTY
         for identifier, real_employees in employees_per_store_slot.items():
             ideal_employees = stores_ideal_employee_number.get_ideal_employees_number_by_store_and_slot(identifier)
-            penalty += abs(ideal_employees - real_employees) / ideal_employees * Configuration.STORE_EMPLOYEES_NUMBER_PENALTY
+            penalty += abs(
+                ideal_employees - real_employees) / ideal_employees * Configuration.STORE_EMPLOYEES_NUMBER_PENALTY
 
         return penalty
 

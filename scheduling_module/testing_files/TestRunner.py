@@ -1,7 +1,10 @@
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
+from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 from scheduling_module.scheduler.SolutionCreator import SolutionCreator
+from scheduling_module.scheduler.SolutionEvaluator import SolutionEvaluator
 import json
 import time
+
 
 
 def print_solution_temp(solution: list[EmployeeSchedule]):
@@ -80,19 +83,19 @@ def load_employees_from_json(file_path: str) -> list[EmployeeSchedule]:
     return employees
 
 
-employeesLoaded = load_employees_from_json(
-    "/Users/gustavo.jorge/IdeaProjects/Meia/second-challenge-g4/scheduling_module/testing_files/employees_500.json")
+employeesLoaded = load_employees_from_json("employees_100.json")
 
 start_time = time.time()
-gen_size = 500
+gen_size = 1
 for i in range(gen_size):
     sol = SolutionCreator.create_solution(employeesLoaded)
+    print_solution_temp(sol)
     perform_major_checks(sol)
+    score = SolutionEvaluator.evaluate_fitness(sol, StoresIdealEmployeeNumber())
+    print(f'Score sol {i}: {score}')
 
 end_time = time.time()
 
-
 elapsed_time = end_time - start_time
 elapsed_time_ms = (end_time - start_time) * 1000
-print(f"Time taken to create a population of 100: {elapsed_time_ms:.2f} ms")
-
+print(f"Time taken to create a population of {gen_size}: {elapsed_time_ms:.2f} ms")

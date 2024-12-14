@@ -1,6 +1,6 @@
 class StoresIdealEmployeeNumber:
     # The default number of employees by store slot.
-    DEFAULT_EMPLOYEES_NUMBER = 1
+    DEFAULT_EMPLOYEES_NUMBER = 3
 
     def __init__(self):
         # Key: STORE-WEEKDAY-SLOT, Value: ideal number of employees

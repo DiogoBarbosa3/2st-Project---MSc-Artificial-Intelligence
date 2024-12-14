@@ -62,16 +62,19 @@ class EmployeeSchedule:
                 for slot in range(4)
                 if f"{weekday}-{slot}" not in self.slot_restrictions
                 and f"{weekday}-{slot}" not in self.schedule.keys()
-                and len(self.stores_by_day(weekday)) < self.MAX_SHIFTS_PER_DAY]
+                and len(self.slots_by_day(weekday)) < self.MAX_SHIFTS_PER_DAY]
+
+    def get_weekly_num_slots(self) -> int:
+        return self.weekly_hours // self.SHIFT_HOURS
 
     def get_num_shifts_to_assign(self):
         return self.weekly_hours // self.SHIFT_HOURS - len(self.schedule)
 
-    def get_day_shifts(self, weekday: int):
-        return [self.schedule[key] for key in self.schedule if get_week_day_from_slot(key) == weekday]
-
     def has_enough_week_shifts(self):
         return len(self.schedule) == self.weekly_hours // self.SHIFT_HOURS
+
+    def get_day_shifts(self, weekday: int):
+        return [self.schedule[key] for key in self.schedule if get_week_day_from_slot(key) == weekday]
 
     def can_cover_shift(self, store_id: str, slot: str):
         if self.has_enough_week_shifts():
@@ -121,14 +124,8 @@ class EmployeeSchedule:
     def get_slot_preferences(self) -> list[str]:
         return self.slot_preferences
 
-    def valid_slot_preferences(self) -> bool:
-        return self.get_num_shifts_to_assign() > len(self.slot_preferences)
-
     def slots_respect_restrictions(self, slots: list[str]) -> bool:
         return not any(slot in self.slot_restrictions for slot in slots)
 
     def daily_limit_respected(self, weekday: int) -> bool:
         return len(self.slots_by_day(weekday)) <= self.MAX_SHIFTS_PER_DAY
-
-    def weekly_work_slots(self) -> int:
-        return self.weekly_hours // self.SHIFT_HOURS

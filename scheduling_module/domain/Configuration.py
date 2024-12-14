@@ -1,0 +1,30 @@
+class Configuration:
+    # All solutions will have this score by default
+    INITIAL_SOLUTION_SCORE = 50.0
+
+    # Any solution that does not respect all the hard restrictions will be evaluated with a score of 0.
+    INVALID_SOLUTION_SCORE = 0.0
+
+    # The number of days in a week.
+    WEEK_SIZE = 7
+
+    # Number of slots in a day.
+    SLOTS_IN_DAY = 4
+
+    # The maximum number of slots that can be assigned to an employee in a day.
+    EMPLOYEE_SLOTS_PER_DAY = 2
+
+    # The bonus applied to a solution that attends employee slot preferences.
+    SLOT_PREFERENCE_REWARD = 0.5
+
+    # The bonus applied to a solution that attends employee store preferences.
+    STORE_PREFERENCE_REWARD = 0.5
+
+    # The solution elements don't meet the criteria to be rewarded.
+    NO_REWARD = 0.0
+
+    # The penalty applied to a store that fails to attend the ideal number of employees by store and slot.
+    STORE_EMPLOYEES_NUMBER_PENALTY = -0.1
+
+    # No penalty applied by default
+    NO_PENALTY = 0.0

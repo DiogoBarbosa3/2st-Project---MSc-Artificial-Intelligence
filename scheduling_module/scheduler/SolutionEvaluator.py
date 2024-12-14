@@ -52,9 +52,9 @@ class SolutionEvaluator:
             if len(stores_by_day) > 1:
                 return False
 
-            assigned_store_ids.add(stores_by_day)
+            assigned_store_ids.update(stores_by_day)
 
-        return assigned_store_ids == employee.store_ids
+        return assigned_store_ids.issubset(set(employee.store_ids))
 
     @classmethod
     def valid_slots_assignment(cls, employee: EmployeeSchedule) -> bool:
@@ -62,8 +62,8 @@ class SolutionEvaluator:
             slots_by_day = employee.slots_by_day(weekday)
 
             if (
-                    employee.need_to_save_employee_from_burnout(weekday)
-                    or employee.assignable_slots(slots_by_day)
+                    not employee.daily_limit_respected(weekday)
+                    or not employee.slots_respect_restrictions(slots_by_day)
             ):
                 return False
 
@@ -100,10 +100,10 @@ class SolutionEvaluator:
 
     @classmethod
     def slot_preferences_bonus(cls, employee: EmployeeSchedule) -> float:
-        number_slot_preferences = len(employee.slot_preferences)
-
         if not employee.has_slot_preferences() and not employee.valid_slot_preferences():
             return Configuration.NO_REWARD
+
+        number_slot_preferences = len(employee.get_slot_preferences())
 
         met_preferences = sum(1 for shift in employee.schedule if shift in employee.slot_preferences)
 
@@ -116,7 +116,7 @@ class SolutionEvaluator:
 
         met_main_store = sum(1 for store_id in employee.schedule.values() if store_id == employee.main_store)
 
-        return met_main_store / employee.get_num_shifts_to_assign() * Configuration.STORE_PREFERENCE_REWARD
+        return met_main_store / employee.weekly_work_slots() * Configuration.STORE_PREFERENCE_REWARD
 
     @classmethod
     def penalize_staff_discrepancy(cls, employees_per_store_slot: defaultdict[str, int],

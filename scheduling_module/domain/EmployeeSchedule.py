@@ -94,13 +94,13 @@ class EmployeeSchedule:
         return False
 
     def has_max_number_of_shifts_per_day_assigned(self, weekday: int):
-        return len(self.stores_by_day(weekday)) == self.MAX_SHIFTS_PER_DAY
+        return len(self.slots_by_day(weekday)) == self.MAX_SHIFTS_PER_DAY
 
-    def stores_by_day(self, weekday: int) -> list[str]:
-        store_ids = []
+    def stores_by_day(self, weekday: int) -> set[str]:
+        store_ids = set()
         for key, store_id in self.schedule.items():
             if int(key.split("-")[0]) == weekday:
-                store_ids.append(store_id)
+                store_ids.add(store_id)
 
         return store_ids
 
@@ -118,8 +118,17 @@ class EmployeeSchedule:
     def has_slot_preferences(self) -> bool:
         return len(self.slot_preferences) > 0
 
+    def get_slot_preferences(self) -> list[str]:
+        return self.slot_preferences
+
     def valid_slot_preferences(self) -> bool:
         return self.get_num_shifts_to_assign() > len(self.slot_preferences)
 
-    def assignable_slots(self, slots: list[str]) -> bool:
+    def slots_respect_restrictions(self, slots: list[str]) -> bool:
         return not any(slot in self.slot_restrictions for slot in slots)
+
+    def daily_limit_respected(self, weekday: int) -> bool:
+        return len(self.slots_by_day(weekday)) <= self.MAX_SHIFTS_PER_DAY
+
+    def weekly_work_slots(self) -> int:
+        return self.weekly_hours // self.SHIFT_HOURS

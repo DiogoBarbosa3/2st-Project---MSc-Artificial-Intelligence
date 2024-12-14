@@ -15,16 +15,16 @@ class Configuration:
     EMPLOYEE_SLOTS_PER_DAY = 2
 
     # The bonus applied to a solution that attends employee slot preferences.
-    SLOT_PREFERENCE_REWARD = 0.5
+    SLOT_PREFERENCE_REWARD = 1.0
 
     # The bonus applied to a solution that attends employee store preferences.
-    STORE_PREFERENCE_REWARD = 0.5
+    STORE_PREFERENCE_REWARD = 1.0
 
     # The solution elements don't meet the criteria to be rewarded.
     NO_REWARD = 0.0
 
     # The penalty applied to a store that fails to attend the ideal number of employees by store and slot.
-    STORE_EMPLOYEES_NUMBER_PENALTY = -0.1
+    STORE_EMPLOYEES_NUMBER_PENALTY = -0.2
 
     # No penalty applied by default
     NO_PENALTY = 0.0

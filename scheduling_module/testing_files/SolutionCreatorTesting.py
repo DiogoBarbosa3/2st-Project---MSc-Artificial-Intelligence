@@ -132,29 +132,13 @@ employeesT = [
         store_preferences=["S1"]  # Prefers Store S1
     )
 ]
-
-# Make a copy of the employees to avoid modifying the original list
-employees1 = [employee.__copy__() for employee in employeesT]
-employees2 = [employee.__copy__() for employee in employeesT]
-employees3 = [employee.__copy__() for employee in employeesT]
 # Create a possible solution for the scheduling problem
 
-sol1 = SolutionCreator.create_solution(employees1)
-sol2 = SolutionCreator.create_solution(employees2)
-sol3 = SolutionCreator.create_solution(employees3)
+sol1 = SolutionCreator.create_solution(employeesT)
+sol2 = SolutionCreator.create_solution(employeesT)
+sol3 = SolutionCreator.create_solution(employeesT)
 
-
-# for employeeT in sol:
-#    print(employeeT.__repr__() + "\n")
-
-# for employee in sol:
-#    if not employee.has_enough_week_shifts():
-#        print(f"Employee {employee.employee_id} does not have enough shifts assigned")
-
-# Create a DS to store the solution by store like STORE_ID: (Slot, List of Employee IDs)
-
-
-def process_solution(solution: list[EmployeeSchedule]):
+def print_solution_temp(solution: list[EmployeeSchedule]):
     """
     Process the solution to organize and print the schedule by store and slot.
 
@@ -185,7 +169,36 @@ def process_solution(solution: list[EmployeeSchedule]):
                 print(f"Slot: {slot}, Employees: {employee_ids}")
             print("\n")
 
+def has_more_than_max_shifts_in_any_day(employee):
+    for day in range(7):
+        shifts = 0
+        for key in employee.schedule.keys():
+            if int(key.split("-")[0]) == day:
+                shifts += 1
+        if shifts > employee.MAX_SHIFTS_PER_DAY:
+            return True
 
-process_solution(sol1)
-process_solution(sol2)
-process_solution(sol3)
+def works_in_non_assignable_store(employee):
+    for key in employee.schedule.keys():
+        if employee.schedule[key] not in employee.store_ids:
+            return True
+
+def perform_major_checks(solution: list[EmployeeSchedule]):
+    for employee in solution:
+        if not employee.has_enough_week_shifts():
+            print(f"\033[91mEmployee {employee} \n does not have enough shifts assigned \n\033[0m")
+        if has_more_than_max_shifts_in_any_day(employee):
+            print(
+                f"\033[91mEmployee {employee} \n has more than {employee.MAX_SHIFTS_PER_DAY} shifts in a day \n\033[0m")
+        if works_in_non_assignable_store(employee):
+            print(f"\033[91mEmployee {employee} \n works in a non-assignable store \n\033[0m")
+
+
+#process_solution(sol1)
+#perform_major_checks(sol1)
+
+#process_solution(sol2)
+#perform_major_checks(sol2)
+
+#process_solution(sol3)
+#perform_major_checks(sol3)

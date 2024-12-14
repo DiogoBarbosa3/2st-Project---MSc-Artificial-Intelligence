@@ -6,19 +6,15 @@ class EmployeeSchedule:
     SHIFT_HOURS = 4
     MAX_SHIFTS_PER_DAY = 2
 
-    def __init__(
-        self,
-        employee_id: int,
-        weekly_hours: int,
-        store_ids: list[str],
-        slot_restrictions: list[str],
-        slot_preferences: list[str],
-        store_preferences: list[str],
-    ):
+    def __init__(self,
+                 employee_id: int,
+                 weekly_hours: int,
+                 store_ids: list[str],
+                 slot_restrictions: list[str],
+                 slot_preferences: list[str],
+                 store_preferences: list[str]):
         self.employee_id = employee_id  # Unique identifier
-        self.weekly_hours = (
-            weekly_hours  # Number of hours the employee must work per week
-        )
+        self.weekly_hours = weekly_hours  # Number of hours the employee must work per week
         self.store_ids = store_ids  # List of store_ids strings
         self.slot_restrictions = slot_restrictions  # List of slots strings
         self.slot_preferences = slot_preferences  # List of slots strings
@@ -26,29 +22,23 @@ class EmployeeSchedule:
         self.schedule = {}  # Key: WEEKDAY-SLOT, Value: store_id
 
     def __copy__(self):
-        return EmployeeSchedule(
-            self.employee_id,
-            self.weekly_hours,
-            self.store_ids,
-            self.slot_restrictions,
-            self.slot_preferences,
-            self.store_preferences,
-        )
+        return EmployeeSchedule(self.employee_id,
+                                self.weekly_hours,
+                                self.store_ids,
+                                self.slot_restrictions,
+                                self.slot_preferences,
+                                self.store_preferences)
 
     def __repr__(self):
-        sorted_schedule = {
-            k: v for k, v in sorted(self.schedule.items(), key=lambda item: item[0])
-        }
+        sorted_schedule = {k: v for k, v in sorted(self.schedule.items(), key=lambda item: item[0])}
         sorted_restrictions = sorted(self.slot_restrictions)
         sorted_stores = sorted(self.store_ids)
-        return (
-            f"Employee: {self.employee_id}, \n"
-            f"Weekly Hours: {self.weekly_hours}, \n"
-            f"Store IDs: {sorted_stores}, \n"
-            f"Slot Restrictions: {sorted_restrictions}, \n"
-            f"Schedule: {sorted_schedule}, \n"
-            f"Number of Shifts: {len(self.schedule)}"
-        )
+        return (f"Employee: {self.employee_id}, \n"
+                f"Weekly Hours: {self.weekly_hours}, \n"
+                f"Store IDs: {sorted_stores}, \n"
+                f"Slot Restrictions: {sorted_restrictions}, \n"
+                f"Schedule: {sorted_schedule}, \n"
+                f"Number of Shifts: {len(self.schedule)}")
 
     def add_shift(self, key: str, store_id: str):
         self.schedule[key] = store_id
@@ -66,21 +56,23 @@ class EmployeeSchedule:
         return self.schedule.get(key, self.NO_STORE_ASSIGNED)
 
     def get_assignable_slots(self):
-        return [
-            f"{weekday}-{slot}"
-            for weekday in range(7)
-            for slot in range(4)
-            if f"{weekday}-{slot}" not in self.slot_restrictions
-            and f"{weekday}-{slot}" not in self.schedule.keys()
-        ]
+        return [f"{weekday}-{slot}"
+                for weekday in range(7)
+                for slot in range(4)
+                if f"{weekday}-{slot}" not in self.slot_restrictions
+                and f"{weekday}-{slot}" not in self.schedule.keys()
+                and len(self.stores_by_day(weekday)) < self.MAX_SHIFTS_PER_DAY]
 
     def get_num_shifts_to_assign(self):
         return self.weekly_hours // self.SHIFT_HOURS - len(self.schedule)
 
+    def get_day_shifts(self, weekday: int):
+        return [self.schedule[key] for key in self.schedule if get_week_day_from_slot(key) == weekday]
+
     def has_enough_week_shifts(self):
         return len(self.schedule) == self.weekly_hours // self.SHIFT_HOURS
 
-    def can_cover_shift(self, store_id, slot):
+    def can_cover_shift(self, store_id: str, slot: str):
         if self.has_enough_week_shifts():
             return False
         if store_id not in self.store_ids:
@@ -88,27 +80,20 @@ class EmployeeSchedule:
         if slot in self.slot_restrictions:
             return False
         weekday = int(slot.split("-")[0])
-        if self.employee_already_assigned_to_another_store_in_same_day(
-            store_id, weekday
-        ):
+        if self.employee_already_assigned_to_another_store_in_same_day(store_id, weekday):
             return False
-        if self.need_to_save_employee_from_burnout(weekday):
+        if self.has_max_number_of_shifts_per_day_assigned(weekday):
             return False
         return True
 
-    def employee_already_assigned_to_another_store_in_same_day(self, store_id, weekday):
+    def employee_already_assigned_to_another_store_in_same_day(self, store_id: str, weekday: int):
         for key in self.schedule:
-            if get_week_day_from_slot(
-                key
-            ) == weekday and store_id != self.get_scheduled_store_for_slot(key):
+            if get_week_day_from_slot(key) == weekday and store_id != self.get_scheduled_store_for_slot(key):
                 return True
         return False
 
-    def need_to_save_employee_from_burnout(self, weekday):
-        return (
-            sum([1 for key in self.schedule if get_week_day_from_slot(key) == weekday])
-            >= self.MAX_SHIFTS_PER_DAY
-        )
+    def has_max_number_of_shifts_per_day_assigned(self, weekday: int):
+        return len(self.stores_by_day(weekday)) == self.MAX_SHIFTS_PER_DAY
 
     def stores_by_day(self, weekday: int) -> list[str]:
         store_ids = []

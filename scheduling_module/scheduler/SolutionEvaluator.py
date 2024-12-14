@@ -1,35 +1,15 @@
-from scheduling_module.domain import StoresIdealEmployeeNumber
+from collections import defaultdict
+from typing import List
+
+from scheduling_module.domain.Configuration import Configuration
+from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 
 
 class SolutionEvaluator:
-    # Any solution that does not respect all the hard restrictions will be evaluated with a score of 0.
-    INVALID_SOLUTION_SCORE = 0.0
-
-    # The number of days in a week.
-    WEEK_SIZE = 7
-
-    # Number of slots in a day.
-    SLOTS_IN_DAY = 4
-
-    # The maximum number of slots that can be assigned to an employee in a day.
-    EMPLOYEE_SLOTS_PER_DAY = 2
-
-    # The bonus applied to a solution that attends employee slot preferences.
-    SLOT_PREFERENCE_REWARD = 0.5
-
-    # The bonus applied to a solution that attends employee store preferences.
-    STORE_PREFERENCE_REWARD = 0.5
-
-    # The solution elements don't meet the criteria to be rewarded.
-    NO_REWARD = 0.0
-
     @classmethod
-    def evaluate_fitness(
-            cls,
-            solution: list[EmployeeSchedule],
-            stores_ideal_employee_number: StoresIdealEmployeeNumber,
-    ) -> float:
+    def evaluate_fitness(cls, solution: List[EmployeeSchedule],
+                         stores_ideal_employee_number: StoresIdealEmployeeNumber) -> float:
         """
         Evaluate the fitness of a solution, according to the hard and soft restrictions.
 
@@ -40,123 +20,120 @@ class SolutionEvaluator:
         :return:
             float: The fitness score of the solution.
         """
-        if not cls.all_stores_slots_filled(solution):
-            return cls.INVALID_SOLUTION_SCORE
+        employees_per_store_slot = cls.employees_per_store_slot(solution)
 
+        if not cls.all_stores_slots_filled(solution, employees_per_store_slot):
+            return Configuration.INVALID_SOLUTION_SCORE
+
+        if not cls.valid_employees_schedule(solution):
+            return Configuration.INVALID_SOLUTION_SCORE
+
+        return cls.calculate_fitness_score(solution, employees_per_store_slot, stores_ideal_employee_number)
+
+    @classmethod
+    def valid_employees_schedule(cls, solution: List[EmployeeSchedule]) -> bool:
         for employee in solution:
-            if not cls.valid_employee_schedule(employee):
-                return cls.INVALID_SOLUTION_SCORE
-
-        return 0.0
-
-    @classmethod
-    def valid_employee_schedule(cls, employee: EmployeeSchedule) -> bool:
-        """
-
-        :param employee:
-        :return:
-        """
-        return (
-                cls.valid_slots_assignment(employee)
-                and employee.has_enough_week_shifts()
-                and cls.valid_stores_assignment(employee)
-        )
-
-    @classmethod
-    def valid_stores_assignment(cls, employee: EmployeeSchedule) -> bool:
-        """
-
-        :param employee:
-        :return:
-        """
-        assigned_store_ids = set()
-
-        for weekday in range(cls.WEEK_SIZE):
-            stores_by_day = employee.stores_by_day(weekday)
-
-            if len(stores_by_day) > 1:
-                return False
-
-            assigned_store_ids.update(stores_by_day)
-
-        return assigned_store_ids == employee.store_ids
-
-    @classmethod
-    def valid_slots_assignment(cls, employee: EmployeeSchedule) -> bool:
-        """
-
-        :param employee:
-        :return:
-        """
-        for weekday in range(cls.WEEK_SIZE):
-            slots_by_day = employee.slots_by_day(weekday)
-
-            if (len(slots_by_day) > 2) or (any(slot in employee.slot_restrictions for slot in slots_by_day)):
+            if (
+                    not cls.valid_slots_assignment(employee)
+                    or not employee.has_enough_week_shifts()
+                    or not cls.valid_stores_assignment(employee)
+            ):
                 return False
 
         return True
 
     @classmethod
-    def all_stores_slots_filled(cls, solution: list[EmployeeSchedule]) -> bool:
-        """
+    def valid_stores_assignment(cls, employee: EmployeeSchedule) -> bool:
+        assigned_store_ids = set()
 
-        :param solution:
-        :return:
-        """
-        store_ids = {store_id for employee in solution for store_id in employee.store_ids}
+        for weekday in range(Configuration.WEEK_SIZE):
+            stores_by_day = employee.stores_by_day(weekday)
 
-        expected_filled_slots_number = len(store_ids) * cls.SLOTS_IN_DAY * cls.WEEK_SIZE
+            if len(stores_by_day) > 1:
+                return False
 
-        filled_slots = {shift for employee in solution for shift in employee.schedule.keys()}
+            assigned_store_ids.add(stores_by_day)
 
-        return expected_filled_slots_number == len(filled_slots)
+        return assigned_store_ids == employee.store_ids
 
     @classmethod
-    def calculate_fitness_score(cls, solution: list[EmployeeSchedule]) -> float:
-        """
+    def valid_slots_assignment(cls, employee: EmployeeSchedule) -> bool:
+        for weekday in range(Configuration.WEEK_SIZE):
+            slots_by_day = employee.slots_by_day(weekday)
 
-        :param solution:
-        :return:
-        """
-        fitness_score = 50.0
+            if (
+                    employee.need_to_save_employee_from_burnout(weekday)
+                    or employee.assignable_slots(slots_by_day)
+            ):
+                return False
+
+        return True
+
+    @classmethod
+    def all_stores_slots_filled(cls, solution: List[EmployeeSchedule],
+                                employees_per_store_slot: defaultdict[str, int]) -> bool:
+        store_ids = {store_id for employee in solution for store_id in employee.store_ids}
+        expected_filled_slots_number = len(store_ids) * Configuration.SLOTS_IN_DAY * Configuration.WEEK_SIZE
+
+        return expected_filled_slots_number == len(employees_per_store_slot)
+
+    @classmethod
+    def calculate_fitness_score(cls, solution: List[EmployeeSchedule],
+                                employees_per_store_slot: defaultdict[str, int],
+                                stores_ideal_employee_number: StoresIdealEmployeeNumber) -> float:
+        fitness_score = Configuration.INITIAL_SOLUTION_SCORE
 
         for employee in solution:
             slot_bonus = cls.slot_preferences_bonus(employee)
 
-            store_bonus = cls.store_preferences_bonus(employee)
+            store_bonus = cls.main_store_bonus(employee)
 
-            fitness_score += (slot_bonus + store_bonus)
+            fitness_score += slot_bonus + store_bonus
+
+        number_employees_by_slot_penalty = cls.penalize_staff_discrepancy(
+            employees_per_store_slot, stores_ideal_employee_number
+        )
+
+        fitness_score += number_employees_by_slot_penalty
 
         return fitness_score
 
     @classmethod
     def slot_preferences_bonus(cls, employee: EmployeeSchedule) -> float:
-        """
+        number_slot_preferences = len(employee.slot_preferences)
 
-        :param employee:
-        :return:
-        """
-        number_slot_preferences = len(employee.store_preferences)
+        if not employee.has_slot_preferences() and not employee.valid_slot_preferences():
+            return Configuration.NO_REWARD
 
-        if (employee.get_num_shifts_to_assign() <= number_slot_preferences) or (number_slot_preferences == 0):
-            return cls.NO_REWARD
+        met_preferences = sum(1 for shift in employee.schedule if shift in employee.slot_preferences)
 
-        number_of_met_slot_preferences = sum([1 for shift in employee.schedule if shift in employee.slot_preferences])
-
-        return (number_of_met_slot_preferences / number_slot_preferences) * cls.SLOT_PREFERENCE_REWARD
+        return met_preferences / number_slot_preferences * Configuration.SLOT_PREFERENCE_REWARD
 
     @classmethod
-    def store_preferences_bonus(cls, employee: EmployeeSchedule) -> float:
-        """
+    def main_store_bonus(cls, employee: EmployeeSchedule) -> float:
+        if employee.is_effective():
+            return Configuration.NO_REWARD
 
-        :param employee:
-        :return:
-        """
-        if len(employee.store_ids) == 1:
-            return cls.NO_REWARD
+        met_main_store = sum(1 for store_id in employee.schedule.values() if store_id == employee.main_store)
 
-        # TODO: employee.store_preferences -> str em vez de [str] (apenas uma preferência de loja)
-        number_of_met_store_preferences = sum(
-            [1 for store_id in employee.schedule.values() if store_id == employee.store_preferences[0]])
+        return met_main_store / employee.get_num_shifts_to_assign() * Configuration.STORE_PREFERENCE_REWARD
 
-        return (number_of_met_store_preferences / employee.get_num_shifts_to_assign()) * cls.STORE_PREFERENCE_REWARD
+    @classmethod
+    def penalize_staff_discrepancy(cls, employees_per_store_slot: defaultdict[str, int],
+                                   stores_ideal_employee_number: StoresIdealEmployeeNumber) -> float:
+        penalty = Configuration.NO_PENALTY
+        for identifier, real_employees in employees_per_store_slot.items():
+            ideal_employees = stores_ideal_employee_number.get_ideal_employees_number_by_store_and_slot(identifier)
+            penalty += abs(ideal_employees - real_employees) / ideal_employees * Configuration.STORE_EMPLOYEES_NUMBER_PENALTY
+
+        return penalty
+
+    @classmethod
+    def employees_per_store_slot(cls, solution: List[EmployeeSchedule]) -> defaultdict[str, int]:
+        real_employees_per_slot = defaultdict(int)
+        for employee in solution:
+            for shift, store_id in employee.schedule.items():
+                identifier = f"{store_id}-{shift}"
+                real_employees_per_slot[identifier] += 1
+
+        return real_employees_per_slot

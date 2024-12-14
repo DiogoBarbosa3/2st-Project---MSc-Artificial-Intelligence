@@ -13,7 +13,7 @@ class EmployeeSchedule:
         store_ids: list[str],
         slot_restrictions: list[str],
         slot_preferences: list[str],
-        store_preferences: list[str],
+        main_store: str,
     ):
         self.employee_id = employee_id  # Unique identifier
         self.weekly_hours = (
@@ -22,7 +22,7 @@ class EmployeeSchedule:
         self.store_ids = store_ids  # List of store_ids strings
         self.slot_restrictions = slot_restrictions  # List of slots strings
         self.slot_preferences = slot_preferences  # List of slots strings
-        self.store_preferences = store_preferences  # List of store_ids strings
+        self.main_store = main_store  # store_id string
         self.schedule = {}  # Key: WEEKDAY-SLOT, Value: store_id
 
     def __copy__(self):
@@ -32,7 +32,7 @@ class EmployeeSchedule:
             self.store_ids,
             self.slot_restrictions,
             self.slot_preferences,
-            self.store_preferences,
+            self.main_store,
         )
 
     def __repr__(self):
@@ -120,8 +120,20 @@ class EmployeeSchedule:
 
     def slots_by_day(self, weekday: int) -> list[str]:
         slots = []
-        for key, _ in self.schedule.keys():
+        for key in self.schedule.keys():
             if int(key.split("-")[0]) == weekday:
                 slots.append(key)
 
         return slots
+
+    def is_effective(self) -> bool:
+        return len(self.store_ids) == 1
+
+    def has_slot_preferences(self) -> bool:
+        return len(self.slot_preferences) > 0
+
+    def valid_slot_preferences(self) -> bool:
+        return self.get_num_shifts_to_assign() > len(self.slot_preferences)
+
+    def assignable_slots(self, slots: list[str]) -> bool:
+        return not any(slot in self.slot_restrictions for slot in slots)

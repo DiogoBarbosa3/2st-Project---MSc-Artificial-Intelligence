@@ -133,19 +133,25 @@ employeesT = [
     )
 ]
 
+# Make a copy of the employees to avoid modifying the original list
+employees1 = [employee.__copy__() for employee in employeesT]
+employees2 = [employee.__copy__() for employee in employeesT]
+employees3 = [employee.__copy__() for employee in employeesT]
 # Create a possible solution for the scheduling problem
-sol1 = SolutionCreator.create_solution(employeesT)
-sol2 = SolutionCreator.create_solution(employeesT)
-sol3 = SolutionCreator.create_solution(employeesT)
 
-#for employeeT in sol:
+sol1 = SolutionCreator.create_solution(employees1)
+sol2 = SolutionCreator.create_solution(employees2)
+sol3 = SolutionCreator.create_solution(employees3)
+
+
+# for employeeT in sol:
 #    print(employeeT.__repr__() + "\n")
 
-#for employee in sol:
+# for employee in sol:
 #    if not employee.has_enough_week_shifts():
 #        print(f"Employee {employee.employee_id} does not have enough shifts assigned")
 
-        # Create a DS to store the solution by store like STORE_ID: (Slot, List of Employee IDs)
+# Create a DS to store the solution by store like STORE_ID: (Slot, List of Employee IDs)
 
 
 def process_solution(solution: list[EmployeeSchedule]):
@@ -178,6 +184,7 @@ def process_solution(solution: list[EmployeeSchedule]):
             for slot, employee_ids in slots.items():
                 print(f"Slot: {slot}, Employees: {employee_ids}")
             print("\n")
+
 
 process_solution(sol1)
 process_solution(sol2)

@@ -4,12 +4,14 @@ import seaborn as sns
 
 # Ler o arquivo CSV e preparar os dados
 df = pd.read_csv("retailigence_dataset_2024.csv", sep=';')
-print("\nData Types -INÍCIO\n")
-df.info()
+# print("\nData Types -INÍCIO\n")
+# df.info()
 
 # Pre-Processamento
 df['actual_date'] = pd.to_datetime(df['actual_date'])
 df['location_code'] = df['location_code'].str.replace('A', '', regex=False)
+df['month'] = df['actual_date'].dt.month.astype(str).str.zfill(2)  # Extrair o mês como string
+df['year'] = df['actual_date'].dt.year  # Extrair o ano
 
 # Gerar a matriz de correlação
 correlation_matrix = df.corr()
@@ -20,8 +22,6 @@ plt.show()
 
 # EDA
 df['year_month'] = df['actual_date'].dt.to_period('M') # Máscara: yyyy-mm
-df['month'] = df['actual_date'].dt.month.astype(str).str.zfill(2)  # Extrair o mês como string
-df['year'] = df['actual_date'].dt.year  # Extrair o ano
 
 # Definir as lojas selecionadas para cada gráfico
 locations_chart1_4 = ['2', '39', '88']  # Lojas para o Gráfico 1 e 4
@@ -131,6 +131,6 @@ plt.legend(title='Tipo de Item e Loja', bbox_to_anchor=(1.05, 1), loc='upper lef
 plt.tight_layout()
 plt.show()
 
-print("\nData Types - FIM\n")
-df.info()
+# print("\nData Types - FIM\n")
+# df.info()
 

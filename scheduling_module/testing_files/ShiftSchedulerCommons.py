@@ -1,6 +1,10 @@
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 
+####################################################################################################
+# THIS FILE WILL BE REMOVED LATER ON. FOR NOW, IT IS USED TO SHOW THE COMMONS INTERFACE FOR THE    #
+# SCHEDULER MODULE. PLEASE DO NOT DELETE IT UNTIL ALL THE METHODS ARE IMPLEMENTED IN THEIR CLASSES #
+####################################################################################################
 
 class ShiftSchedulerCommons:
 

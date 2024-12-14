@@ -8,7 +8,7 @@ employeesT = [
         store_ids=["S1", "S2"],
         slot_restrictions=["0-1", "2-3"],  # Cannot work Monday morning and Wednesday afternoon
         slot_preferences=["3-1", "4-2"],  # Prefers Thursday afternoon and Friday morning
-        store_preferences=["S1", "S2"]  # Prefers Store S1, then Store S2
+        main_store="S1"
     ),
     EmployeeSchedule(
         employee_id=2,
@@ -16,7 +16,7 @@ employeesT = [
         store_ids=["S2"],
         slot_restrictions=["1-2"],  # Cannot work Tuesday afternoon
         slot_preferences=["0-0", "3-0"],  # Prefers Monday early morning and Thursday early morning
-        store_preferences=["S2"]  # Prefers Store S2
+        main_store="S2"
     ),
     EmployeeSchedule(
         employee_id=3,
@@ -24,7 +24,7 @@ employeesT = [
         store_ids=["S1"],
         slot_restrictions=[],  # No restrictions
         slot_preferences=["4-1"],  # Prefers Friday afternoon
-        store_preferences=[]
+        main_store="S1"
     ),
     EmployeeSchedule(
         employee_id=4,
@@ -32,7 +32,7 @@ employeesT = [
         store_ids=["S1"],
         slot_restrictions=["0-2"],  # Cannot work Monday afternoon
         slot_preferences=["0-3"],  # Prefers Monday evening
-        store_preferences=["S1"]  # Prefers Store S1
+        main_store="S1"
     ),
     # New employees to ensure coverage
     EmployeeSchedule(
@@ -41,7 +41,7 @@ employeesT = [
         store_ids=["S1", "S2"],
         slot_restrictions=["1-0"],  # Cannot work Tuesday early morning
         slot_preferences=["2-1", "4-0"],  # Prefers Wednesday afternoon and Friday early morning
-        store_preferences=["S1", "S2"]  # Prefers Store S1, then Store S2
+        main_store="S2"
     ),
     EmployeeSchedule(
         employee_id=6,
@@ -49,7 +49,7 @@ employeesT = [
         store_ids=["S2"],
         slot_restrictions=["0-1", "2-0"],  # Cannot work Monday morning and Wednesday early morning
         slot_preferences=["3-1", "4-2"],  # Prefers Thursday afternoon and Friday morning
-        store_preferences=["S2"]  # Prefers Store S2
+        main_store="S2"
     ),
     EmployeeSchedule(
         employee_id=7,
@@ -57,7 +57,7 @@ employeesT = [
         store_ids=["S1", "S2"],
         slot_restrictions=["3-3"],  # Cannot work Thursday evening
         slot_preferences=["0-0", "4-1"],  # Prefers Monday morning and Friday afternoon
-        store_preferences=["S1", "S2"]  # Prefers Store S1, then Store S2
+        main_store="S1"
     ),
     EmployeeSchedule(
         employee_id=8,
@@ -65,7 +65,7 @@ employeesT = [
         store_ids=["S1"],
         slot_restrictions=["1-3"],  # Cannot work Tuesday evening
         slot_preferences=["2-2", "3-0"],  # Prefers Wednesday morning and Thursday early morning
-        store_preferences=["S1"]  # Prefers Store S1
+        main_store="S1"
     ),
     EmployeeSchedule(
         employee_id=9,
@@ -73,7 +73,7 @@ employeesT = [
         store_ids=["S2"],
         slot_restrictions=["2-2"],  # Cannot work Wednesday morning
         slot_preferences=["3-0", "4-3"],  # Prefers Thursday early morning and Friday evening
-        store_preferences=["S2"]  # Prefers Store S2
+        main_store="S2"
     ),
     EmployeeSchedule(
         employee_id=10,
@@ -81,7 +81,7 @@ employeesT = [
         store_ids=["S1"],
         slot_restrictions=["3-2"],  # Cannot work Thursday afternoon
         slot_preferences=["0-2", "4-0"],  # Prefers Monday afternoon and Friday early morning
-        store_preferences=["S1"]  # Prefers Store S1
+        main_store="S1"
     ),
     EmployeeSchedule(
         employee_id=11,
@@ -89,7 +89,7 @@ employeesT = [
         store_ids=["S2"],
         slot_restrictions=[],  # No restrictions
         slot_preferences=["1-0", "4-2"],  # Prefers Tuesday early morning and Friday morning
-        store_preferences=["S2"]  # Prefers Store S2
+        main_store="S2"
     ),
     EmployeeSchedule(
         employee_id=12,
@@ -97,7 +97,7 @@ employeesT = [
         store_ids=["S1", "S2"],
         slot_restrictions=[],  # No restrictions
         slot_preferences=["0-1", "2-3"],  # Prefers Monday morning and Wednesday afternoon
-        store_preferences=["S1", "S2"]  # Prefers Store S1, then Store S2
+        main_store="S1"
     ),
     EmployeeSchedule(
         employee_id=13,
@@ -105,7 +105,7 @@ employeesT = [
         store_ids=["S1"],
         slot_restrictions=[],  # No restrictions
         slot_preferences=["3-1", "4-0"],  # Prefers Thursday afternoon and Friday early morning
-        store_preferences=["S1"]  # Prefers Store S1
+        main_store="S1"
     ),
     EmployeeSchedule(
         employee_id=14,
@@ -113,7 +113,7 @@ employeesT = [
         store_ids=["S1", "S2"],
         slot_restrictions=["0-3"],  # Cannot work Monday evening
         slot_preferences=["1-0", "4-2"],  # Prefers Tuesday early morning and Friday morning
-        store_preferences=["S1", "S2"]  # Prefers Store S1, then Store S2
+        main_store="S2"
     ),
     EmployeeSchedule(
         employee_id=15,
@@ -121,7 +121,7 @@ employeesT = [
         store_ids=["S2"],
         slot_restrictions=["2-0"],  # Cannot work Wednesday early morning
         slot_preferences=["3-3", "4-1"],  # Prefers Thursday evening and Friday afternoon
-        store_preferences=["S2"]  # Prefers Store S2
+        main_store="S2"
     ),
     EmployeeSchedule(
         employee_id=16,
@@ -129,7 +129,7 @@ employeesT = [
         store_ids=["S1"],
         slot_restrictions=["0-0"],  # Cannot work Monday early morning
         slot_preferences=["1-2", "3-0"],  # Prefers Tuesday afternoon and Thursday early morning
-        store_preferences=["S1"]  # Prefers Store S1
+        main_store="S1"
     )
 ]
 

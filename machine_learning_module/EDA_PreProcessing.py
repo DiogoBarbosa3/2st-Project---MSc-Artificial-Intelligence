@@ -1,10 +1,18 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+import numpy as np
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, MinMaxScaler, OneHotEncoder, LabelEncoder
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.utils import resample
+from sklearn.model_selection import train_test_split
 from six import print_
 
 # Ler o arquivo CSV e preparar os dados
+pd.options.mode.copy_on_write = True
 df = pd.read_csv("retailigence_dataset_2024.csv", sep=';')
+df_original = df.copy()
 print("\nData Types do Dataset Original\n")
 df.info()
 
@@ -159,3 +167,93 @@ print("\nDepois do Outliter Check: ", len(df))
 print("\nData Types do Dataset Processado\n")
 df.info()
 
+# Pre processamento
+
+# 1. Feature Imputation (Tratamento de valores ausentes)
+imputer = SimpleImputer(strategy='mean')  # Substituir valores ausentes pela média
+numeric_columns = df.select_dtypes(include=[np.number]).columns
+df[numeric_columns] = imputer.fit_transform(df[numeric_columns])
+
+
+##############
+# Tendo em conta o nosso Dataset acho que Feature Encoding e Feature Normalization nao faz sentido
+##############
+
+# 2. Feature Encoding (Codificação de variáveis categóricas)
+# categorical_columns = dataset.select_dtypes(include=['object']).columns
+# print("categorical columns:", categorical_columns)
+# encoder = OneHotEncoder(sparse_output=False, drop='first')
+# encoded_features = pd.DataFrame(encoder.fit_transform(dataset[categorical_columns]),
+#                                 columns=encoder.get_feature_names_out(categorical_columns))
+#
+# # Remover as colunas categóricas originais e adicionar as codificadas
+# dataset = dataset.drop(columns=categorical_columns)
+# dataset = pd.concat([dataset, encoded_features], axis=1)
+# dataset.to_csv('dataset_teste2.csv', sep=';')
+# print(dataset['location_code'])
+
+# 3. Feature Normalization (Normalização das variáveis)
+# scaler = StandardScaler()  # Normalização com média 0 e desvio padrão 1
+# print(dataset[numeric_columns])
+# dataset[numeric_columns] = scaler.fit_transform(dataset[numeric_columns])
+# print(dataset[numeric_columns])
+
+# 4. Feature Engineering (Criação de novas características)
+# Exemplo: Adicionar uma nova coluna baseada em outras
+if 'total_gross_sum' in df.columns and 'number_transactions' in df.columns:
+    df['avg_transaction_value'] = df['total_gross_sum'] / (df['number_transactions'] + 1)
+
+    # print(df['avg_transaction_value'])
+
+
+# 5. Feature Selection (Seleção de características)
+X = df.drop(columns=['total_gross_sum'])
+y = df['total_gross_sum']  # Alvo
+# Ajustar k para o número máximo de características disponíveis
+k = min(10, X.select_dtypes(include=[np.number]).shape[1])
+select_k_best = SelectKBest(score_func=f_classif, k=k)
+X_selected = select_k_best.fit_transform(X.select_dtypes(include=[np.number]), y)  # Seleção apenas em colunas numéricas
+selected_columns = X.select_dtypes(include=[np.number]).columns[select_k_best.get_support()]
+df = df[selected_columns]
+df['total_gross_sum'] = y
+print("Colunas selecionadas:", selected_columns.tolist())
+
+
+# # 6. Dealing with Data Imbalances (Balanceamento do dataset)
+# # Exemplo: Oversampling da classe minoritária
+target_column = 'is_campaign_active'
+y = df_original[target_column]
+X = df_original.drop(columns=[target_column])
+
+if y.nunique() <= 2:  # Verifica se é um problema binário
+    imbalance_ratio = y.value_counts().min() / y.value_counts().max()
+    print("Razão de desbalanceamento:", imbalance_ratio)
+
+    # Aplicar oversampling se a razão for menor que 0.5 (muito desbalanceado)
+    if imbalance_ratio < 0.5:
+        majority_class = df_original[df_original[target_column] == y.mode()[0]]
+        minority_class = df_original[df_original[target_column] != y.mode()[0]]
+
+        # Aumentar a classe minoritária
+        minority_upsampled = resample(
+            minority_class,
+            replace=True,
+            n_samples=len(majority_class),
+            random_state=42
+        )
+
+        # Concatenar os datasets
+        dataset_balanced = pd.concat([majority_class, minority_upsampled])
+    else:
+        dataset_balanced = df_original
+else:
+    print("Problema não é binário. Oversampling não aplicado.")
+    dataset_balanced = df_original
+
+# Dividir em treino e teste
+X = dataset_balanced.drop(columns=[target_column])
+y = dataset_balanced[target_column]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("Dados balanceados:")
+print(y_train.value_counts(), "\n")

@@ -1,6 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+from six import print_
 
 # Ler o arquivo CSV e preparar os dados
 df = pd.read_csv("retailigence_dataset_2024.csv", sep=';')
@@ -21,7 +22,7 @@ plt.title("Matriz de Correlação")
 plt.show()
 
 # EDA
-df['year_month'] = df['actual_date'].dt.to_period('M') # Máscara: yyyy-mm
+df['year_month'] = df['actual_date'].dt.to_period('M') # Máscara: yyyy-mm --- Timestamp para a geração dos gráficos
 
 # Definir as lojas selecionadas para cada gráfico
 locations_chart1_4 = ['2', '39', '88']  # Lojas para o Gráfico 1 e 4
@@ -130,6 +131,30 @@ plt.title(f"Items Vendidos e Devolvidos no {selected_month} Mês por Ano")
 plt.legend(title='Tipo de Item e Loja', bbox_to_anchor=(1.05, 1), loc='upper left')
 plt.tight_layout()
 plt.show()
+
+df.drop('year_month', axis=1, inplace=True) # Coluna utilizada apenas para gráficos, é descartada.
+
+# Outliers Check
+print("\nAntes do Outliter Check:", len(df))
+
+df = df[
+    (
+            (df['total_gross_sum'] != 0) &
+            (df['number_transactions'] == df['number_sales_transactions'] + df['number_returns_transactions']) &
+            (df['number_sales_transactions'] != 0) &
+            (df['number_sales_items'] != 0) &
+            (df['total_items_transacted'] == df['number_sales_items'] + df['number_returns_items'])
+    ) |
+    (
+            (df['total_gross_sum'] == 0) &
+            (df['number_transactions'] == df['number_sales_transactions'] + df['number_returns_transactions']) &
+            (df['number_sales_transactions'] == 0) &
+            (df['number_sales_items'] == 0) &
+            (df['total_items_transacted'] == df['number_sales_items'] + df['number_returns_items'])
+    )
+    ]
+
+print("\nDepois do Outliter Check: ", len(df))
 
 print("\nData Types do Dataset Processado\n")
 df.info()

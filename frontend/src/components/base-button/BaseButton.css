@@ -1,0 +1,35 @@
+.base-button {
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 15px;
+    border: 2px solid transparent;
+    background-color: var(--orange);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease; /* Smooth transition for hover and focus effects */
+    text-align: center;
+    display: inline-block;
+}
+
+.base-button:hover {
+    background-color: #e3794b;
+}
+
+.base-button:focus {
+    outline: none;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+}
+
+.base-button:active {
+    background-color: #d77145;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+    transform: scale(0.95); /* Shrink the button slightly when pressed */
+}
+
+.base-button:disabled {
+    background-color: #cccccc;
+    color: #888888;
+    cursor: not-allowed;
+    border-color: #cccccc;
+}

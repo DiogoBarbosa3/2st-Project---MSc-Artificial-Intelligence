@@ -1,15 +1,19 @@
-import React, { useState } from "react";
-import { FaHome, FaCalendarAlt, FaCog, FaBars } from "react-icons/fa";
+import React, {useState} from "react";
+import {FaBars} from "react-icons/fa";
 import SidebarMenuItem from "./SidebarMenuItem";
+import logo from "../../assets/logo.png"; // Replace with your logo path
+import generateScheduleLogo from '../../assets/generate-schedule.png'
+import predictItemsLogo from '../../assets/predict-items.png'
+import statsLogo from '../../assets/stats.png'
 import './SideBar.css'
 
 const Sidebar: React.FC = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const menuItems = [
-    { icon: <FaHome />, label: "Dashboard" },
-    { icon: <FaCalendarAlt />, label: "Schedule" },
-    { icon: <FaCog />, label: "Settings" },
+    {icon: generateScheduleLogo, label: "Generate Schedule", path: "/"},
+    {icon: predictItemsLogo, label: "Predict", path: "/predict"},
+    {icon: statsLogo, label: "Statistics", path: "/statistics"},
   ];
 
   const toggleSidebar = () => {
@@ -20,28 +24,24 @@ const Sidebar: React.FC = () => {
     <div className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
       {/* Logo Section */}
       <div className="logo">
-        <img
-          src="https://via.placeholder.com/40"
-          alt="Logo"
-          className="logo-img"
-        />
+        <img src={logo} alt="Logo" className="logo-img"/>
         {!isCollapsed && <span className="app-name">My App</span>}
       </div>
 
       {/* Toggle Button */}
       <button className="toggle-btn" onClick={toggleSidebar}>
-        <FaBars />
+        <FaBars/>
       </button>
 
       {/* Menu Items */}
       <ul className="menu">
         {menuItems.map((item, index) => (
-          <SidebarMenuItem
-            key={index}
-            icon={item.icon}
-            label={item.label}
-            isCollapsed={isCollapsed}
-          />
+              <SidebarMenuItem
+                path={item.path}
+                icon={item.icon}
+                label={item.label}
+                isCollapsed={isCollapsed}
+              />
         ))}
       </ul>
     </div>

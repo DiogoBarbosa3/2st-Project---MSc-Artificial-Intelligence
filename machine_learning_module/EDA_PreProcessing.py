@@ -3,11 +3,9 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import numpy as np
 from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler, MinMaxScaler, OneHotEncoder, LabelEncoder
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.utils import resample
 from sklearn.model_selection import train_test_split
-from six import print_
 
 # Ler o arquivo CSV e preparar os dados
 pd.options.mode.copy_on_write = True
@@ -31,6 +29,30 @@ plt.show()
 
 # EDA
 df['year_month'] = df['actual_date'].dt.to_period('M') # Máscara: yyyy-mm --- Timestamp para a geração dos gráficos
+
+# Outliers Check
+print("\nAntes do Outliter Check:", len(df))
+df = df[
+    (
+            (df['total_gross_sum'] != 0) &
+            (df['number_transactions'] == df['number_sales_transactions'] + df['number_returns_transactions']) &
+            (df['number_sales_transactions'] != 0) &
+            (df['number_sales_items'] != 0) &
+            (df['total_items_transacted'] == df['number_sales_items'] + df['number_returns_items'])
+    ) |
+    (
+            (df['total_gross_sum'] == 0) &
+            (df['number_transactions'] == df['number_sales_transactions'] + df['number_returns_transactions']) &
+            (df['number_sales_transactions'] == 0) &
+            (df['number_sales_items'] == 0) &
+            (df['total_items_transacted'] == df['number_sales_items'] + df['number_returns_items'])
+    )
+    ]
+
+df = df[~df['location_code'].isin(map(str, [9, 11, 12, 13, 15, 17, 19, 20, 24, 25, 26, 29,
+                                            33, 50, 51, 53, 54, 55, 56, 59, 60, 65, 68,
+                                            72, 75, 78, 80, 81, 82, 83, 84, 85, 86, 88]))] # Excluir as lojas Espanholas
+print("\nDepois do Outliter Check: ", len(df))
 
 # Definir as lojas selecionadas para cada gráfico
 locations_chart1_4 = ['2', '39', '88']  # Lojas para o Gráfico 1 e 4
@@ -142,37 +164,18 @@ plt.show()
 
 df.drop('year_month', axis=1, inplace=True) # Coluna utilizada apenas para gráficos, é descartada.
 
-# Outliers Check
-print("\nAntes do Outliter Check:", len(df))
-
-df = df[
-    (
-            (df['total_gross_sum'] != 0) &
-            (df['number_transactions'] == df['number_sales_transactions'] + df['number_returns_transactions']) &
-            (df['number_sales_transactions'] != 0) &
-            (df['number_sales_items'] != 0) &
-            (df['total_items_transacted'] == df['number_sales_items'] + df['number_returns_items'])
-    ) |
-    (
-            (df['total_gross_sum'] == 0) &
-            (df['number_transactions'] == df['number_sales_transactions'] + df['number_returns_transactions']) &
-            (df['number_sales_transactions'] == 0) &
-            (df['number_sales_items'] == 0) &
-            (df['total_items_transacted'] == df['number_sales_items'] + df['number_returns_items'])
-    )
-    ]
-
-print("\nDepois do Outliter Check: ", len(df))
-
 print("\nData Types do Dataset Processado\n")
 df.info()
 
 # Pre processamento
 
 # 1. Feature Imputation (Tratamento de valores ausentes)
-imputer = SimpleImputer(strategy='mean')  # Substituir valores ausentes pela média
-numeric_columns = df.select_dtypes(include=[np.number]).columns
-df[numeric_columns] = imputer.fit_transform(df[numeric_columns])
+#Verificar NaN´s
+print("Colunas com NaNs")
+print(df.isnull().any(axis=0))
+# imputer = SimpleImputer(strategy='mean')  # Substituir valores ausentes pela média
+# numeric_columns = df.select_dtypes(include=[np.number]).columns
+# df[numeric_columns] = imputer.fit_transform(df[numeric_columns])
 
 
 ##############

@@ -7,31 +7,31 @@ from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.utils import resample
 from sklearn.model_selection import train_test_split
 
-# Ler o arquivo CSV e preparar os dados
+# === Ler o arquivo CSV e preparar os dados
 pd.options.mode.copy_on_write = True
 df = pd.read_csv("retailigence_dataset_2024.csv", sep=';')
 df_original = df.copy()
-print("\nData Types do Dataset Original\n")
+print("\n=== Data Types do Dataset Original ===")
 df.info()
 
-# Pre-Processamento
+# === Pre-Processamento
 df['actual_date'] = pd.to_datetime(df['actual_date'])
 df['location_code'] = df['location_code'].str.replace('A', '', regex=False)
 df['month'] = df['actual_date'].dt.month.astype(str).str.zfill(2)  # Extrair o mês como string
 df['year'] = df['actual_date'].dt.year  # Extrair o ano
 
-# Gerar a matriz de correlação
+# === Gerar a matriz de correlação
 correlation_matrix = df.corr()
 plt.figure(figsize=(12, 8))
 sns.heatmap(correlation_matrix, annot=True, cmap='coolwarm', fmt=".2f", linewidths=0.5)
 plt.title("Matriz de Correlação")
 plt.show()
 
-# EDA
+# === EDA
 df['year_month'] = df['actual_date'].dt.to_period('M') # Máscara: yyyy-mm --- Timestamp para a geração dos gráficos
 
-# Outliers Check
-print("\nAntes do Outliter Check:", len(df))
+# === Outliers Check
+print("\n=== Antes do Outliter Check:", len(df))
 df = df[
     (
             (df['total_gross_sum'] != 0) &
@@ -52,9 +52,9 @@ df = df[
 df = df[~df['location_code'].isin(map(str, [9, 11, 12, 13, 15, 17, 19, 20, 24, 25, 26, 29,
                                             33, 50, 51, 53, 54, 55, 56, 59, 60, 65, 68,
                                             72, 75, 78, 80, 81, 82, 83, 84, 85, 86, 88]))] # Excluir as lojas Espanholas
-print("\nDepois do Outliter Check: ", len(df))
+print("\n=== Depois do Outliter Check: ", len(df))
 
-# Definir as lojas selecionadas para cada gráfico
+# === Definir as lojas selecionadas para cada gráfico
 locations_chart1_4 = ['2', '39', '88']  # Lojas para o Gráfico 1 e 4
 locations_chart2_3 = ['39']  # Lojas para os Gráficos 2 e 3
 
@@ -164,14 +164,14 @@ plt.show()
 
 df.drop('year_month', axis=1, inplace=True) # Coluna utilizada apenas para gráficos, é descartada.
 
-print("\nData Types do Dataset Processado\n")
+print("\n=== Data Types do Dataset Processado ===")
 df.info()
 
 # Pre processamento
 
 # 1. Feature Imputation (Tratamento de valores ausentes)
 #Verificar NaN´s
-print("Colunas com NaNs")
+print("\n=== Colunas com NaNs ===")
 print(df.isnull().any(axis=0))
 # imputer = SimpleImputer(strategy='mean')  # Substituir valores ausentes pela média
 # numeric_columns = df.select_dtypes(include=[np.number]).columns

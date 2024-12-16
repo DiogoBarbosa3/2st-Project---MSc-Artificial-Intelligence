@@ -1,11 +1,8 @@
 from scheduling_module.Utils import get_week_day_from_slot
+from scheduling_module.domain.Configuration import Configuration
 
 
 class EmployeeSchedule:
-    NO_STORE_ASSIGNED = -1
-    SHIFT_HOURS = 4
-    MAX_SHIFTS_PER_DAY = 2
-
     def __init__(
             self,
             employee_id: int,
@@ -54,7 +51,7 @@ class EmployeeSchedule:
         return None
 
     def get_scheduled_store_for_slot(self, key: str):
-        return self.schedule.get(key, self.NO_STORE_ASSIGNED)
+        return self.schedule.get(key, Configuration.NO_STORE_ASSIGNED)
 
     def get_assignable_slots(self):
         return [f"{weekday}-{slot}"
@@ -62,16 +59,16 @@ class EmployeeSchedule:
                 for slot in range(4)
                 if f"{weekday}-{slot}" not in self.slot_restrictions
                 and f"{weekday}-{slot}" not in self.schedule.keys()
-                and len(self.slots_by_day(weekday)) < self.MAX_SHIFTS_PER_DAY]
+                and len(self.slots_by_day(weekday)) < Configuration.MAX_SHIFTS_PER_DAY]
 
     def get_weekly_num_slots(self) -> int:
-        return self.weekly_hours // self.SHIFT_HOURS
+        return self.weekly_hours // Configuration.SHIFT_HOURS
 
     def get_num_shifts_to_assign(self):
-        return self.weekly_hours // self.SHIFT_HOURS - len(self.schedule)
+        return self.weekly_hours // Configuration.SHIFT_HOURS - len(self.schedule)
 
     def has_enough_week_shifts(self):
-        return len(self.schedule) == self.weekly_hours // self.SHIFT_HOURS
+        return len(self.schedule) == self.weekly_hours // Configuration.SHIFT_HOURS
 
     def get_day_shifts(self, weekday: int):
         return [self.schedule[key] for key in self.schedule if get_week_day_from_slot(key) == weekday]
@@ -97,7 +94,7 @@ class EmployeeSchedule:
         return False
 
     def has_max_number_of_shifts_per_day_assigned(self, weekday: int):
-        return len(self.slots_by_day(weekday)) == self.MAX_SHIFTS_PER_DAY
+        return len(self.slots_by_day(weekday)) == Configuration.MAX_SHIFTS_PER_DAY
 
     def stores_by_day(self, weekday: int) -> set[str]:
         store_ids = set()
@@ -128,4 +125,7 @@ class EmployeeSchedule:
         return not any(slot in self.slot_restrictions for slot in slots)
 
     def daily_limit_respected(self, weekday: int) -> bool:
-        return len(self.slots_by_day(weekday)) <= self.MAX_SHIFTS_PER_DAY
+        return len(self.slots_by_day(weekday)) <= Configuration.MAX_SHIFTS_PER_DAY
+
+    def daily_store_limit_respected(self, weekday: int) -> bool:
+        return len(self.stores_by_day(weekday)) <= Configuration.MAX_STORES_PER_DAY

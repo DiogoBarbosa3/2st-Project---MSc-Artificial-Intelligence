@@ -1,3 +1,4 @@
+from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 from scheduling_module.scheduler.SolutionCreator import SolutionCreator
@@ -44,7 +45,7 @@ def has_more_than_max_shifts_in_any_day(employee):
         for key in employee.schedule.keys():
             if int(key.split("-")[0]) == day:
                 shifts += 1
-        if shifts > employee.MAX_SHIFTS_PER_DAY:
+        if shifts > Configuration.MAX_SHIFTS_PER_DAY:
             return True
 
 
@@ -60,7 +61,7 @@ def perform_major_checks(solution: list[EmployeeSchedule]):
             print(f"\033[91mEmployee {employee} \n does not have enough shifts assigned \n\033[0m")
         if has_more_than_max_shifts_in_any_day(employee):
             print(
-                f"\033[91mEmployee {employee} \n has more than {employee.MAX_SHIFTS_PER_DAY} shifts in a day \n\033[0m")
+                f"\033[91mEmployee {employee} \n has more than {Configuration.MAX_SHIFTS_PER_DAY} shifts in a day \n\033[0m")
         if works_in_non_assignable_store(employee):
             print(f"\033[91mEmployee {employee} \n works in a non-assignable store \n\033[0m")
 

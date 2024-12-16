@@ -1,4 +1,12 @@
 class Configuration:
+    NO_STORE_ASSIGNED = -1
+
+    SHIFT_HOURS = 4
+
+    MAX_SHIFTS_PER_DAY = 2
+
+    MAX_STORES_PER_DAY = 1
+
     # All solutions will have this score by default
     MAXIMUM_SOLUTION_SCORE = 100.0
 

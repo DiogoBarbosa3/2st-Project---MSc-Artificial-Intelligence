@@ -47,7 +47,7 @@ class SolutionEvaluator:
 
                 # Validate stores assignment
                 stores_by_day = employee.stores_by_day(weekday)
-                if len(stores_by_day) > 1:
+                if not employee.daily_store_limit_respected(weekday):
                     return False
 
                 assigned_store_ids.update(stores_by_day)

@@ -36,3 +36,6 @@ class Configuration:
 
     # No penalty applied by default
     NO_PENALTY = 0.0
+
+    # Percentage of allowed crossover
+    CROSSOVER_PERCENTAGE = 0.5

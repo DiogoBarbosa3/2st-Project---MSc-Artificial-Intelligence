@@ -1,4 +1,4 @@
-from scheduling_module.Utils import get_week_day_from_slot
+from scheduling_module.Utils import get_week_day_from_shift
 from scheduling_module.domain.Configuration import Configuration
 
 
@@ -67,14 +67,14 @@ class EmployeeSchedule:
     def get_num_shifts_to_assign(self):
         return self.weekly_hours // Configuration.SHIFT_HOURS - len(self.schedule)
 
-    def has_enough_week_shifts(self):
+    def has_correct_number_shifts(self):
         return len(self.schedule) == self.weekly_hours // Configuration.SHIFT_HOURS
 
     def get_day_shifts(self, weekday: int):
-        return [self.schedule[key] for key in self.schedule if get_week_day_from_slot(key) == weekday]
+        return [self.schedule[key] for key in self.schedule if get_week_day_from_shift(key) == weekday]
 
     def can_cover_shift(self, store_id: str, slot: str):
-        if self.has_enough_week_shifts():
+        if self.has_correct_number_shifts():
             return False
         if store_id not in self.store_ids:
             return False
@@ -89,7 +89,7 @@ class EmployeeSchedule:
 
     def employee_already_assigned_to_another_store_in_same_day(self, store_id: str, weekday: int):
         for key in self.schedule:
-            if get_week_day_from_slot(key) == weekday and store_id != self.get_scheduled_store_for_slot(key):
+            if get_week_day_from_shift(key) == weekday and store_id != self.get_scheduled_store_for_slot(key):
                 return True
         return False
 
@@ -127,5 +127,5 @@ class EmployeeSchedule:
     def daily_limit_respected(self, weekday: int) -> bool:
         return len(self.slots_by_day(weekday)) <= Configuration.MAX_SHIFTS_PER_DAY
 
-    def daily_store_limit_respected(self, weekday: int) -> bool:
-        return len(self.stores_by_day(weekday)) <= Configuration.MAX_STORES_PER_DAY
+    def valid_slot_assignment(self, shift: str) -> bool:
+        return shift not in self.slot_restrictions

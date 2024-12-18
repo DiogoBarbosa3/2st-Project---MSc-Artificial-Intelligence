@@ -57,7 +57,7 @@ def works_in_non_assignable_store(employee):
 
 def perform_major_checks(solution: list[EmployeeSchedule]):
     for employee in solution:
-        if not employee.has_enough_week_shifts():
+        if not employee.has_correct_number_shifts():
             print(f"\033[91mEmployee {employee} \n does not have enough shifts assigned \n\033[0m")
         if has_more_than_max_shifts_in_any_day(employee):
             print(

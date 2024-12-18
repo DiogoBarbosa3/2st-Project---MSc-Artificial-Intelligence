@@ -33,7 +33,7 @@ class SolutionEvaluator:
     @classmethod
     def valid_employees_schedule(cls, solution: List[EmployeeSchedule]) -> bool:
         for employee in solution:
-            if not employee.has_enough_week_shifts():
+            if not employee.has_correct_number_shifts():
                 return False
 
             assigned_store_ids = set()

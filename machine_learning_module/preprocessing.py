@@ -4,6 +4,10 @@ from sklearn.impute import SimpleImputer
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.model_selection import train_test_split
 from sklearn.utils import resample
+from sklearn.feature_selection import RFE
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.preprocessing import LabelEncoder
+
 
 class Preprocessor:
     def __init__(self, df):
@@ -53,6 +57,30 @@ class Preprocessor:
         # self.df[target_column] = y
         print("Colunas selecionadas:", selected_columns.tolist())
 
+    def feature_selection_rfe(self, target_column, n_features_to_select=5):
+        """
+        Realiza seleção de características utilizando Recursive Feature Elimination (RFE).
+        Args:
+            target_column (str): Nome da coluna alvo.
+            n_features_to_select (int): Número de características a selecionar.
+        Returns:
+            list: Lista das colunas selecionadas.
+        """
+        self.df.drop(['year_month','actual_date'], axis=1, inplace=True)
+        X = self.df.drop(columns=[target_column])
+        y = self.df[target_column]
+        # Inicializar o modelo
+        model = RandomForestRegressor(random_state=42)
+        numeric_columns = X.select_dtypes(include=[np.number]).columns
+        # Aplicar RFE
+        rfe = RFE(estimator=model, n_features_to_select=n_features_to_select)
+        rfe.fit(X, y)
+
+        # Obter as colunas selecionadas
+        selected_features = X.columns[rfe.support_].tolist()
+        print("Colunas selecionadas pelo RFE:", selected_features)
+        return selected_features
+
     def balance_data(self, target_column):
         """
         Balanceia o dataset para lidar com desbalanceamento de classes.
@@ -61,7 +89,6 @@ class Preprocessor:
         Returns:
             pd.DataFrame: Dataset balanceado.
         """
-        print("xxxxxxxxxxxxxxsssssssssssssssssss", self.df.columns)
         y = self.df[target_column]
         if y.nunique() <= 2:  # Verifica se é um problema binário
             imbalance_ratio = y.value_counts().min() / y.value_counts().max()

@@ -31,6 +31,7 @@ def main():
     # Seleção de características
     target_column = 'total_gross_sum'
     preprocessor.feature_selection(target_column)
+    preprocessor.feature_selection_rfe(target_column)
 
     # Balanceamento de dados
     balanced_df = preprocessor.balance_data('is_campaign_active')

@@ -1,5 +1,5 @@
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
-from scheduling_module.Utils import get_week_day_from_slot
+from scheduling_module.Utils import get_week_day_from_shift
 import random
 
 
@@ -59,7 +59,7 @@ class SolutionCreator:
     def employee_based_scheduling(cls, employees_scheduling_data) -> list[EmployeeSchedule]:
         [cls.complete_employee_schedule(employee)
          for employee in employees_scheduling_data if
-         not employee.has_enough_week_shifts()]
+         not employee.has_correct_number_shifts()]
 
         return employees_scheduling_data
 
@@ -106,13 +106,13 @@ class SolutionCreator:
 
             employee.add_shift(slot, store_id)
 
-            if employee.has_max_number_of_shifts_per_day_assigned(get_week_day_from_slot(slot)):
+            if employee.has_max_number_of_shifts_per_day_assigned(get_week_day_from_shift(slot)):
                 assignable_slots = [s for s in assignable_slots
-                                    if get_week_day_from_slot(s) != get_week_day_from_slot(slot)]
+                                    if get_week_day_from_shift(s) != get_week_day_from_shift(slot)]
 
             num_shifts_left -= 1
 
     @classmethod
     def get_already_assigned_or_random_store(cls, employee: EmployeeSchedule, slot: str) -> str:
-        weekday = get_week_day_from_slot(slot)
+        weekday = get_week_day_from_shift(slot)
         return employee.get_store_of_the_day_or_none(weekday) or random.choice(employee.store_ids)

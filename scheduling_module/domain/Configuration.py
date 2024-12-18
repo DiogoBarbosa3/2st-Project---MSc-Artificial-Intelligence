@@ -36,3 +36,5 @@ class Configuration:
 
     # No penalty applied by default
     NO_PENALTY = 0.0
+
+    MAXIMUM_WORK_DAYS = 6

@@ -21,6 +21,7 @@ def main():
     # Realizar EDA
     eda_instance = EDA(df)
     eda_instance.perform_eda()
+    df = eda_instance.df
 
     # === Etapa 2: Pré-processamento ===
     print("\n=== Iniciando Pré-processamento ===")

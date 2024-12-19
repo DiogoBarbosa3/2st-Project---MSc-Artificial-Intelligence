@@ -1,54 +1,79 @@
 import pandas as pd
-from eda import EDA
-from preprocessing import Preprocessor
 
-# === Ler o arquivo CSV e preparar os dados ===
+from machine_learning_module.Utils import load_dataframe_from_csv, save_dataframe_to_csv
+from machine_learning_module.data_treatment.eda import EDA
+from machine_learning_module.data_treatment.preprocessing import Preprocessor
+from machine_learning_module.data_treatment.FromHistoricalToTimeSeriesDatasetTransformer import \
+    FromHistoricalToTimeSeriesDatasetTransformer
+
+# Pandas config to improve performance
 pd.options.mode.copy_on_write = True
 
+DEFAULT_INPUT_DATASET_PATH = "./input_dataset.csv"
+
+
 def main():
-    # Caminho para o arquivo
-    dataset_path = "retailigence_dataset_2024.csv"
+    # Load the dataset
+    input_data = load_dataframe_from_csv(DEFAULT_INPUT_DATASET_PATH)
+    print(input_data.head())
 
-    # Carregar dados
-    df = load_data(dataset_path)
+    # Preprocessing
+    input_data['actual_date'] = pd.to_datetime(input_data['actual_date'])
+    input_data['month'] = input_data['actual_date'].dt.month.astype(str).str.zfill(2)
+    input_data['year'] = input_data['actual_date'].dt.year
+    input_data['location_code'] = input_data['location_code'].str.replace('A', '', regex=False)
 
-    # Pré-processamento
-    df['actual_date'] = pd.to_datetime(df['actual_date'])
-    df['month'] = df['actual_date'].dt.month.astype(str).str.zfill(2)
-    df['year'] = df['actual_date'].dt.year
-    df['location_code'] = df['location_code'].str.replace('A', '', regex=False)
-
-    # Realizar EDA
-    eda_instance = EDA(df)
+    # Perform EDA
+    eda_instance = EDA(input_data)
     eda_instance.perform_eda()
-    df = eda_instance.df
+    input_data = eda_instance.df
 
-    # === Etapa 2: Pré-processamento ===
-    print("\n=== Iniciando Pré-processamento ===")
-    preprocessor = Preprocessor(df)
+    # More preprocessing
+    print("=== Iniciando Pré-processamento ===")
+    preprocessor = Preprocessor(input_data)
     preprocessor.handle_missing_values()
     preprocessor.feature_engineering()
 
-    # Seleção de características
+    # Feature selection
     target_column = 'total_gross_sum'
     preprocessor.feature_selection(target_column)
     preprocessor.feature_selection_rfe(target_column)
 
-    # Balanceamento de dados
+    # Data balancing
     balanced_df = preprocessor.balance_data('is_campaign_active')
 
-    # Divisão em treino e teste
+    # Train-test split
     X_train, X_test, y_train, y_test = preprocessor.split_data('is_campaign_active')
-    print("Dados prontos para o modelo!\n")
+    print("Dados prontos para o modelo!")
 
-def load_data(file_path):
+
+def temporary_transformer_runner():
     """
-    Função para carregar o dataset de um arquivo CSV.
+    Temporary function to run the transformer class and validate the output.
+    This shall be removed in the future once it's possible to fully integrate it with the main function.
     """
-    df = pd.read_csv(file_path, sep=';')
-    print("\n=== Dataset Original Carregado ===")
-    print(df.head())
-    return df
+    # Load the dataset
+    input_data = load_dataframe_from_csv(DEFAULT_INPUT_DATASET_PATH)
+
+    # Create the transformer instance
+    default_transformer = FromHistoricalToTimeSeriesDatasetTransformer(input_data)
+
+    # Transform the data
+    transformed_data = default_transformer.transform_data()
+
+    # Save the transformed data
+    current_datetime = pd.Timestamp.now().strftime("%Y%m%d_%H%M%S")
+    save_dataframe_to_csv(f"transformed_data_{current_datetime}.csv", transformed_data)
+
+    # Example of personalized transformer
+    custom_transformer = FromHistoricalToTimeSeriesDatasetTransformer(input_data, past_metrics_days=[1, 2, 3],
+                                                                      last_n_days_avg_metrics=[7, 14])
+    transformed_data_custom = custom_transformer.transform_data()
+
+    # Save the transformed data
+    save_dataframe_to_csv(f"transformed_data_custom_{current_datetime}.csv", transformed_data_custom)
+
 
 if __name__ == "__main__":
     main()
+    #temporary_transformer_runner()

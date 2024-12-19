@@ -1,7 +1,7 @@
 import pandas as pd
 
 from machine_learning_module.Utils import load_dataframe_from_csv, save_dataframe_to_csv
-from machine_learning_module.data_treatment.eda import EDA
+from machine_learning_module.data_treatment.EdaPerformer import EdaPerformer
 from machine_learning_module.data_treatment.preprocessing import Preprocessor
 from machine_learning_module.data_treatment.FromHistoricalToTimeSeriesDatasetTransformer import \
     FromHistoricalToTimeSeriesDatasetTransformer
@@ -17,6 +17,8 @@ def main():
     input_data = load_dataframe_from_csv(DEFAULT_INPUT_DATASET_PATH)
     print(input_data.head())
 
+    # TODO: Honest question: é preciso isto para mais algo do que o EDA? Se não, não é melhor fazer o EDA diretamente e
+    #  remover no fim, tal como foi feito para o "year_month"?
     # Preprocessing
     input_data['actual_date'] = pd.to_datetime(input_data['actual_date'])
     input_data['month'] = input_data['actual_date'].dt.month.astype(str).str.zfill(2)
@@ -24,13 +26,12 @@ def main():
     input_data['location_code'] = input_data['location_code'].str.replace('A', '', regex=False)
 
     # Perform EDA
-    eda_instance = EDA(input_data)
-    eda_instance.perform_eda()
-    input_data = eda_instance.df
+    eda_performer = EdaPerformer(input_data)
+    data_after_eda = eda_performer.perform_eda()
 
     # More preprocessing
     print("=== Iniciando Pré-processamento ===")
-    preprocessor = Preprocessor(input_data)
+    preprocessor = Preprocessor(data_after_eda)
     preprocessor.handle_missing_values()
     preprocessor.feature_engineering()
 
@@ -76,4 +77,4 @@ def temporary_transformer_runner():
 
 if __name__ == "__main__":
     main()
-    #temporary_transformer_runner()
+    # temporary_transformer_runner()

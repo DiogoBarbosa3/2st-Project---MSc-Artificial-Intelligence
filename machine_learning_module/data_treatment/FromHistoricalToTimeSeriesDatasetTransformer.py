@@ -31,7 +31,7 @@ class FromHistoricalToTimeSeriesDatasetTransformer:
             for field in self.numeric_fields:
                 self.required_output_columns.append(f"last_{days}d_avg_{field}")
 
-        print("=== Successfully initialized the transformer ===")
+        print("=== Successfully initialized the transformer ===\n")
 
     def transform_data(self):
         print("=== Starting Data Transformation... ===")
@@ -63,10 +63,12 @@ class FromHistoricalToTimeSeriesDatasetTransformer:
         # Drop rows with missing values
         transformed_data = transformed_data.dropna().reset_index(drop=True)
 
-        print("=== Data Transformation Completed! ===")
+        print("=== Data Transformation Completed! ===\n")
         return transformed_data
 
     def create_last_n_days_avg_metrics(self, group):
+        # TODO: Adicionar verificações para se nao houver os n_days anteriores, tentar ir buscar com no maximo 2 dias de diferença, caso
+        #  contrario, dar drop na linha, idem para o método abaixo (Guga vai fazer isso)
         round_digits = Utils.DEFAULT_ROUND_DIGITS
         for n_days in self.last_n_days_avg_metrics:
             for field in self.numeric_fields:

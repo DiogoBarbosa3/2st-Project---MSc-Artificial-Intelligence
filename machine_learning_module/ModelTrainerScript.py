@@ -22,7 +22,13 @@ def main():
 
     # Perform Pre-processing
     historical_data_pre_processor = HistoricalDataPreProcessor(after_eda_data)
-    historical_data_pre_processor.perform_preprocessing()
+    pre_processed_historical_data = historical_data_pre_processor.perform_preprocessing()
+
+    # Transform the data to time series
+    time_series_transformer = FromHistoricalToTimeSeriesDatasetTransformer(pre_processed_historical_data)
+    time_series_data = time_series_transformer.transform_data()
+    save_dataframe_to_csv("time_series_data", time_series_data)
+
 
     # historical_data_pre_processor.feature_engineering()
 
@@ -39,33 +45,5 @@ def main():
     print("Dados prontos para o modelo!")
 
 
-def temporary_transformer_runner():
-    """
-    Temporary function to run the transformer class and validate the output.
-    This shall be removed in the future once it's possible to fully integrate it with the main function.
-    """
-    # Load the dataset
-    input_data = load_dataframe_from_csv(DEFAULT_INPUT_DATASET_PATH)
-
-    # Create the transformer instance
-    default_transformer = FromHistoricalToTimeSeriesDatasetTransformer(input_data)
-
-    # Transform the data
-    transformed_data = default_transformer.transform_data()
-
-    # Save the transformed data
-    current_datetime = pd.Timestamp.now().strftime("%Y%m%d_%H%M%S")
-    save_dataframe_to_csv(f"transformed_data_{current_datetime}.csv", transformed_data)
-
-    # Example of personalized transformer
-    custom_transformer = FromHistoricalToTimeSeriesDatasetTransformer(input_data, past_metrics_days=[1, 2, 3],
-                                                                      last_n_days_avg_metrics=[7, 14])
-    transformed_data_custom = custom_transformer.transform_data()
-
-    # Save the transformed data
-    save_dataframe_to_csv(f"transformed_data_custom_{current_datetime}.csv", transformed_data_custom)
-
-
 if __name__ == "__main__":
     main()
-    # temporary_transformer_runner()

@@ -17,7 +17,8 @@ class HistoricalDataPreProcessor:
         print("\n== Feature Engineering ==")
         self.perform_feature_engineering()
 
-        print("=== Historical Data Pre Processing Completed Successfully! ===")
+        print("=== Historical Data Pre Processing Completed Successfully! ===\n")
+        return self.input_data
 
     def check_and_handle_missing_values(self):
         if self.are_there_columns_with_missing_values():

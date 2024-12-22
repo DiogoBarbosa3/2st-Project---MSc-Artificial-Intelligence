@@ -1,41 +1,19 @@
-import pandas as pd
 import numpy as np
-from sklearn.impute import SimpleImputer
+import pandas as pd
+
 from sklearn.feature_selection import SelectKBest, f_classif
 from sklearn.model_selection import train_test_split
 from sklearn.utils import resample
 from sklearn.feature_selection import RFE
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.preprocessing import LabelEncoder
 
 
-class Preprocessor:
-    def __init__(self, df):
-        """
-        Inicializa a classe Preprocessor com o dataframe.
-        Args:
-            df (pd.DataFrame): Dataframe original.
-        """
-        self.df = df
+class TimeSeriesPreProcessor:
+    def __init__(self, input_data):
+        self.input_data = input_data
 
-    def handle_missing_values(self):
-        """
-        Trata valores ausentes no dataframe.
-        """
-        print("\n=== Colunas com valores ausentes ===")
-        print(self.df.isnull().sum())
-
-        numeric_columns = self.df.select_dtypes(include=[np.number]).columns
-        imputer = SimpleImputer(strategy='mean')
-        self.df[numeric_columns] = imputer.fit_transform(self.df[numeric_columns])
-        print("\n=== Valores ausentes tratados ===")
-
-    def feature_engineering(self):
-        """
-        Adiciona novas colunas baseadas nas existentes para melhorar o modelo.
-        """
-        if 'total_gross_sum' in self.df.columns and 'number_transactions' in self.df.columns:
-            self.df['avg_transaction_value'] = self.df['total_gross_sum'] / (self.df['number_transactions'] + 1)
+    def perform_preprocessing(self):
+        print("=== Starting Time Series Data Pre Processing... ===\n")
 
     def feature_selection(self, target_column, k=10):
         """
@@ -44,8 +22,8 @@ class Preprocessor:
             target_column (str): Nome da coluna alvo.
             k (int): Número de características a selecionar.
         """
-        X = self.df.drop(columns=[target_column])
-        y = self.df[target_column]
+        X = self.input_data.drop(columns=[target_column])
+        y = self.input_data[target_column]
 
         numeric_columns = X.select_dtypes(include=[np.number]).columns
         k = min(k, len(numeric_columns))  # Garantir que não ultrapasse o número de colunas numéricas
@@ -66,9 +44,9 @@ class Preprocessor:
         Returns:
             list: Lista das colunas selecionadas.
         """
-        self.df.drop(['year_month','actual_date'], axis=1, inplace=True)
-        X = self.df.drop(columns=[target_column])
-        y = self.df[target_column]
+        self.input_data.drop(['year_month', 'actual_date'], axis=1, inplace=True)
+        X = self.input_data.drop(columns=[target_column])
+        y = self.input_data[target_column]
         # Inicializar o modelo
         model = RandomForestRegressor(random_state=42)
         numeric_columns = X.select_dtypes(include=[np.number]).columns
@@ -89,14 +67,14 @@ class Preprocessor:
         Returns:
             pd.DataFrame: Dataset balanceado.
         """
-        y = self.df[target_column]
+        y = self.input_data[target_column]
         if y.nunique() <= 2:  # Verifica se é um problema binário
             imbalance_ratio = y.value_counts().min() / y.value_counts().max()
             print("Razão de desbalanceamento:", imbalance_ratio)
 
             if imbalance_ratio < 0.5:
-                majority_class = self.df[self.df[target_column] == y.mode()[0]]
-                minority_class = self.df[self.df[target_column] != y.mode()[0]]
+                majority_class = self.input_data[self.input_data[target_column] == y.mode()[0]]
+                minority_class = self.input_data[self.input_data[target_column] != y.mode()[0]]
 
                 minority_upsampled = resample(
                     minority_class,
@@ -105,10 +83,10 @@ class Preprocessor:
                     random_state=42
                 )
 
-                self.df = pd.concat([majority_class, minority_upsampled])
+                self.input_data = pd.concat([majority_class, minority_upsampled])
                 print("Dataset balanceado com oversampling.")
 
-        return self.df
+        return self.input_data
 
     def split_data(self, target_column, test_size=0.2):
         """
@@ -119,6 +97,6 @@ class Preprocessor:
         Returns:
             tuple: Dados de treino e teste (X_train, X_test, y_train, y_test).
         """
-        X = self.df.drop(columns=[target_column])
-        y = self.df[target_column]
+        X = self.input_data.drop(columns=[target_column])
+        y = self.input_data[target_column]
         return train_test_split(X, y, test_size=test_size, random_state=42)

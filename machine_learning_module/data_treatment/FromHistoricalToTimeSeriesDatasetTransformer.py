@@ -1,10 +1,7 @@
 import pandas as pd
-import numpy as np
-
+import machine_learning_module.Utils as Utils
 
 class FromHistoricalToTimeSeriesDatasetTransformer:
-    DEFAULT_SEPARATOR = ";"
-    DEFAULT_ROUND_DIGITS = 3
 
     def __init__(self, input_data, past_metrics_days=None, last_n_days_avg_metrics=None):
         if past_metrics_days is None:
@@ -36,19 +33,11 @@ class FromHistoricalToTimeSeriesDatasetTransformer:
 
         print("=== Successfully initialized the transformer ===")
 
-    def calculate_conversion_tax(self, row):
-        if row["people_count"] > 0:
-            return round(row["total_items_transacted"] / row["people_count"], self.DEFAULT_ROUND_DIGITS)
-        return np.nan
-
     def transform_data(self):
-        print("=== Starting data transformation... ===")
+        print("=== Starting Data Transformation... ===")
 
         # Copy input data to avoid modifying the original dataset
         input_data = self.input_data.copy()
-
-        # Calculate conversion tax for the dataset
-        input_data["conversion_tax"] = input_data.apply(self.calculate_conversion_tax, axis=1)
 
         # Create an empty DataFrame for the transformed data
         transformed_data = []
@@ -74,11 +63,11 @@ class FromHistoricalToTimeSeriesDatasetTransformer:
         # Drop rows with missing values
         transformed_data = transformed_data.dropna().reset_index(drop=True)
 
-        print("=== Data transformation completed successfully! ===")
+        print("=== Data Transformation Completed! ===")
         return transformed_data
 
     def create_last_n_days_avg_metrics(self, group):
-        round_digits = self.DEFAULT_ROUND_DIGITS
+        round_digits = Utils.DEFAULT_ROUND_DIGITS
         for n_days in self.last_n_days_avg_metrics:
             for field in self.numeric_fields:
                 group[f"last_{n_days}d_avg_{field}"] = \

@@ -1,7 +1,7 @@
 import pandas as pd
 
 DEFAULT_SEPARATOR = ";"
-
+DEFAULT_ROUND_DIGITS = 3
 
 def save_dataframe_to_csv(output_file_path: str, data, separator: str = DEFAULT_SEPARATOR):
     data.to_csv(output_file_path, sep=separator, index=False)

@@ -1,3 +1,4 @@
+import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -12,26 +13,21 @@ class EdaPerformer:
                          '86', '88']
 
     def __init__(self, input_data):
-        self.input_data = input_data
+        self.input_data = input_data.copy()
 
     def perform_eda(self):
+        print("=== Starting Exploratory Data Analysis... ===\n")
 
-        print("\n=== General Dataset Info ===")
+        print("== General Dataset Info ==")
         print(self.input_data.info())
 
-        print("\n=== Correlation Matrix ===")
+        self.eda_pre_steps()
+
+        print("\n== Correlation Matrix ==")
         self.present_correlation_matrix()
 
-        # Add new temporary column for month and year to facilitate graphical analysis
-        self.input_data['year_month'] = self.input_data['actual_date'].dt.to_period('M')  # yyyy-mm mask applied
-
-        print("\n=== Outliers Check and Removal")
+        print("\n== Outliers Check and Removal ==")
         self.perform_outliers_check_and_removal()
-
-        # TODO: Pensar e discutir se vale a pena remover as lojas espanholas, uma vez que o dataset em timeseries é store-agnostic.
-        #   Pode fazer sentido aproveitar os dados de todas as lojas para treinar o modelo.
-        print("\n=== Removing Spanish Locations")
-        self.remove_spanish_locations()
 
         # TODO: Mudar todo o texto para inglês
         # TODO: Arranjar maneira de passar os parâmetros para os gráficos de forma mais genérica, nem que seja no
@@ -51,28 +47,45 @@ class EdaPerformer:
         # TODO: idem para o mês selecionado, tornar genérico/configurável
         self.present_items_comparison_plot(locations_chart1_4, selected_month='11')
 
-        # Remove temporary column
-        self.input_data.drop('year_month', axis=1, inplace=True)
+        self.eda_post_steps()
+
+        print("\n=== Exploratory Data Analysis Finished! ===\n")
 
         return self.input_data
 
+    def eda_pre_steps(self):
+        # Add temporary columns for EDA
+        self.input_data['eda_actual_date'] = pd.to_datetime(self.input_data['actual_date'])
+        self.input_data['eda_year_month'] = self.input_data['eda_actual_date'].dt.to_period('M')  # yyyy-mm mask applied
+        self.input_data['eda_month'] = self.input_data['eda_actual_date'].dt.month.astype(str).str.zfill(2)
+        self.input_data['eda_year'] = self.input_data['eda_actual_date'].dt.year
+        self.input_data['location_code'] = self.input_data['location_code'].str.replace('A', '', regex=False)
+
     def present_correlation_matrix(self):
-        correlation_matrix = self.input_data.corr()
+        data_for_corr = self.input_data.drop(columns=['actual_date', 'eda_year_month'])
+        correlation_matrix = data_for_corr.corr()
         plt.figure(figsize=(12, 8))
         sns.heatmap(correlation_matrix, annot=True, cmap='coolwarm', fmt=".2f", linewidths=0.5)
         plt.title("Correlation Matrix")
         plt.show()
 
+    def eda_post_steps(self):
+        # Remove temporary columns only used for EDA
+        self.input_data.drop('eda_year_month', axis=1, inplace=True)
+        self.input_data.drop('eda_actual_date', axis=1, inplace=True)
+        self.input_data.drop('eda_month', axis=1, inplace=True)
+        self.input_data.drop('eda_year', axis=1, inplace=True)
+
     # === Gráfico 1: Evolução do rendimento faturado ===
     def present_revenue_trend_plot(self, locations_list):
-        grouped_revenue = self.input_data.groupby(['year_month', 'location_code'])[
+        grouped_revenue = self.input_data.groupby(['eda_year_month', 'location_code'])[
             'total_gross_sum'].sum().reset_index()
         filtered_data = grouped_revenue[grouped_revenue['location_code'].isin(locations_list)]
-        filtered_data = filtered_data.sort_values(by='year_month')
+        filtered_data = filtered_data.sort_values(by='eda_year_month')
         plt.figure(figsize=(12, 6))
         for location in locations_list:
             location_data = filtered_data[filtered_data['location_code'] == location]
-            plt.plot(location_data['year_month'].dt.to_timestamp(),  # Converter para timestamp para plotagem
+            plt.plot(location_data['eda_year_month'].dt.to_timestamp(),  # Converter para timestamp para plotagem
                      location_data['total_gross_sum'],
                      label=f'Loja {location}')
         plt.xlabel("Mês")
@@ -86,14 +99,14 @@ class EdaPerformer:
 
     # === Gráfico 2: Evolução das transações por mês ===
     def present_transaction_trends_plot(self, locations_list):
-        grouped_transactions = self.input_data.groupby(['year_month', 'location_code'])[
+        grouped_transactions = self.input_data.groupby(['eda_year_month', 'location_code'])[
             ['number_sales_transactions', 'number_returns_transactions']
         ].sum().reset_index()
         filtered_data = grouped_transactions[grouped_transactions['location_code'].isin(locations_list)]
         plt.figure(figsize=(14, 8))
         for location in locations_list:
             location_data = filtered_data[filtered_data['location_code'] == location]
-            months = location_data['year_month'].astype(str)
+            months = location_data['eda_year_month'].astype(str)
             sales = location_data['number_sales_transactions']
             returns = location_data['number_returns_transactions']
             plt.bar(months, sales, label=f'Vendas - Loja {location}')
@@ -108,7 +121,7 @@ class EdaPerformer:
 
     # === Gráfico 3: Probabilidade de vendas e devoluções por pessoa ===
     def present_sales_returns_probability_plot(self, locations_list):
-        grouped_metrics = self.input_data.groupby(['year_month', 'location_code']).agg({
+        grouped_metrics = self.input_data.groupby(['eda_year_month', 'location_code']).agg({
             'number_sales_transactions': 'sum',
             'number_returns_transactions': 'sum',
             'people_count': 'sum'
@@ -122,7 +135,7 @@ class EdaPerformer:
         bar_width = 0.4
         for location in locations_list:
             location_data = filtered_data[filtered_data['location_code'] == location]
-            months = location_data['year_month'].astype(str).tolist()
+            months = location_data['eda_year_month'].astype(str).tolist()
             sales_prob = location_data['prob_sales_per_person'].tolist()
             returns_prob = location_data['prob_returns_per_person'].tolist()
             x = range(len(months))
@@ -140,20 +153,20 @@ class EdaPerformer:
     # === Gráfico 4: Comparativos - Vendas e Devoluções (Itens) no Mês por Ano e Loja ===
     def present_items_comparison_plot(self, locations_list, selected_month):
         filtered_data = self.input_data[
-            (self.input_data['month'] == selected_month) & (self.input_data['location_code'].isin(locations_list))]
-        grouped_data = filtered_data.groupby(['year', 'location_code']).agg({
+            (self.input_data['eda_month'] == selected_month) & (self.input_data['location_code'].isin(locations_list))]
+        grouped_data = filtered_data.groupby(['eda_year', 'location_code']).agg({
             'number_sales_items': 'sum',
             'number_returns_items': 'sum'
         }).reset_index()
-        years = grouped_data['year'].unique()
+        years = grouped_data['eda_year'].unique()
         locations_list = grouped_data['location_code'].unique()
         plt.figure(figsize=(12, 6))
         bar_width = 0.35
         x = range(len(years))
         for i, location in enumerate(locations_list):
             location_data = grouped_data[grouped_data['location_code'] == location]
-            sales = location_data.set_index('year')['number_sales_items'].reindex(years, fill_value=0).values
-            returns = location_data.set_index('year')['number_returns_items'].reindex(years, fill_value=0).values
+            sales = location_data.set_index('eda_year')['number_sales_items'].reindex(years, fill_value=0).values
+            returns = location_data.set_index('eda_year')['number_returns_items'].reindex(years, fill_value=0).values
             plt.bar([p + i * bar_width for p in x], sales, bar_width, label=f'Itens Vendidos - Loja {location}')
             plt.bar([p + i * bar_width for p in x], returns, bar_width, bottom=sales,
                     label=f'Itens Devolvidos - Loja {location}')
@@ -195,5 +208,9 @@ class EdaPerformer:
         print("Size of the dataset after outlier check: ", len(self.input_data))
 
     def remove_spanish_locations(self):
+        """
+        DEPRECATED: The removal of Spanish locations is no longer necessary as the dataset to train the model will
+        be location agnostic. This method is kept here for historical purposes, and in case it's needed in the future.
+        """
         self.input_data = self.input_data[
             ~self.input_data['location_code'].isin(self.SPANISH_LOCATIONS)]

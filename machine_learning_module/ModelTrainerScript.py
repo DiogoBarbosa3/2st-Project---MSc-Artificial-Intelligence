@@ -29,16 +29,9 @@ def main():
     time_series_data = time_series_transformer.transform_data()
     save_dataframe_to_csv("time_series_data", time_series_data)
 
-
-    # historical_data_pre_processor.feature_engineering()
-
-    # Feature selection
-    # target_column = 'total_gross_sum'
-    # historical_data_pre_processor.feature_selection(target_column)
-    # historical_data_pre_processor.feature_selection_rfe(target_column)
-
-    # Data balancing
-    # balanced_df = historical_data_pre_processor.balance_data('is_campaign_active')
+    # TimeSeriesPreProcessor
+    # time_series_pre_processor = TimeSeriesPreProcessor(time_series_data)
+    # final_data = time_series_pre_processor.perform_preprocessing()
 
     # Train-test split
     # X_train, X_test, y_train, y_test = historical_data_pre_processor.split_data('is_campaign_active')

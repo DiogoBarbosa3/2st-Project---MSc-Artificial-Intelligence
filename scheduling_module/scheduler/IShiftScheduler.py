@@ -5,8 +5,11 @@ from ..domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 
 class IShiftScheduler(ABC):
     @abstractmethod
-    def generate_schedule(self, employees: list[EmployeeSchedule], stores_ideal_employee_number: StoresIdealEmployeeNumber) -> \
-            list[EmployeeSchedule]:
+    def generate_schedule(
+        self,
+        employees: list[EmployeeSchedule],
+        stores_ideal_employee_number: StoresIdealEmployeeNumber,
+    ) -> list[EmployeeSchedule]:
         """
         Generate a schedule for all employees' shifts.
         This method must be implemented by any class that implements this interface.

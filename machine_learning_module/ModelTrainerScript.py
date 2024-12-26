@@ -3,7 +3,7 @@ from machine_learning_module.data_treatment.EdaPerformer import EdaPerformer
 from machine_learning_module.data_treatment.HistoricalDataPreProcessor import HistoricalDataPreProcessor
 from machine_learning_module.data_treatment.FromHistoricalToTimeSeriesDatasetTransformer import \
     FromHistoricalToTimeSeriesDatasetTransformer
-from machine_learning_module.data_treatment.DataManager import DataManager
+from machine_learning_module.data_treatment.TrainTestSplitter import TrainTestSplitter
 
 import pandas as pd
 
@@ -29,15 +29,14 @@ def main():
     # Transform the data to time series
     time_series_transformer = FromHistoricalToTimeSeriesDatasetTransformer(pre_processed_historical_data)
     time_series_data = time_series_transformer.transform_data()
-    save_dataframe_to_csv("time_series_data", time_series_data)
 
     # TimeSeriesPreProcessor
     # time_series_pre_processor = TimeSeriesPreProcessor(time_series_data)
     # final_data = time_series_pre_processor.perform_preprocessing()
 
     # Train-test split
-    data_manager = DataManager(time_series_data)
-    x_train, x_test, y_train, y_test = data_manager.split_data("total_items_transacted")
+    train_test_splitter = TrainTestSplitter(time_series_data)
+    x_train, x_test, y_train, y_test = train_test_splitter.split_data("total_items_transacted")
 
     model_training_and_experimentation(x_train, x_test, y_train, y_test)
 

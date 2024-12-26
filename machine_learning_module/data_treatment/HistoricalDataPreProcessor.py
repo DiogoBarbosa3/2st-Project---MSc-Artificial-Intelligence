@@ -7,11 +7,15 @@ from sklearn.impute import SimpleImputer
 class HistoricalDataPreProcessor:
     def __init__(self, input_data):
         self.input_data = input_data
+        self.excluded_data = None
 
     def perform_preprocessing(self):
         print("=== Starting Historical Data Pre Processing... ===\n")
 
-        print("== Missing Values Check and Handling ==")
+        print("== Excluding data from 1 July 2024 to 31 December 2024 ==")
+        self.exclude_jul_dec_2024_data()
+
+        print("\n== Missing Values Check and Handling ==")
         self.check_and_handle_missing_values()
 
         print("\n== Feature Engineering ==")
@@ -49,3 +53,21 @@ class HistoricalDataPreProcessor:
         if row["people_count"] > 0:
             return round(row["total_items_transacted"] / row["people_count"], Utils.DEFAULT_ROUND_DIGITS)
         return np.nan
+
+    def exclude_jul_dec_2024_data(self):
+        """
+        This method is responsible for cutting the dataset based, ensuring that the date interval from 1 July 2024 to
+        31 December 2024 is removed from the dataset.
+        This is only necessary so that we can use real values to make predictions later. Since we won't have the updated
+        data of the future, we remove this subset to avoid any bias in the model and allow us to evaluate the model in
+        a more realistic way.
+        """
+        self.input_data = self.input_data[
+            (self.input_data["actual_date"] < "2024-07-01") | (self.input_data["actual_date"] > "2024-12-31")
+        ]
+        self.excluded_data = self.input_data[
+            (self.input_data["actual_date"] >= "2024-07-01") & (self.input_data["actual_date"] <= "2024-12-31")
+        ]
+
+    def get_excluded_data(self):
+        return self.excluded_data

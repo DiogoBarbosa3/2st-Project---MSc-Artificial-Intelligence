@@ -31,8 +31,6 @@ class FromHistoricalToTimeSeriesDatasetTransformer:
             for field in self.numeric_fields:
                 self.required_output_columns.append(f"last_{days}d_avg_{field}")
 
-        print("=== Successfully initialized the transformer ===\n")
-
     def transform_data(self):
         print("=== Starting Data Transformation... ===")
 

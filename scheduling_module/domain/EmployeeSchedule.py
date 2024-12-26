@@ -129,3 +129,11 @@ class EmployeeSchedule:
 
     def valid_slot_assignment(self, shift: str) -> bool:
         return shift not in self.slot_restrictions
+
+    def __eq__(self, other):
+        if not isinstance(other, EmployeeSchedule):
+            return NotImplemented
+        return self.employee_id == other.employee_id
+
+    def __hash__(self):
+        return hash(self.employee_id)

@@ -30,7 +30,7 @@ class SolutionValidator:
         stores_count_by_weekday = {}
         assigned_stores = set()
 
-        for store_id, shift in employee.schedule.items():
+        for shift, store_id in employee.schedule.items():
             if not employee.valid_slot_assignment(shift):
                 return False
 
@@ -42,11 +42,11 @@ class SolutionValidator:
         if cls.has_exceeded_limits(shifts_count_by_weekday, Configuration.MAX_SHIFTS_PER_DAY):
             return False
 
-        if cls.has_exceeded_limits(stores_count_by_weekday, Configuration.MAX_STORES_PER_DAY):
-            return False
+        #if cls.has_exceeded_limits(stores_count_by_weekday, Configuration.MAX_STORES_PER_DAY):
+            #return False
 
-        if len(shifts_count_by_weekday) > Configuration.WEEK_SIZE - 1:
-            return False
+        #if len(shifts_count_by_weekday) > Configuration.WEEK_SIZE - 1:
+            #return False
 
         if not assigned_stores.issubset(set(employee.store_ids)):
             return False

@@ -3,6 +3,7 @@ from typing import List
 
 from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
+from scheduling_module.scheduler.SolutionValidator import SolutionValidator
 
 
 class Crossover:
@@ -24,9 +25,9 @@ class Crossover:
         """
 
         # Create initial values
-        child = parent1
-        clone1 = parent1
-        clone2 = parent2
+        child = parent1.copy()
+        clone1 = parent1.copy()
+        clone2 = parent2.copy()
 
         # Define limits
         nr_crossovers = 0
@@ -52,17 +53,17 @@ class Crossover:
         return child
 
 
-def try_to_apply_change(solution1: list[EmployeeSchedule], employee_to_add: EmployeeSchedule,
+def try_to_apply_change(child: list[EmployeeSchedule], employee_to_add: EmployeeSchedule,
                         employee_to_remove: EmployeeSchedule) -> bool:
     # Apply change
-    solution1.remove(employee_to_remove)
-    solution1.append(employee_to_add)
+    child.remove(employee_to_remove)
+    child.append(employee_to_add)
 
     # Validate Change
-    if False:
+    if not SolutionValidator.hard_constraints_respected(child):
         # Revert change
-        solution1.remove(employee_to_add)
-        solution1.append(employee_to_remove)
+        child.remove(employee_to_add)
+        child.append(employee_to_remove)
         return False
 
     return True

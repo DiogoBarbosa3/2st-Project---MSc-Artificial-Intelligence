@@ -39,3 +39,6 @@ class Configuration:
 
     # Percentage of allowed crossover
     CROSSOVER_PERCENTAGE = 0.5
+
+    # Percentage of a mutation occuring
+    MUTATION_RATE = 0.1

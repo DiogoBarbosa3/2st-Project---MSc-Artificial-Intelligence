@@ -23,15 +23,8 @@ class Mutation:
             list: The mutated individual.
         """
 
-        # Number of mutations
-        nr_mutations = int(len(individual) * Configuration.MUTATION_PERCENTAGE)
-
         # Perform mutations
-        for _ in range(nr_mutations):
-            # Select a random EmployeeSchedule from the individual
-            gene = random.choice(individual)
-
-            # Call the mutation method
+        for gene in individual:
             mutate_chromosome(individual, gene, deepcopy(gene))
 
         return individual
@@ -42,8 +35,8 @@ def mutate_chromosome(individual: list[EmployeeSchedule], gene: EmployeeSchedule
     # Step 1: Obtain the schedule keys
     schedule_keys = list(gene_copy.schedule.keys())
 
-    # Step 2: Calculate the number of shifts to remove
-    nr_shifts = random.randint(1, len(schedule_keys))
+    # Step 2: number of shifts to update
+    nr_shifts = 1
 
     # Step 3: Randomly remove shifts from the schedule
     keys_to_remove = random.sample(schedule_keys, nr_shifts)
@@ -51,7 +44,7 @@ def mutate_chromosome(individual: list[EmployeeSchedule], gene: EmployeeSchedule
         del gene_copy.schedule[key]
 
     # Step 4: Generate potential valid slots based on restrictions
-    all_slots = [f"{day}-{slot}" for day in range(7) for slot in range(1, 5)]  # Assume 7 days, 4 slots/day
+    all_slots = [f"{day}-{slot}" for day in range(7) for slot in range(1, 5)]
     valid_slots = [
         slot for slot in all_slots
         if slot not in gene_copy.slot_restrictions and slot not in gene_copy.schedule
@@ -62,7 +55,8 @@ def mutate_chromosome(individual: list[EmployeeSchedule], gene: EmployeeSchedule
 
     # Step 6: Assign the main store to these slots in the schedule
     for slot in refill_slots:
-        gene_copy.schedule[slot] = gene_copy.main_store
+        store = random.choice(gene_copy.store_ids)
+        gene_copy.schedule[slot] = store
 
     # Step 7: Validate Change
     try_to_apply_change(individual, gene_copy, gene)

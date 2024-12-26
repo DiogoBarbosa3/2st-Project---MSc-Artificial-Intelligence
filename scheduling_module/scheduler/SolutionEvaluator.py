@@ -4,6 +4,7 @@ from typing import List
 from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
+from scheduling_module.scheduler.SolutionValidator import SolutionValidator
 
 
 class SolutionEvaluator:
@@ -20,13 +21,10 @@ class SolutionEvaluator:
         :return:
             float: The fitness score of the solution.
         """
+        if not SolutionValidator.hard_constraints_respected(solution):
+            return Configuration.MINIMUM_SOLUTION_SCORE
+
         employees_per_store_slot = cls.employees_per_store_slot(solution)
-
-        if not cls.all_stores_slots_filled(solution, employees_per_store_slot):
-            return Configuration.MINIMUM_SOLUTION_SCORE
-
-        if not cls.valid_employees_schedule(solution):
-            return Configuration.MINIMUM_SOLUTION_SCORE
 
         return cls.calculate_fitness_score(solution, employees_per_store_slot, stores_ideal_employee_number)
 

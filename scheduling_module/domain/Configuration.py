@@ -37,12 +37,14 @@ class Configuration:
     # No penalty applied by default
     NO_PENALTY = 0.0
 
+    MAXIMUM_WORK_DAYS = 6
+
     # Percentage of allowed crossover
     CROSSOVER_PERCENTAGE = 0.5
 
     # Percentage of a mutation occurring
-    MUTATION_RATE = 0.1
+    MUTATION_PERCENTAGE = 0.1
 
     # Percentage of allowed mutation
-    MUTATION_PERCENTAGE = 0.1
+    MUTATION_GENE_PERCENTAGE = 0.1
 

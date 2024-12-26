@@ -18,6 +18,7 @@ class EmployeeSchedule:
         self.slot_preferences = slot_preferences  # List of slots strings
         self.main_store = main_store  # store_id string
         self.schedule = {}  # Key: WEEKDAY-SLOT, Value: store_id
+        self.occupied_days = set() # Days in which the employee will work
 
     def __copy__(self):
         return EmployeeSchedule(self.employee_id,
@@ -40,6 +41,7 @@ class EmployeeSchedule:
 
     def add_shift(self, key: str, store_id: str):
         self.schedule[key] = store_id
+        self.occupied_days.add(get_week_day_from_shift(key))
 
     def get_schedule(self):
         return self.schedule
@@ -74,13 +76,17 @@ class EmployeeSchedule:
         return [self.schedule[key] for key in self.schedule if get_week_day_from_shift(key) == weekday]
 
     def can_cover_shift(self, store_id: str, slot: str):
+        weekday = int(slot.split("-")[0])
+
         if self.has_correct_number_shifts():
             return False
         if store_id not in self.store_ids:
             return False
         if slot in self.slot_restrictions:
             return False
-        weekday = int(slot.split("-")[0])
+        if weekday not in self.occupied_days:
+            if len(self.occupied_days) >= Configuration.MAXIMUM_WORK_DAYS:
+                return False
         if self.employee_already_assigned_to_another_store_in_same_day(store_id, weekday):
             return False
         if self.has_max_number_of_shifts_per_day_assigned(weekday):

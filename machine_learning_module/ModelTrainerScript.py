@@ -3,8 +3,10 @@ from machine_learning_module.data_treatment.EdaPerformer import EdaPerformer
 from machine_learning_module.data_treatment.HistoricalDataPreProcessor import HistoricalDataPreProcessor
 from machine_learning_module.data_treatment.FromHistoricalToTimeSeriesDatasetTransformer import \
     FromHistoricalToTimeSeriesDatasetTransformer
+from machine_learning_module.data_treatment.DataManager import DataManager
 
 import pandas as pd
+
 # Pandas config to improve performance
 pd.options.mode.copy_on_write = True
 
@@ -34,8 +36,8 @@ def main():
     # final_data = time_series_pre_processor.perform_preprocessing()
 
     # Train-test split
-    # X_train, X_test, y_train, y_test = historical_data_pre_processor.split_data('is_campaign_active')
-    print("Dados prontos para o modelo!")
+    data_manager = DataManager(time_series_data)
+    x_train, x_test, y_train, y_test = data_manager.split_data("total_items_transacted")
 
 
 if __name__ == "__main__":

@@ -67,8 +67,6 @@ class FromHistoricalToTimeSeriesDatasetTransformer:
         return transformed_data
 
     def create_last_n_days_avg_metrics(self, group):
-        # TODO: Adicionar verificações para se nao houver os n_days anteriores, tentar ir buscar com no maximo 2 dias de diferença, caso
-        #  contrario, dar drop na linha, idem para o método abaixo (Guga vai fazer isso)
         round_digits = Utils.DEFAULT_ROUND_DIGITS
         for n_days in self.last_n_days_avg_metrics:
             for field in self.numeric_fields:

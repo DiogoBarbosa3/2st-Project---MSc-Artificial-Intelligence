@@ -39,6 +39,22 @@ def main():
     data_manager = DataManager(time_series_data)
     x_train, x_test, y_train, y_test = data_manager.split_data("total_items_transacted")
 
+    model_training_and_experimentation(x_train, x_test, y_train, y_test)
+
+def model_training_and_experimentation(x_train, x_test, y_train, y_test):
+    # Call your methods for model training and experimentation here like in the examples below
+    model_xyz_runner(x_train, x_test, y_train, y_test)
+    other_model_runner(x_train, x_test, y_train, y_test)
+
+def model_xyz_runner(x_train, x_test, y_train, y_test):
+    # Implement your model training and experimentation here, creating a model and training it with multiple hyperparameters
+    # and evaluating the model with different metrics. Might be useful to use a grid search or random search for hyperparameter tuning
+    pass
+
+def other_model_runner(x_train, x_test, y_train, y_test):
+    # Implement your model training and experimentation here, creating a model and training it with multiple hyperparameters
+    # and evaluating the model with different metrics. Might be useful to use a grid search or random search for hyperparameter tuning
+    pass
 
 if __name__ == "__main__":
     main()

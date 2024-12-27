@@ -36,7 +36,7 @@ def main():
     final_data = time_series_pre_processor.perform_preprocessing()
 
     # Train-test split
-    train_test_splitter = TrainTestSplitter(time_series_data)
+    train_test_splitter = TrainTestSplitter(final_data)
     x_train, x_test, y_train, y_test = train_test_splitter.split_data("total_items_transacted")
 
     model_training_and_experimentation(x_train, x_test, y_train, y_test)

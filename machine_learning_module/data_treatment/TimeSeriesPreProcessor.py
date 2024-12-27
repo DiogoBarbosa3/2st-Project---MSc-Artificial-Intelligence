@@ -11,6 +11,7 @@ from sklearn.ensemble import RandomForestRegressor
 class TimeSeriesPreProcessor:
 
     TARGET_COLUMN = 'total_items_transacted'
+    MANDATORY_COLUMNS = ['slot']
 
     def __init__(self, input_data):
         self.input_data = input_data
@@ -71,7 +72,26 @@ class TimeSeriesPreProcessor:
         # Obter as colunas selecionadas
         selected_features = X.columns[rfe.support_].tolist()
         print("Colunas selecionadas pelo RFE:", selected_features)
-        return selected_features
+
+        # Chamar a função para filtrar colunas
+        self.filter_columns(selected_features)
+
+    def filter_columns(self, selected_columns):
+        """
+        Filtra as colunas no dataset com base nas colunas selecionadas pelo RFE, preservando as colunas importantes.
+
+        Args:
+            selected_columns (list): Lista de colunas selecionadas pelo RFE.
+
+        Returns:
+            None: Atualiza o dataset interno da classe.
+        """
+        final_columns = list(set(selected_columns + self.MANDATORY_COLUMNS))
+        self.input_data = self.input_data[final_columns + [self.TARGET_COLUMN]]
+        print("Colunas preservadas:", final_columns)
+        print(self.input_data.info())
+
+        return final_columns
 
     def balance_data(self, target_column):
         """

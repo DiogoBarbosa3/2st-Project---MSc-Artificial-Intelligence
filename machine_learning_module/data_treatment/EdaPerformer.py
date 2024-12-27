@@ -12,14 +12,14 @@ class EdaPerformer:
                          '54', '55', '56', '59', '60', '65', '68', '72', '75', '78', '80', '81', '82', '83', '84', '85',
                          '86', '88']
 
-    def __init__(self, input_data,locations_chart1_4_aux=None,locations_chart2_3_aux=None, chart_4_month_aux=None):
+    def __init__(self, input_data, locations_chart1_4_aux=None, locations_chart2_3_aux=None, chart_4_month_aux=None):
         # === Define the selected stores for each chart
         if locations_chart1_4_aux is None:
-            locations_chart1_4_aux = ['2', '39', '49'] # Stores for Charts 1 and 4
+            locations_chart1_4_aux = ['2', '39', '49']  # Stores for Charts 1 and 4
         if locations_chart2_3_aux is None:
-            locations_chart2_3_aux = ['39'] # Stores for Charts 2 and 3
+            locations_chart2_3_aux = ['39']  # Stores for Charts 2 and 3
         if chart_4_month_aux is None:
-            chart_4_month_aux = '11' # Stores for Charts 2 and 3
+            chart_4_month_aux = '11'  # Stores for Charts 2 and 3
 
         self.locations_chart1_4 = locations_chart1_4_aux
         self.locations_chart2_3 = locations_chart2_3_aux
@@ -40,7 +40,6 @@ class EdaPerformer:
         print("\n== Outliers Check and Removal ==")
         self.perform_outliers_check_and_removal()
 
-
         self.present_revenue_trend_plot()
 
         self.present_transaction_trends_plot()
@@ -48,6 +47,8 @@ class EdaPerformer:
         self.present_sales_returns_probability_plot()
 
         self.present_items_comparison_plot()
+
+        self.present_campaigns_presence()
 
         self.eda_post_steps()
 
@@ -155,7 +156,8 @@ class EdaPerformer:
     # === Chart 4: Comparatives - Sales and Returns (Items) per Month by Year and Store ===
     def present_items_comparison_plot(self):
         filtered_data = self.input_data[
-            (self.input_data['eda_month'] == self.chart_4_selected_month) & (self.input_data['location_code'].isin(self.locations_chart1_4))]
+            (self.input_data['eda_month'] == self.chart_4_selected_month) & (
+                self.input_data['location_code'].isin(self.locations_chart1_4))]
         grouped_data = filtered_data.groupby(['eda_year', 'location_code']).agg({
             'number_sales_items': 'sum',
             'number_returns_items': 'sum'
@@ -179,6 +181,18 @@ class EdaPerformer:
         plt.legend(title='Tipo de Item e Loja', bbox_to_anchor=(1.05, 1), loc='upper left')
         plt.tight_layout()
         plt.show()
+
+    def present_campaigns_presence(self):
+        """
+        Method to present the presence of campaigns in the dataset datewise - store agnostic.
+        """
+        campaigns_presence = self.input_data[self.input_data['is_campaign_active'] == True].groupby('actual_date')[
+            'is_campaign_active'].sum()
+        first_campaign_date = campaigns_presence.index.min()
+        last_campaign_date = campaigns_presence.index.max()
+        print("\n=== Campaigns Presence Datewise ===")
+        print(f"First Campaign Date: {first_campaign_date}")
+        print(f"Last Campaign Date: {last_campaign_date}")
 
     def perform_outliers_check_and_removal(self):
         print("Size of the dataset before outlier check: ", len(self.input_data))
@@ -209,10 +223,10 @@ class EdaPerformer:
         ]
         print("Size of the dataset after outlier check: ", len(self.input_data))
 
-    def remove_spanish_locations(self):
-        """
-        DEPRECATED: The removal of Spanish locations is no longer necessary as the dataset to train the model will
-        be location agnostic. This method is kept here for historical purposes, and in case it's needed in the future.
-        """
-        self.input_data = self.input_data[
-            ~self.input_data['location_code'].isin(self.SPANISH_LOCATIONS)]
+        def remove_spanish_locations(self):
+            """
+            DEPRECATED: The removal of Spanish locations is no longer necessary as the dataset to train the model will
+            be location agnostic. This method is kept here for historical purposes, and in case it's needed in the future.
+            """
+            self.input_data = self.input_data[
+                ~self.input_data['location_code'].isin(self.SPANISH_LOCATIONS)]

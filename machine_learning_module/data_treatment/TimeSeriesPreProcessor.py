@@ -2,31 +2,34 @@ import numpy as np
 import pandas as pd
 
 from sklearn.feature_selection import SelectKBest, f_classif
-from sklearn.model_selection import train_test_split
 from sklearn.utils import resample
 from sklearn.feature_selection import RFE
 from sklearn.ensemble import RandomForestRegressor
 
 
 class TimeSeriesPreProcessor:
-
     TARGET_COLUMN = 'total_items_transacted'
-    MANDATORY_COLUMNS = ['slot']
+    DEFAULT_MANDATORY_COLUMNS = ['slot']
+    DEFAULT_PERCENTAGE_FEATURE_TO_SELECT = 0.75
 
-    def __init__(self, input_data):
+    def __init__(self, input_data, with_feature_removal=False, mandatory_columns=None, n_features_to_select=None):
         self.input_data = input_data
+        self.with_feature_removal = with_feature_removal
+        if mandatory_columns is None:
+            self.mandatory_columns = []
+        self.n_features_to_select = n_features_to_select
 
     def perform_preprocessing(self):
         print("=== Starting Time Series Data Pre Processing... ===\n")
 
-        print("== Feature Selection RFE ==")
+        print("== RFE Feature Selection ==")
         self.feature_selection_rfe(self.TARGET_COLUMN)
 
         print("== Balance Data ==")
         self.balance_data(self.TARGET_COLUMN)
 
         print("\n=== Pre Processing Finished! ===\n")
-
+        return self.input_data
 
     def feature_selection(self, target_column, k=10):
         """
@@ -48,46 +51,37 @@ class TimeSeriesPreProcessor:
         # self.df[target_column] = y
         print("Colunas selecionadas:", selected_columns.tolist())
 
-    def feature_selection_rfe(self, target_column, n_features_to_select=None):
+    def feature_selection_rfe(self, target_column):
         """
-        Realiza seleção de características utilizando Recursive Feature Elimination (RFE).
-        Args:
-            target_column (str): Nome da coluna alvo.
-            n_features_to_select (int): Número de características a selecionar.
-        Returns:
-            list: Lista das colunas selecionadas.
+        Performs feature selection using Recursive Feature Elimination (RFE).
         """
-        X = self.input_data.drop(columns=[target_column])
+        print("This process may take a while... come back later.")
+        x = self.input_data.drop(columns=[target_column])
         y = self.input_data[target_column]
-        # Inicializar o modelo
+
         model = RandomForestRegressor(random_state=42)
-        numeric_columns = X.select_dtypes(include=[np.number]).columns
-        # Aplicar RFE
-        rfe = RFE(estimator=model, n_features_to_select=n_features_to_select)
-        rfe.fit(X, y)
 
-        # Obter as colunas selecionadas
-        selected_features = X.columns[rfe.support_].tolist()
-        print("Colunas selecionadas pelo RFE:", selected_features)
+        if self.n_features_to_select is None:
+            self.n_features_to_select = int(self.DEFAULT_PERCENTAGE_FEATURE_TO_SELECT * x.shape[1])
 
-        # Chamar a função para filtrar colunas
-        self.filter_columns(selected_features)
+        rfe = RFE(estimator=model, n_features_to_select=self.n_features_to_select)
+        rfe.fit(x, y)
 
-    def filter_columns(self, selected_columns):
+        selected_features = x.columns[rfe.support_].tolist()
+        print("RFE selected features:", selected_features)
+
+        if self.with_feature_removal:
+            self.filter_features(selected_features)
+
+    def filter_features(self, selected_columns):
         """
-        Filtra as colunas no dataset com base nas colunas selecionadas pelo RFE, preservando as colunas obrigatórias.
-
-        Args:
-            selected_columns (list): Lista de colunas selecionadas pelo RFE.
-
-        Returns:
-            None: Atualiza o dataset interno da classe.
+        Filters the dataset columns based on the columns selected by RFE, preserving mandatory columns.
         """
-        final_columns = list(set(selected_columns + self.MANDATORY_COLUMNS))
-        self.input_data = self.input_data[final_columns + [self.TARGET_COLUMN]]
-        print("Colunas preservadas:", final_columns)
+        final_features = list(set(selected_columns + self.DEFAULT_MANDATORY_COLUMNS + self.mandatory_columns))
+        self.input_data = self.input_data[final_features + [self.TARGET_COLUMN]]
+        print("Final features:", final_features)
 
-        return final_columns
+        return final_features
 
     def balance_data(self, target_column):
         """

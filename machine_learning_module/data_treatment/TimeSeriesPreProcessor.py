@@ -78,7 +78,7 @@ class TimeSeriesPreProcessor:
 
     def filter_columns(self, selected_columns):
         """
-        Filtra as colunas no dataset com base nas colunas selecionadas pelo RFE, preservando as colunas importantes.
+        Filtra as colunas no dataset com base nas colunas selecionadas pelo RFE, preservando as colunas obrigatórias.
 
         Args:
             selected_columns (list): Lista de colunas selecionadas pelo RFE.
@@ -89,7 +89,6 @@ class TimeSeriesPreProcessor:
         final_columns = list(set(selected_columns + self.MANDATORY_COLUMNS))
         self.input_data = self.input_data[final_columns + [self.TARGET_COLUMN]]
         print("Colunas preservadas:", final_columns)
-        print(self.input_data.info())
 
         return final_columns
 

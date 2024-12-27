@@ -12,7 +12,18 @@ class EdaPerformer:
                          '54', '55', '56', '59', '60', '65', '68', '72', '75', '78', '80', '81', '82', '83', '84', '85',
                          '86', '88']
 
-    def __init__(self, input_data):
+    def __init__(self, input_data,locations_chart1_4_aux=None,locations_chart2_3_aux=None, chart_4_month_aux=None):
+        # === Define the selected stores for each chart
+        if locations_chart1_4_aux is None:
+            locations_chart1_4_aux = ['2', '39', '49'] # Stores for Charts 1 and 4
+        if locations_chart2_3_aux is None:
+            locations_chart2_3_aux = ['39'] # Stores for Charts 2 and 3
+        if chart_4_month_aux is None:
+            chart_4_month_aux = '11' # Stores for Charts 2 and 3
+
+        self.locations_chart1_4 = locations_chart1_4_aux
+        self.locations_chart2_3 = locations_chart2_3_aux
+        self.chart_4_selected_month = chart_4_month_aux
         self.input_data = input_data.copy()
 
     def perform_eda(self):
@@ -29,23 +40,14 @@ class EdaPerformer:
         print("\n== Outliers Check and Removal ==")
         self.perform_outliers_check_and_removal()
 
-        # TODO: Mudar todo o texto para inglês
-        # TODO: Arranjar maneira de passar os parâmetros para os gráficos de forma mais genérica, nem que seja no
-        #  construtor desta classe. Pode ser feito à semelhança do que foi feito no FromHistoricalToTimeSeriesDatasetTransformer.py
-        #  com os parâmetros past_metrics_days e last_n_days_avg_metrics
 
-        # === Definir as lojas selecionadas para cada gráfico
-        locations_chart1_4 = ['2', '39', '49']  # Lojas para o Gráfico 1 e 4
-        locations_chart2_3 = ['39']  # Lojas para os Gráficos 2 e 3
+        self.present_revenue_trend_plot()
 
-        self.present_revenue_trend_plot(locations_chart1_4)
+        self.present_transaction_trends_plot()
 
-        self.present_transaction_trends_plot(locations_chart2_3)
+        self.present_sales_returns_probability_plot()
 
-        self.present_sales_returns_probability_plot(locations_chart2_3)
-
-        # TODO: idem para o mês selecionado, tornar genérico/configurável
-        self.present_items_comparison_plot(locations_chart1_4, selected_month='11')
+        self.present_items_comparison_plot()
 
         self.eda_post_steps()
 
@@ -76,16 +78,16 @@ class EdaPerformer:
         self.input_data.drop('eda_month', axis=1, inplace=True)
         self.input_data.drop('eda_year', axis=1, inplace=True)
 
-    # === Gráfico 1: Evolução do rendimento faturado ===
-    def present_revenue_trend_plot(self, locations_list):
+    # === Chart 1: Evolution of Revenue ===
+    def present_revenue_trend_plot(self):
         grouped_revenue = self.input_data.groupby(['eda_year_month', 'location_code'])[
             'total_gross_sum'].sum().reset_index()
-        filtered_data = grouped_revenue[grouped_revenue['location_code'].isin(locations_list)]
+        filtered_data = grouped_revenue[grouped_revenue['location_code'].isin(self.locations_chart1_4)]
         filtered_data = filtered_data.sort_values(by='eda_year_month')
         plt.figure(figsize=(12, 6))
-        for location in locations_list:
+        for location in self.locations_chart1_4:
             location_data = filtered_data[filtered_data['location_code'] == location]
-            plt.plot(location_data['eda_year_month'].dt.to_timestamp(),  # Converter para timestamp para plotagem
+            plt.plot(location_data['eda_year_month'].dt.to_timestamp(),  # Convert to timestamp for plotting
                      location_data['total_gross_sum'],
                      label=f'Loja {location}')
         plt.xlabel("Mês")
@@ -97,14 +99,14 @@ class EdaPerformer:
         plt.tight_layout()
         plt.show()
 
-    # === Gráfico 2: Evolução das transações por mês ===
-    def present_transaction_trends_plot(self, locations_list):
+    # === Chart 2: Evolution of Transactions per Month ===
+    def present_transaction_trends_plot(self):
         grouped_transactions = self.input_data.groupby(['eda_year_month', 'location_code'])[
             ['number_sales_transactions', 'number_returns_transactions']
         ].sum().reset_index()
-        filtered_data = grouped_transactions[grouped_transactions['location_code'].isin(locations_list)]
+        filtered_data = grouped_transactions[grouped_transactions['location_code'].isin(self.locations_chart2_3)]
         plt.figure(figsize=(14, 8))
-        for location in locations_list:
+        for location in self.locations_chart2_3:
             location_data = filtered_data[filtered_data['location_code'] == location]
             months = location_data['eda_year_month'].astype(str)
             sales = location_data['number_sales_transactions']
@@ -119,8 +121,8 @@ class EdaPerformer:
         plt.tight_layout()
         plt.show()
 
-    # === Gráfico 3: Probabilidade de vendas e devoluções por pessoa ===
-    def present_sales_returns_probability_plot(self, locations_list):
+    # === Chart 3: Probability of Sales and Returns per Person ===
+    def present_sales_returns_probability_plot(self):
         grouped_metrics = self.input_data.groupby(['eda_year_month', 'location_code']).agg({
             'number_sales_transactions': 'sum',
             'number_returns_transactions': 'sum',
@@ -130,10 +132,10 @@ class EdaPerformer:
             'people_count']
         grouped_metrics['prob_returns_per_person'] = grouped_metrics['number_returns_transactions'] / grouped_metrics[
             'people_count']
-        filtered_data = grouped_metrics[grouped_metrics['location_code'].isin(locations_list)]
+        filtered_data = grouped_metrics[grouped_metrics['location_code'].isin(self.locations_chart2_3)]
         plt.figure(figsize=(14, 8))
         bar_width = 0.4
-        for location in locations_list:
+        for location in self.locations_chart2_3:
             location_data = filtered_data[filtered_data['location_code'] == location]
             months = location_data['eda_year_month'].astype(str).tolist()
             sales_prob = location_data['prob_sales_per_person'].tolist()
@@ -150,30 +152,30 @@ class EdaPerformer:
         plt.tight_layout()
         plt.show()
 
-    # === Gráfico 4: Comparativos - Vendas e Devoluções (Itens) no Mês por Ano e Loja ===
-    def present_items_comparison_plot(self, locations_list, selected_month):
+    # === Chart 4: Comparatives - Sales and Returns (Items) per Month by Year and Store ===
+    def present_items_comparison_plot(self):
         filtered_data = self.input_data[
-            (self.input_data['eda_month'] == selected_month) & (self.input_data['location_code'].isin(locations_list))]
+            (self.input_data['eda_month'] == self.chart_4_selected_month) & (self.input_data['location_code'].isin(self.locations_chart1_4))]
         grouped_data = filtered_data.groupby(['eda_year', 'location_code']).agg({
             'number_sales_items': 'sum',
             'number_returns_items': 'sum'
         }).reset_index()
         years = grouped_data['eda_year'].unique()
-        locations_list = grouped_data['location_code'].unique()
+        self.locations_chart1_4 = grouped_data['location_code'].unique()
         plt.figure(figsize=(12, 6))
         bar_width = 0.35
         x = range(len(years))
-        for i, location in enumerate(locations_list):
+        for i, location in enumerate(self.locations_chart1_4):
             location_data = grouped_data[grouped_data['location_code'] == location]
             sales = location_data.set_index('eda_year')['number_sales_items'].reindex(years, fill_value=0).values
             returns = location_data.set_index('eda_year')['number_returns_items'].reindex(years, fill_value=0).values
             plt.bar([p + i * bar_width for p in x], sales, bar_width, label=f'Itens Vendidos - Loja {location}')
             plt.bar([p + i * bar_width for p in x], returns, bar_width, bottom=sales,
                     label=f'Itens Devolvidos - Loja {location}')
-        plt.xticks([p + bar_width * (len(locations_list) - 1) / 2 for p in x], years)
+        plt.xticks([p + bar_width * (len(self.locations_chart1_4) - 1) / 2 for p in x], years)
         plt.xlabel("Ano")
         plt.ylabel("Número de Itens")
-        plt.title(f"Items Vendidos e Devolvidos no {selected_month} Mês por Ano")
+        plt.title(f"Items Vendidos e Devolvidos no {self.chart_4_selected_month} Mês por Ano")
         plt.legend(title='Tipo de Item e Loja', bbox_to_anchor=(1.05, 1), loc='upper left')
         plt.tight_layout()
         plt.show()

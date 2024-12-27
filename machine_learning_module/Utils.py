@@ -8,9 +8,9 @@ DEFAULT_ROUND_DIGITS = 3
 def save_dataframe_to_csv(base_file_name: str, data, separator: str = DEFAULT_SEPARATOR, with_timestamp: bool = True):
     if with_timestamp:
         current_datetime = pd.Timestamp.now().strftime("%Y%m%d_%H%M%S")
-        final_file_name = f"{base_file_name}_{current_datetime}"
+        final_file_name = f"{base_file_name}_{current_datetime}.csv"
     else:
-        final_file_name = f"{base_file_name}"
+        final_file_name = f"{base_file_name}.csv"
     data.to_csv(final_file_name, sep=separator, index=False)
     print(f"=== Saved file to {final_file_name} ===\n")
 

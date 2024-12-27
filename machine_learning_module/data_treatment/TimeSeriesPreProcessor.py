@@ -25,9 +25,6 @@ class TimeSeriesPreProcessor:
         print("== Balance Data ==")
         self.balance_data(self.TARGET_COLUMN)
 
-        print("== Split Data ==")
-        self.split_data(self.TARGET_COLUMN)
-
         print("\n=== Pre Processing Finished! ===\n")
 
 
@@ -120,16 +117,3 @@ class TimeSeriesPreProcessor:
                 print("Dataset balanceado com oversampling.")
 
         return self.input_data
-
-    def split_data(self, target_column, test_size=0.2):
-        """
-        Divide os dados em treino e teste.
-        Args:
-            target_column (str): Nome da coluna alvo.
-            test_size (float): Proporção de teste.
-        Returns:
-            tuple: Dados de treino e teste (X_train, X_test, y_train, y_test).
-        """
-        X = self.input_data.drop(columns=[target_column])
-        y = self.input_data[target_column]
-        return train_test_split(X, y, test_size=test_size, random_state=42)

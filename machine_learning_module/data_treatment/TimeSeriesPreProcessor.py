@@ -9,11 +9,26 @@ from sklearn.ensemble import RandomForestRegressor
 
 
 class TimeSeriesPreProcessor:
+
+    TARGET_COLUMN = 'total_items_transacted'
+
     def __init__(self, input_data):
         self.input_data = input_data
 
     def perform_preprocessing(self):
         print("=== Starting Time Series Data Pre Processing... ===\n")
+
+        print("== Feature Selection RFE ==")
+        self.feature_selection_rfe(self.TARGET_COLUMN)
+
+        print("== Balance Data ==")
+        self.balance_data(self.TARGET_COLUMN)
+
+        print("== Split Data ==")
+        self.split_data(self.TARGET_COLUMN)
+
+        print("\n=== Pre Processing Finished! ===\n")
+
 
     def feature_selection(self, target_column, k=10):
         """
@@ -35,7 +50,7 @@ class TimeSeriesPreProcessor:
         # self.df[target_column] = y
         print("Colunas selecionadas:", selected_columns.tolist())
 
-    def feature_selection_rfe(self, target_column, n_features_to_select=5):
+    def feature_selection_rfe(self, target_column, n_features_to_select=None):
         """
         Realiza seleção de características utilizando Recursive Feature Elimination (RFE).
         Args:
@@ -44,7 +59,6 @@ class TimeSeriesPreProcessor:
         Returns:
             list: Lista das colunas selecionadas.
         """
-        self.input_data.drop(['year_month', 'actual_date'], axis=1, inplace=True)
         X = self.input_data.drop(columns=[target_column])
         y = self.input_data[target_column]
         # Inicializar o modelo

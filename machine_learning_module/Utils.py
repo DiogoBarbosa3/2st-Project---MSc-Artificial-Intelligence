@@ -1,4 +1,6 @@
 import pandas as pd
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+import numpy as np
 
 DEFAULT_SEPARATOR = ";"
 DEFAULT_ROUND_DIGITS = 3
@@ -17,3 +19,9 @@ def load_dataframe_from_csv(file_path):
     df = pd.read_csv(file_path, sep=DEFAULT_SEPARATOR)
     print(f"=== Loaded data from {file_path} successfully ===\n")
     return df
+
+def calculate_mea_metric(y_test, y_predict):
+    return mean_absolute_error(y_test, y_predict)
+
+def calculate_rmse_metric(y_test, y_predict):
+    return np.sqrt(mean_squared_error(y_test, y_predict))

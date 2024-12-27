@@ -1,4 +1,4 @@
-from pandas import DataFrame, read_csv
+from pandas import DataFrame
 import math
 
 from scheduling_module.domain.Configuration import Configuration

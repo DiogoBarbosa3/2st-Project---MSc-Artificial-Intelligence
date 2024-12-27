@@ -1,4 +1,5 @@
-from pandas import DataFrame
+from pandas import DataFrame, read_csv
+import math
 
 from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
@@ -15,6 +16,9 @@ class EmployeeSchedulingDataLoader:
         :return:
             list[EmployeeSchedule]: The employees to generate the schedules for.
         """
+        if not cls.all_columns_in_data_frame(file_data):
+            raise ValueError('The file data does not contain all required columns.')
+
         employee_schedules = []
 
         for index, row_content in file_data.iterrows():
@@ -39,11 +43,23 @@ class EmployeeSchedulingDataLoader:
         return employee_schedules
 
     @classmethod
+    def all_columns_in_data_frame(cls, file_data: DataFrame) -> bool:
+        return ('employee_id' in file_data.columns and 'weekly_hours' in file_data.columns
+                and 'main_store' in file_data.columns and 'store_ids' in file_data.columns
+                and 'slot_preferences' in file_data.columns and 'slot_restrictions' in file_data.columns)
+
+    @classmethod
     def employee_store_ids(cls, store_ids: str) -> list[str]:
         return store_ids.strip().split(',')
 
     @classmethod
     def employee_slot_conditions(cls, slot_conditions: str) -> list[str]:
+        if not slot_conditions or (isinstance(slot_conditions, str) and slot_conditions.strip() == ""):
+            return []
+
+        if isinstance(slot_conditions, float) and math.isnan(slot_conditions):
+            return []
+
         conditions = slot_conditions.strip().split(',')
 
         result = []
@@ -56,5 +72,3 @@ class EmployeeSchedulingDataLoader:
                     result.append(f'{condition}-{slot}')
 
         return result
-
-EmployeeSchedulingDataLoader.load_file_data_into_employees_schedule(DataFrame({}))

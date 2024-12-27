@@ -3,7 +3,7 @@ import pandas as pd
 DEFAULT_SEPARATOR = ";"
 DEFAULT_ROUND_DIGITS = 3
 
-def save_dataframe_to_csv(base_file_name: str, data, separator: str = DEFAULT_SEPARATOR, with_timestamp: bool = True):
+def save_dataframe_to_csv(base_file_name: str, data, separator: str = DEFAULT_SEPARATOR, with_timestamp: bool = False):
     if with_timestamp:
         current_datetime = pd.Timestamp.now().strftime("%Y%m%d_%H%M%S")
         final_file_name = f"{base_file_name}_{current_datetime}.csv"

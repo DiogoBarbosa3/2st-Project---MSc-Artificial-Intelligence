@@ -1,3 +1,5 @@
+from typing import final
+
 from machine_learning_module.Utils import load_dataframe_from_csv, save_dataframe_to_csv
 from machine_learning_module.data_treatment.EdaPerformer import EdaPerformer
 from machine_learning_module.data_treatment.HistoricalDataPreProcessor import HistoricalDataPreProcessor
@@ -26,6 +28,8 @@ def main():
     # Perform Pre-processing
     historical_data_pre_processor = HistoricalDataPreProcessor(after_eda_data)
     pre_processed_historical_data = historical_data_pre_processor.perform_preprocessing()
+    # Save the excluded data as it will be useful for the API module
+    save_dataframe_to_csv("api/july_to_december2024data", pre_processed_historical_data, with_timestamp=False)
 
     # Transform the data to time series
     time_series_transformer = FromHistoricalToTimeSeriesDatasetTransformer(pre_processed_historical_data)
@@ -36,7 +40,7 @@ def main():
     final_data = time_series_pre_processor.perform_preprocessing()
 
     # Train-test split
-    train_test_splitter = TrainTestSplitter(time_series_data)
+    train_test_splitter = TrainTestSplitter(final_data)
     x_train, x_test, y_train, y_test = train_test_splitter.split_data("total_items_transacted")
 
     model_training_and_experimentation(x_train, x_test, y_train, y_test)

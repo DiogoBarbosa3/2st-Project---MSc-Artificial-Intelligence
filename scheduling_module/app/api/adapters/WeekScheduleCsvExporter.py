@@ -1,7 +1,6 @@
 import csv
-import io
-
-import datetime
+from io import StringIO
+from datetime import datetime, timedelta
 
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 
@@ -15,28 +14,29 @@ class WeekScheduleCsvExporter:
         :param begin_date: The beginning date of the schedule.
         :return: The resulting file with employees schedule.
         """
-        output = io.StringIO()
-        writer = csv.writer(output)
+        output = StringIO()
+        writer = csv.writer(output, delimiter=';')
 
-        writer.writerow(['Employee', 'Day', 'Start Time', 'End Time'])
+        writer.writerow(['store_id', 'day', 'slot', 'employee_ids'])
 
-        for schedule in solution:
-            writer.writerow([schedule.employee, schedule.day, schedule.start_time, schedule.end_time])
+        # Organize data
+        schedule_map = cls.schedule_map(solution, begin_date)
 
-        # Return the content of the CSV file as a string
+        for (store_id, day, slot), employee_ids in sorted(schedule_map.items()):
+            writer.writerow([store_id, day, slot, ','.join(map(str, employee_ids))])
+
         return output.getvalue()
 
     @classmethod
-    def employees_by_store_slot(cls, solution: list[EmployeeSchedule]) -> dict[str, list[str]]:
-        employees_by_store_slot = {}
-
+    def schedule_map(cls, solution: list[EmployeeSchedule], begin_date : datetime):
+        schedule_map = {}
         for employee in solution:
-            for shift, store_id in employee.get_schedule():
-                key = f"{store_id}-{shift}"
+            for time_slot, store_id in employee.schedule.items():
+                weekday, slot = map(int, time_slot.split('-'))
+                day = (begin_date + timedelta(days=weekday)).strftime('%Y-%m-%d')
+                key = (store_id, day, slot)
+                if key not in schedule_map:
+                    schedule_map[key] = []
+                schedule_map[key].append(employee.employee_id)
 
-                if key not in employees_by_store_slot:
-                    employees_by_store_slot[key] = []
-
-                employees_by_store_slot[key].append(employee.employee_id)
-
-        return employees_by_store_slot
+        return schedule_map

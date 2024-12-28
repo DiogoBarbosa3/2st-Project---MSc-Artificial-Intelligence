@@ -1,1 +1,0 @@
-# SITP stands for StoresItemTransactionsPredictions

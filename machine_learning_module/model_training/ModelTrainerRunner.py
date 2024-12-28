@@ -42,6 +42,7 @@ class ModelTrainerRunner:
         # and evaluating the model with different metrics. Might be useful to use a grid search or random search for hyperparameter tuning
         pass
 
+
 if __name__ == "__main__":
     model_trainer_runner = ModelTrainerRunner()
     model_trainer_runner.simple_run()

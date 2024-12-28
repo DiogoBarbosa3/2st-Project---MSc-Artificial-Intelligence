@@ -1,0 +1,41 @@
+.menu {
+    list-style-type: none;
+    padding: 0;
+    width: 100%;
+}
+
+menu-item active-link {
+    background-color: var(--orange);
+}
+
+.menu-item-text {
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 15px;
+    gap: 15px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.menu-item-text:hover {
+    background-color: #292e3e;
+}
+
+.icon {
+    width: 30px;
+    height: auto; /* To maintain the aspect ratio of the icon */
+    display: block; /* Prevents the icon from being inline, which could affect centering */
+}
+
+.label {
+    color: var(--white);
+}
+
+.menu-item.collapsed .icon {
+    /* Ensure the icon is centered even when the sidebar is collapsed */
+    margin-left: 0;
+}
+
+

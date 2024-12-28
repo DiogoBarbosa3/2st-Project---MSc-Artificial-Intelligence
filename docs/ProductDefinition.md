@@ -63,9 +63,9 @@ scheduling algorithm and assure that the store's demand is taken into account.
 
 The input file format for the scheduling module will be a CSV file with the following columns:
 
-| EmployeeID | WeeklyHours | StoreIDs | SlotRestrictions | SlotPreferences | StorePreferences | Priority |
-|------------|-------------|----------|------------------|-----------------|------------------|----------|
-| 1235       | 32          | 1,2,3    | 0-3,4,5-1        | 1,2,3-1         | 2                | 1        |
+| EmployeeID | WeeklyHours | StoreIDs | SlotRestrictions | SlotPreferences | MainStore |
+|------------|-------------|----------|------------------|-----------------|-----------|
+| 1235       | 32          | 1,2,3    | 0-3,4,5-1        | 1,2,3-1         | 2         |
 
 
 Where:
@@ -75,8 +75,7 @@ Where:
 - **StoreIDs**: The IDs of the stores the employee can work, seperated by comma
 - **SlotRestrictions**: The slots the employee can't work (WEEKDAY-SLOT or WEEKDAY, e.g. 0-1), seperated by comma
 - **SlotPreferences**: The slots the employee prefers to work (WEEKDAY-SLOT or WEEKDAY, e.g. 0-1), seperated by comma
-- **StorePreferences**: The stores the employee prefers to work (by ID), seperated by comma
-- **Priority**: The employee's priority in the scheduling process (1 to 5)
+- **MainStore**: The base store for the employee. Can rotate through multiple stores
 
 ## Architecture
 

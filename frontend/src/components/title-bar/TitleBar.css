@@ -1,0 +1,14 @@
+.title-bar {
+    width: 100%;
+    padding: 20px; /* Padding for the entire bar */
+    background-color:var(--white);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.title {
+    color: var(--dark-blue);
+    margin: 0;
+    font-size: 24px;
+    text-align: left; /* Align the text to the left */
+    padding-left: 10px; /* Optional: Add extra padding on the left */
+}

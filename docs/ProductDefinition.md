@@ -108,8 +108,7 @@ Request Body
 ```json
 {
     "day": "2021-01-01",
-    "slot": 1,
-    "footfall": 1000 // Optional field
+    "slot": 1
 }
 ```
 
@@ -119,7 +118,7 @@ Response Body
     "store_id": "A1",
     "day": "2021-01-01",
     "slot": 1,
-    "transacted_items": 100
+    "predicted_items": 100
 }
 ```
 

@@ -1,12 +1,10 @@
-from typing import final
-
 from machine_learning_module.Utils import load_dataframe_from_csv, save_dataframe_to_csv
-from machine_learning_module.data_treatment.EdaPerformer import EdaPerformer
-from machine_learning_module.data_treatment.HistoricalDataPreProcessor import HistoricalDataPreProcessor
-from machine_learning_module.data_treatment.FromHistoricalToTimeSeriesDatasetTransformer import \
+from machine_learning_module.data_treatment.helpers.EdaPerformer import EdaPerformer
+from machine_learning_module.data_treatment.helpers.HistoricalDataPreProcessor import HistoricalDataPreProcessor
+from machine_learning_module.data_treatment.helpers.FromHistoricalToTimeSeriesDatasetTransformer import \
     FromHistoricalToTimeSeriesDatasetTransformer
-from machine_learning_module.data_treatment.TimeSeriesPreProcessor import TimeSeriesPreProcessor
-from machine_learning_module.data_treatment.TrainTestSplitter import TrainTestSplitter
+from machine_learning_module.data_treatment.helpers.TimeSeriesPreProcessor import TimeSeriesPreProcessor
+from machine_learning_module.data_treatment.helpers.TrainTestSplitter import TrainTestSplitter
 
 import pandas as pd
 
@@ -14,6 +12,12 @@ import pandas as pd
 pd.options.mode.copy_on_write = True
 
 DEFAULT_INPUT_DATASET_PATH = "./input_dataset.csv"
+
+##########################################################################
+# DEPRECATED CLASS! PLEASE USE THE DATA PROCESSOR RUNNER SCRIPT INSTEAD. #
+# For now, we will keep this script here for reference, but it will be.  #
+# removed in the future.                                                 #
+##########################################################################
 
 
 def main():
@@ -46,7 +50,7 @@ def perform_historical_data_preprocessing(after_eda_data):
     pre_processed_historical_data = historical_data_pre_processor.perform_preprocessing()
 
     # Save the excluded data as it will be useful for the API module
-    save_dataframe_to_csv("api/july_to_december2024data", pre_processed_historical_data, with_timestamp=False)
+    save_dataframe_to_csv("api/july_to_december2024data", pre_processed_historical_data)
     return pre_processed_historical_data
 
 
@@ -55,16 +59,15 @@ def perform_data_transformation_to_time_series(pre_processed_historical_data):
                                                                            past_metrics_days=[1],
                                                                            last_n_days_avg_metrics=[7])
     time_series_data = time_series_transformer.transform_data()
-    save_dataframe_to_csv("time_series_data", time_series_data, with_timestamp=True)
     return time_series_data
 
 
 def perform_time_series_data_preprocessing(time_series_data):
     time_series_pre_processor = TimeSeriesPreProcessor(time_series_data, with_feature_removal=True,
-                                                       n_features_to_select=10)
+                                                       n_features_to_select=5)
     final_data = time_series_pre_processor.perform_preprocessing()
 
-    save_dataframe_to_csv("final_data", final_data, with_timestamp=True)
+    save_dataframe_to_csv("final_data", final_data)
     return final_data
 
 

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Path
 
-from machine_learning_module.api.dto.SinglesSlotPrediction.SingleSlotPredictionRequest import PredictionRequest
+from machine_learning_module.api.dto.SingleSlotPrediction.SingleSlotPredictionRequest import PredictionRequest
 
 sitp_controller = APIRouter()
 

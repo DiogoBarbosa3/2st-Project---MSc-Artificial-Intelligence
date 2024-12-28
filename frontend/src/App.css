@@ -1,0 +1,15 @@
+/* General styling */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+.layout {
+   display: flex;
+   height: 100vh;
+ }

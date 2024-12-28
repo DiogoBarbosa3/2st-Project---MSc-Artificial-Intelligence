@@ -1,3 +1,5 @@
+import datetime
+
 def get_week_day_from_shift(slot: str) -> int:
     """
     Get the weekday from the shift string.
@@ -18,3 +20,17 @@ def get_slot_from_shift(slot: str) -> int:
 
 def assemble_store_slot_identifier(store_id: str, weekday: int, slot: int) -> str:
     return f"{store_id}-{weekday}-{slot}"
+
+
+def get_week_dates_with_weekdays(year: int, week: int) -> dict:
+    first_day_of_week = datetime.date(year, 1, 1)
+    days_to_add = (week - 1) * 7 - first_day_of_week.weekday()
+    first_day = first_day_of_week + datetime.timedelta(days=days_to_add)
+
+    week_dates_with_weekdays = {}
+
+    for i in range(7):
+        day = first_day + datetime.timedelta(days=i)
+        week_dates_with_weekdays[day] = day.weekday()
+
+    return week_dates_with_weekdays

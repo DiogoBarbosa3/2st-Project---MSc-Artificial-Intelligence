@@ -38,3 +38,5 @@ class Configuration:
     NO_PENALTY = 0.0
 
     MAXIMUM_WORK_DAYS = 6
+
+    MACHINE_LEARNING_MODULE_URL = "http://127.0.0.1:8080"

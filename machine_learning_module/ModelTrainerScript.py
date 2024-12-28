@@ -13,6 +13,12 @@ pd.options.mode.copy_on_write = True
 
 DEFAULT_INPUT_DATASET_PATH = "./input_dataset.csv"
 
+##########################################################################
+# DEPRECATED CLASS! PLEASE USE THE DATA PROCESSOR RUNNER SCRIPT INSTEAD. #
+# For now, we will keep this script here for reference, but it will be.  #
+# removed in the future.                                                 #
+##########################################################################
+
 
 def main():
     # Load the dataset

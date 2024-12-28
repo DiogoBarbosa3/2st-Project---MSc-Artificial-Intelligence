@@ -1,14 +1,20 @@
 from sklearn.ensemble import GradientBoostingRegressor
+from machine_learning_module.Utils import build_grid_model
+
 
 class GradientBoostingModel:
     def __init__(self, input_df):
         self.input_df = input_df.copy()
 
-    def build_model(self, estimator, learn_rate, dept):
-        return GradientBoostingRegressor(n_estimators=estimator, learning_rate=learn_rate, max_depth=dept)
+    @staticmethod
+    def build_model(grid):
+        model = GradientBoostingRegressor()
+        return build_grid_model(grid,model,'neg_mean_absolute_error',2,1,-1)
 
-    def training_model(self, model, x_train, y_train):
+    @staticmethod
+    def training_model(model, x_train, y_train):
         return model.fit(x_train, y_train)
 
-    def predict(self, model, predict_val):
+    @staticmethod
+    def predict(model, predict_val):
         return model.predict(predict_val)

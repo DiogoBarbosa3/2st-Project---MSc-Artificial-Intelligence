@@ -8,8 +8,6 @@ from machine_learning_module.model_training.helpers.TrainTestSplitter import Tra
 
 import pandas as pd
 
-from machine_learning_module.model_training.SVMTraining import SVMTraining
-
 # Pandas config to improve performance
 pd.options.mode.copy_on_write = True
 
@@ -75,25 +73,12 @@ def perform_time_series_data_preprocessing(time_series_data):
 
 def model_training_and_experimentation(x_train, x_test, y_train, y_test):
     # Call your methods for model training and experimentation here like in the examples below
-    svr_model_runner(x_train, x_test, y_train, y_test)
-    other_model_runner(x_train, x_test, y_train, y_test)
-
-def svr_model_runner(x_train, x_test, y_train, y_test):
-    #Hyper params
-    kernel = 'rbf'
-    c_value = 1.0
-    epsilon = 0.2
+    model_xyz_runner(x_train, x_test, y_train, y_test)
 
 def model_xyz_runner(x_train, x_test, y_train, y_test):
-    # Implement your model training and experimentation here, creating a model and training it with multiple hyperparameters
-    # and evaluating the model with different metrics. Might be useful to use a grid search or random search for hyperparameter tuning
-    pass
-
-
-def other_model_runner(x_train, x_test, y_train, y_test):
-    # Implement your model training and experimentation here, creating a model and training it with multiple hyperparameters
-    # and evaluating the model with different metrics. Might be useful to use a grid search or random search for hyperparameter tuning
-    pass
+        # Implement your model training and experimentation here, creating a model and training it with multiple hyperparameters
+        # and evaluating the model with different metrics. Might be useful to use a grid search or random search for hyperparameter tuning
+        pass
 
 
 if __name__ == "__main__":

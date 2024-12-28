@@ -1,15 +1,20 @@
 from sklearn.linear_model import LinearRegression
+from machine_learning_module.Utils import build_grid_model
 
 class LinearRegressionTraining:
 
     def __init__(self, input_df):
         self.input_df = input_df.copy()
 
-    def build_model(self):
-        return LinearRegression()
+    @staticmethod
+    def build_model(grid):
+        model = LinearRegression()
+        return build_grid_model(grid,model,'neg_mean_absolute_error',2,1,-1)
 
-    def train_model(self, model, x_train, y_train):
+    @staticmethod
+    def train_model(model, x_train, y_train):
         return model.fit(x_train, y_train)
 
-    def predict(self, model, predict_val):
+    @staticmethod
+    def predict(model, predict_val):
         return model.predict(predict_val)

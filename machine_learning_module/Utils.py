@@ -9,6 +9,7 @@ def save_dataframe_to_csv(base_file_name: str, data, separator: str = DEFAULT_SE
         final_file_name = f"{base_file_name}_{current_datetime}.csv"
     else:
         final_file_name = f"{base_file_name}.csv"
+    final_file_name = f"artifacts/{final_file_name}"
     data.to_csv(final_file_name, sep=separator, index=False)
     print(f"=== Saved file to {final_file_name} ===\n")
 

@@ -37,7 +37,7 @@ This component will be responsible for predicting the store's demand based on hi
 For that, the module will use a machine learning model to predict the demand for a given slot, on 
 a given day, on a given store.
 
-The model will be trained using this [Dataset](../machine-learning-module/retailigence_dataset_2024.csv)
+The model will be trained using this [Dataset](../machine_learning_module/input_dataset.csv)
 
 #### Features / Use Cases
 

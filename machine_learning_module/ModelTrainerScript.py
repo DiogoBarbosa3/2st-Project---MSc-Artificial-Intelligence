@@ -1,10 +1,10 @@
 from machine_learning_module.Utils import load_dataframe_from_csv, save_dataframe_to_csv
-from machine_learning_module.data_treatment.EdaPerformer import EdaPerformer
-from machine_learning_module.data_treatment.HistoricalDataPreProcessor import HistoricalDataPreProcessor
-from machine_learning_module.data_treatment.FromHistoricalToTimeSeriesDatasetTransformer import \
+from machine_learning_module.data_treatment.helpers.EdaPerformer import EdaPerformer
+from machine_learning_module.data_treatment.helpers.HistoricalDataPreProcessor import HistoricalDataPreProcessor
+from machine_learning_module.data_treatment.helpers.FromHistoricalToTimeSeriesDatasetTransformer import \
     FromHistoricalToTimeSeriesDatasetTransformer
-from machine_learning_module.data_treatment.TimeSeriesPreProcessor import TimeSeriesPreProcessor
-from machine_learning_module.data_treatment.TrainTestSplitter import TrainTestSplitter
+from machine_learning_module.data_treatment.helpers.TimeSeriesPreProcessor import TimeSeriesPreProcessor
+from machine_learning_module.data_treatment.helpers.TrainTestSplitter import TrainTestSplitter
 
 import pandas as pd
 
@@ -58,7 +58,7 @@ def perform_data_transformation_to_time_series(pre_processed_historical_data):
 
 def perform_time_series_data_preprocessing(time_series_data):
     time_series_pre_processor = TimeSeriesPreProcessor(time_series_data, with_feature_removal=True,
-                                                       n_features_to_select=10)
+                                                       n_features_to_select=5)
     final_data = time_series_pre_processor.perform_preprocessing()
 
     save_dataframe_to_csv("final_data", final_data)

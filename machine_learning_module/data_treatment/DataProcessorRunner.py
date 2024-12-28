@@ -12,7 +12,7 @@ import concurrent.futures
 pd.options.mode.copy_on_write = True
 
 DEFAULT_INPUT_DATASET_PATH = "./../input_dataset.csv"
-DEFAULT_TIME_SERIES_DATA_PATH = "./../artifacts/time_series_data.csv"
+DEFAULT_TIME_SERIES_DATA_PATH = "../artifacts/time_series_data.csv"
 DEFAULT_OUTPUT_FILE_NAME = "final_data"
 
 
@@ -25,7 +25,7 @@ class DataProcessorRunner:
         final_data = self.perform_time_series_data_preprocessing(time_series_data)[1]
         save_dataframe_to_csv(output_file_name, final_data)
 
-    def multiple_n_features_selection(self):
+    def multiple_n_features_selection_run(self):
         time_series_data = self.get_time_series_data()
 
         print("=== Running the processing for different values of n_features_to_select ===")
@@ -51,10 +51,10 @@ class DataProcessorRunner:
         try:
             return load_dataframe_from_csv(DEFAULT_TIME_SERIES_DATA_PATH)
         except FileNotFoundError:
-            self.execute_steps_until_time_series_data_is_available()
+            self.run_initial_process()
             return load_dataframe_from_csv(DEFAULT_TIME_SERIES_DATA_PATH)
 
-    def execute_steps_until_time_series_data_is_available(self):
+    def run_initial_process(self):
         # Load the dataset
         input_data = load_dataframe_from_csv(DEFAULT_INPUT_DATASET_PATH)
         print(input_data.head())
@@ -76,7 +76,8 @@ class DataProcessorRunner:
         pre_processed_historical_data = historical_data_pre_processor.perform_preprocessing()
 
         # Save the excluded data as it will be useful for the API module
-        save_dataframe_to_csv("./../artifacts/july_to_december2024data", pre_processed_historical_data)
+        save_dataframe_to_csv("./../artifacts/july_to_december2024data",
+                              historical_data_pre_processor.get_excluded_data())
         return pre_processed_historical_data
 
     @staticmethod
@@ -98,4 +99,5 @@ class DataProcessorRunner:
 
 if __name__ == "__main__":
     processor = DataProcessorRunner()
-    processor.simple_run()
+    #processor.simple_run()
+    processor.run_initial_process()

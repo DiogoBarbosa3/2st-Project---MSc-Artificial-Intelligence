@@ -4,7 +4,7 @@ from machine_learning_module.data_treatment.helpers.HistoricalDataPreProcessor i
 from machine_learning_module.data_treatment.helpers.FromHistoricalToTimeSeriesDatasetTransformer import \
     FromHistoricalToTimeSeriesDatasetTransformer
 from machine_learning_module.data_treatment.helpers.TimeSeriesPreProcessor import TimeSeriesPreProcessor
-from machine_learning_module.data_treatment.helpers.TrainTestSplitter import TrainTestSplitter
+from machine_learning_module.model_training.helpers.TrainTestSplitter import TrainTestSplitter
 
 import pandas as pd
 

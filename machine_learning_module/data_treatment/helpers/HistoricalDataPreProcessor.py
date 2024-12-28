@@ -3,7 +3,6 @@ import machine_learning_module.Utils as Utils
 import numpy as np
 from sklearn.impute import SimpleImputer
 
-
 class HistoricalDataPreProcessor:
     def __init__(self, input_data):
         self.input_data = input_data
@@ -62,12 +61,17 @@ class HistoricalDataPreProcessor:
         data of the future, we remove this subset to avoid any bias in the model and allow us to evaluate the model in
         a more realistic way.
         """
-        self.input_data = self.input_data[
-            (self.input_data["actual_date"] < "2024-07-01") | (self.input_data["actual_date"] > "2024-12-31")
-        ]
+        print("Dataset rows before excluding data from 1 July 2024 to 31 December 2024: ", len(self.input_data))
+
         self.excluded_data = self.input_data[
             (self.input_data["actual_date"] >= "2024-07-01") & (self.input_data["actual_date"] <= "2024-12-31")
         ]
+
+        self.input_data = self.input_data[
+            (self.input_data["actual_date"] < "2024-07-01") | (self.input_data["actual_date"] > "2024-12-31")
+        ]
+
+        print("Dataset rows after excluding data from 1 July 2024 to 31 December 2024: ", len(self.input_data))
 
     def get_excluded_data(self):
         return self.excluded_data

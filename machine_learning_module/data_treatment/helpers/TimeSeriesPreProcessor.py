@@ -69,10 +69,12 @@ class TimeSeriesPreProcessor:
         rfe.fit(x, y)
 
         selected_features = x.columns[rfe.support_].tolist()
-        print("RFE selected features:", selected_features)
+        print("\nRFE selected features:\n" + "\n".join(selected_features))
 
         if self.with_feature_removal:
             self.filter_features(selected_features)
+
+        print("\n== RFE Feature Selection Completed! ==\n")
 
     def filter_features(self, selected_columns):
         """
@@ -80,7 +82,7 @@ class TimeSeriesPreProcessor:
         """
         final_features = list(set(selected_columns + self.DEFAULT_MANDATORY_COLUMNS + self.mandatory_columns))
         self.input_data = self.input_data[final_features + [self.TARGET_COLUMN]]
-        print("Final features:", final_features)
+        print("\nFinal features:\n" + "\n".join(final_features))
 
         return final_features
 

@@ -18,7 +18,7 @@ class EmployeeSchedule:
         self.slot_preferences = slot_preferences  # List of slots strings
         self.main_store = main_store  # store_id string
         self.schedule = {}  # Key: WEEKDAY-SLOT, Value: store_id
-        self.occupied_days = set() # Days in which the employee will work
+        self.occupied_days = set()  # Days in which the employee will work
 
     def __copy__(self):
         return EmployeeSchedule(self.employee_id,
@@ -40,8 +40,12 @@ class EmployeeSchedule:
                 f"Number of Shifts: {len(self.schedule)}")
 
     def add_shift(self, key: str, store_id: str):
-        self.schedule[key] = store_id
-        self.occupied_days.add(get_week_day_from_shift(key))
+        if self.can_cover_shift(store_id, key):
+            self.schedule[key] = store_id
+            self.occupied_days.add(get_week_day_from_shift(key))
+            return True
+        else:
+            return False
 
     def get_schedule(self):
         return self.schedule
@@ -85,13 +89,16 @@ class EmployeeSchedule:
         if slot in self.slot_restrictions:
             return False
         if weekday not in self.occupied_days:
-            if len(self.occupied_days) >= Configuration.MAXIMUM_WORK_DAYS_PER_WEEK:
+            if self.has_max_occupied_days_in_week():
                 return False
         if self.employee_already_assigned_to_another_store_in_same_day(store_id, weekday):
             return False
         if self.has_max_number_of_shifts_per_day_assigned(weekday):
             return False
         return True
+
+    def has_max_occupied_days_in_week(self):
+        return len(self.occupied_days) >= Configuration.MAXIMUM_WORK_DAYS_PER_WEEK
 
     def employee_already_assigned_to_another_store_in_same_day(self, store_id: str, weekday: int):
         for key in self.schedule:
@@ -126,6 +133,9 @@ class EmployeeSchedule:
 
     def get_slot_preferences(self) -> list[str]:
         return self.slot_preferences
+
+    def get_occupied_days(self) -> set[int]:
+        return self.occupied_days
 
     def slots_respect_restrictions(self, slots: list[str]) -> bool:
         return not any(slot in self.slot_restrictions for slot in slots)

@@ -73,7 +73,7 @@ class GeneticShiftScheduler(IShiftScheduler):
         # 4. Run the Genetic Algorithm
         cxpb = Configuration.CROSSOVER_PROBABILITY
         mutpb = Configuration.MUTATION_PROBABILITY
-        ngen = 50
+        ngen = 100
         result = algorithms.eaSimple(
             population, toolbox, cxpb=cxpb, mutpb=mutpb, ngen=ngen, verbose=True
         )

@@ -1,5 +1,5 @@
 from collections import defaultdict
-from typing import List
+from typing import List, Tuple
 
 from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
@@ -10,7 +10,7 @@ from scheduling_module.scheduler.SolutionValidator import SolutionValidator
 class SolutionEvaluator:
     @classmethod
     def evaluate_fitness(cls, solution: List[EmployeeSchedule],
-                         stores_ideal_employee_number: StoresIdealEmployeeNumber) -> float:
+                         stores_ideal_employee_number: StoresIdealEmployeeNumber) -> Tuple[float]:
         """
         Evaluate the fitness of a solution, according to the hard and soft restrictions.
 
@@ -19,14 +19,14 @@ class SolutionEvaluator:
             stores_ideal_employee_number (StoresIdealEmployeeNumber): The ideal number of employees by store and slot.
 
         :return:
-            float: The fitness score of the solution.
+            Tuple[float]: The fitness score of the solution.
         """
         if not SolutionValidator.hard_constraints_respected(solution):
-            return Configuration.MINIMUM_SOLUTION_SCORE
+            return (Configuration.MINIMUM_SOLUTION_SCORE,)
 
         employees_per_store_slot = cls.employees_per_store_slot(solution)
 
-        return cls.calculate_fitness_score(solution, employees_per_store_slot, stores_ideal_employee_number)
+        return (cls.calculate_fitness_score(solution, employees_per_store_slot, stores_ideal_employee_number),)
 
     @classmethod
     def valid_employees_schedule(cls, solution: List[EmployeeSchedule]) -> bool:

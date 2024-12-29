@@ -1,5 +1,6 @@
 import random
-from typing import List
+from copy import deepcopy
+from typing import List, Tuple
 
 from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
@@ -7,12 +8,11 @@ from scheduling_module.scheduler.SolutionValidator import SolutionValidator
 
 
 class Crossover:
-    DAYS_OF_WEEK = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
     @staticmethod
     def crossover_individuals(
             parent1: List[EmployeeSchedule], parent2: List[EmployeeSchedule]
-    ) -> List[EmployeeSchedule]:
+    ):
         """
         Perform crossover between two parent individuals.
 
@@ -21,52 +21,58 @@ class Crossover:
             parent2 (list): The second parent individual.
 
         Returns:
-            list: The offspring individual.
+            Tuple[Schedule, Schedule]: The offspring schedules.
         """
 
-        # Create initial values
-        child = parent1.copy()
-        clone1 = parent1.copy()
-        clone2 = parent2.copy()
+        if not parent1 or not parent2:  # Check if either schedule is empty
+            raise ValueError("Both parent schedules must contain employees for crossover.")
 
-        # Define limits
+        child1 = deepcopy(parent1)
+        child2 = deepcopy(parent2)
+        clone1 = deepcopy(parent1)
+        clone2 = deepcopy(parent2)
+
         nr_crossovers = 0
         nr_tries = 0
-        maximum_nr_crossovers = len(parent1) * Configuration.CROSSOVER_PERCENTAGE
+        maximum_nr_crossovers = len(parent1) * Configuration.CROSSOVER_GENE_PERCENTAGE
         maximum_tries = len(parent1)
 
         # Perform Crossover
-        while nr_crossovers < maximum_nr_crossovers or nr_tries == maximum_tries:
-            # Select the employee
+        while nr_crossovers < maximum_nr_crossovers and nr_tries != maximum_tries:
             selected_employee = randomly_select_employee(clone1)
 
-            # Obtain the corresponding employee
             corresponding_employee = find_and_remove_employee(clone2, selected_employee)
 
             # Try to make the change
-            if try_to_apply_change(child, corresponding_employee, selected_employee):
+            if try_to_swap_schedule(child1, child2, corresponding_employee, selected_employee):
                 nr_crossovers += 1
 
-            # Increment tries
             nr_tries += 1
 
-        return child
+        return child1, child2
 
 
-def try_to_apply_change(child: list[EmployeeSchedule], employee_to_add: EmployeeSchedule,
-                        employee_to_remove: EmployeeSchedule) -> bool:
+def try_to_swap_schedule(child1: list[EmployeeSchedule], child2: list[EmployeeSchedule],
+                         child2_employee: EmployeeSchedule, child1_employee: EmployeeSchedule) -> bool:
     # Apply change
-    child.remove(employee_to_remove)
-    child.append(employee_to_add)
+    swap(child1, child2_employee, child1_employee)
+    swap(child2, child1_employee, child2_employee)
 
     # Validate Change
-    if not SolutionValidator.hard_constraints_respected(child):
+    if (not SolutionValidator.hard_constraints_respected(child1) or
+            SolutionValidator.hard_constraints_respected(child2)):
         # Revert change
-        child.remove(employee_to_add)
-        child.append(employee_to_remove)
+        swap(child1, child1_employee, child2_employee)
+        swap(child2, child2_employee, child1_employee)
         return False
 
     return True
+
+
+def swap(child: list[EmployeeSchedule], employee_to_add: EmployeeSchedule,
+         employee_to_remove: EmployeeSchedule):
+    child.remove(employee_to_remove)
+    child.append(employee_to_add)
 
 
 def find_and_remove_employee(parent, selected_employee):

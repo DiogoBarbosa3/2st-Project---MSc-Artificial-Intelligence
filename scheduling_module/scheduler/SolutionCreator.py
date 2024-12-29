@@ -1,12 +1,13 @@
-from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
-from scheduling_module.Utils import get_week_day_from_shift
 import random
+from typing import List
+from scheduling_module.Utils import get_week_day_from_shift
+from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 
 
 class SolutionCreator:
 
     @classmethod
-    def create_solution(cls, employees_scheduling_data: list[EmployeeSchedule]) -> list[EmployeeSchedule]:
+    def create_solution(cls, employees_scheduling_data: List[EmployeeSchedule]) -> List[EmployeeSchedule]:
         """
         Create a possible solution for the scheduling problem.
         A solution is a list of employees where each employee has a schedule assigned.

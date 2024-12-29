@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import List
 from ..domain.EmployeeSchedule import EmployeeSchedule
 from ..domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 
@@ -7,9 +8,9 @@ class IShiftScheduler(ABC):
     @abstractmethod
     def generate_schedule(
         self,
-        employees: list[EmployeeSchedule],
+        employees: List[EmployeeSchedule],
         stores_ideal_employee_number: StoresIdealEmployeeNumber,
-    ) -> list[EmployeeSchedule]:
+    ) -> List[EmployeeSchedule]:
         """
         Generate a schedule for all employees' shifts.
         This method must be implemented by any class that implements this interface.

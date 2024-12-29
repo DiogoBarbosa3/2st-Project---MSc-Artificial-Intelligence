@@ -40,10 +40,13 @@ class Configuration:
     MAXIMUM_WORK_DAYS = 6
 
     # Percentage of allowed crossover
-    CROSSOVER_PERCENTAGE = 0.5
+    CROSSOVER_GENE_PERCENTAGE = 0.5
+
+    # Percentage of allowed crossover
+    CROSSOVER_PROBABILITY = 0.5
 
     # Percentage of a mutation occurring
-    MUTATION_PERCENTAGE = 0.1
+    MUTATION_PROBABILITY = 0.1
 
     # Percentage of allowed mutation
     MUTATION_GENE_PERCENTAGE = 0.1

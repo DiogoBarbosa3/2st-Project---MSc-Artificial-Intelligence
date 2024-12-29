@@ -149,16 +149,27 @@ Request Body
 ```
 
 Response Body
-```csv
-store_id,day,slot,transacted_items
-A1;2021-01-01;1;100
-A1;2021-01-01;2;200
-A1;2021-01-01;3;150
-A1;2021-01-01;4;300
-A1;2021-01-02;1;120
-A1;2021-01-02;2;220
-A1;2021-01-02;3;170
-A1;2021-01-02;4;320
+```json
+[
+    {
+        "store_id": "A1",
+        "day": "2021-01-01",
+        "slot": 1,
+        "transacted_items": 100
+    },
+    {
+        "store_id": "A1",
+        "day": "2021-01-01",
+        "slot": 2,
+        "transacted_items": 110
+    },
+    {
+        "store_id": "A1",
+        "day": "2021-01-01",
+        "slot": 3,
+        "transacted_items": 183
+    }
+]
 ```
 
 Notes:

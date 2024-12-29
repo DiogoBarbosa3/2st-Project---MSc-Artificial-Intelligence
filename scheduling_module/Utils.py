@@ -24,6 +24,7 @@ def assemble_store_slot_identifier(store_id: str, weekday: int, slot: int) -> st
 
 def get_week_dates_with_weekdays(year: int, week: int) -> dict:
     first_day_of_week = datetime.date(year, 1, 1)
+
     days_to_add = (week - 1) * 7 - first_day_of_week.weekday()
     first_day = first_day_of_week + datetime.timedelta(days=days_to_add)
 
@@ -34,3 +35,11 @@ def get_week_dates_with_weekdays(year: int, week: int) -> dict:
         week_dates_with_weekdays[day] = day.weekday()
 
     return week_dates_with_weekdays
+
+def get_week_first_day(year: int, week: int) -> datetime:
+    first_day_of_year = datetime.date(year, 1, 1)
+
+    days_to_add = (week - 1) * 7 - first_day_of_year.weekday()
+    first_day_of_week = first_day_of_year + datetime.timedelta(days=days_to_add)
+
+    return first_day_of_week

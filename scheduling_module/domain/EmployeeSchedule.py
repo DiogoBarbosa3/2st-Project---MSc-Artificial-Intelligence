@@ -85,7 +85,7 @@ class EmployeeSchedule:
         if slot in self.slot_restrictions:
             return False
         if weekday not in self.occupied_days:
-            if len(self.occupied_days) >= Configuration.MAXIMUM_WORK_DAYS:
+            if len(self.occupied_days) >= Configuration.MAXIMUM_WORK_DAYS_PER_WEEK:
                 return False
         if self.employee_already_assigned_to_another_store_in_same_day(store_id, weekday):
             return False

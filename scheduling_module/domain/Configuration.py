@@ -37,7 +37,7 @@ class Configuration:
     # No penalty applied by default
     NO_PENALTY = 0.0
 
-    MAXIMUM_WORK_DAYS = 6
+    MAXIMUM_WORK_DAYS_PER_WEEK = 6
 
     # Percentage of allowed crossover
     CROSSOVER_GENE_PERCENTAGE = 0.5

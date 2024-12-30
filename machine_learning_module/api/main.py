@@ -2,7 +2,6 @@ import uvicorn
 from fastapi import FastAPI
 from machine_learning_module.api.SITPController import sitp_controller
 
-
 app = FastAPI()
 
 app.include_router(sitp_controller)

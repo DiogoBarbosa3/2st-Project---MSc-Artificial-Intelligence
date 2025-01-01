@@ -1,14 +1,14 @@
 import requests
+from pydantic import BaseModel, conint
 
 from scheduling_module import Utils
 from scheduling_module.domain.Configuration import Configuration
 
-class SITPResponse:
-    def __init__(self, store_id: str, weekday: int, slot: int, transacted_items: int):
-        self.store_id = store_id
-        self.weekday = weekday
-        self.slot = slot
-        self.transacted_items = transacted_items
+class SITPResponse(BaseModel):
+    store_id: str
+    weekday: conint(ge=0, le=6)
+    slot: conint(ge=1, le=4)
+    transacted_items: conint(ge=0)
 
 class SITPClient:
     @staticmethod
@@ -42,10 +42,10 @@ class SITPClient:
 
         for item in prediction_data:
             sitp_response = SITPResponse(
-                item.store_id,
-                weekday_by_date[item.weekday],
-                item.slot,
-                item.transacted_items
+                store_id=item.store_id,
+                weekday=weekday_by_date[item.weekday],
+                slot=item.slot,
+                transacted_items=item.transacted_items
             )
 
             result.append(sitp_response)

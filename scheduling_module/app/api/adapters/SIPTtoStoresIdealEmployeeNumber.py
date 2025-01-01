@@ -1,4 +1,5 @@
 from scheduling_module import Utils
+from scheduling_module.app.api.EmployeesByItems import EmployeesByItems
 from scheduling_module.app.api.clients.SITPClient import SITPResponse
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 
@@ -15,6 +16,12 @@ class SIPTtoStoresIdealEmployeeNumber:
 
         for sitp in sitp_response:
             key = Utils.assemble_store_slot_identifier(sitp.store_id, sitp.weekday, sitp.slot)
-            result.add_value(key, sitp.transacted_items)
+
+            employees_ideal_number = cls.employee_number_by_transacted_items(sitp)
+            result.add_value(key, employees_ideal_number)
 
         return result
+
+    @classmethod
+    def employee_number_by_transacted_items(cls, sitp_response: SITPResponse) -> int:
+        return EmployeesByItems.get_employees_number_by_items_number(sitp_response.transacted_items)

@@ -12,7 +12,7 @@ const Sidebar: React.FC = () => {
 
   const menuItems = [
     {icon: generateScheduleLogo, label: "Generate Schedule", path: "/"},
-    {icon: predictItemsLogo, label: "Predict", path: "/predict"},
+    {icon: predictItemsLogo, label: "Predict Items", path: "/predict"},
     {icon: statsLogo, label: "Statistics", path: "/statistics"},
   ];
 

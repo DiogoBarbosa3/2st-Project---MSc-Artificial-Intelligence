@@ -6,7 +6,7 @@ import HelpGenerateScheduleContent from "../generate-schedule/HelpGenerateSchedu
 const PredictItemsPage: React.FC = () => {
   return (
     <PageTemplate
-      title={"Predicts Items"}
+      title={"Predict Number of Transacted Items"}
       pageContent={<PredictItemsContent/>}
       helpContent={<HelpGenerateScheduleContent/>}
     />

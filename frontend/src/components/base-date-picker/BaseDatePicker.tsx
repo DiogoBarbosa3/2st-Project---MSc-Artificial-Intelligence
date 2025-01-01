@@ -49,7 +49,9 @@ const BaseDatePicker: React.FC<BaseDatePickerProps> = ({ label, value, onChange 
         <DatePicker
           label={label}
           value={value}
+          disablePast
           onChange={onChange}
+          sx={{ width: '100%', margin:'auto' }}
         />
       </LocalizationProvider>
     </ThemeProvider>

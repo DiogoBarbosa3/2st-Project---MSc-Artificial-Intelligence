@@ -102,7 +102,7 @@ how this will be done). The same is true for the other fields that may be requir
 
 #### Example
 
-POST /stores/A1/predict-day-slot
+POST /stores/1/predict-day-slot
 
 Request Body
 ```json

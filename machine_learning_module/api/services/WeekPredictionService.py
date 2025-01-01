@@ -15,7 +15,7 @@ class WeekPredictionService:
 
         predictions = self.perform_predictions(days_to_predict, stores)
 
-        return WeekPredictionResponse(predictions=predictions)
+        return WeekPredictionResponse(week=week, year=year, predictions=predictions)
 
     def get_days_associated_with_week(self, week: int, year: int) -> list[str]:
         pass

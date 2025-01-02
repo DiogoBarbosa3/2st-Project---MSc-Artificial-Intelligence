@@ -63,7 +63,7 @@ class ModelTrainerRunner:
         can be changed manually according to needs.
         """
         # Change the path to the dataset to be used
-        dataset_to_be_used_path = "../artifacts/datasets/ten_features_data.csv"
+        dataset_to_be_used_path = TEN_FEATURES_DATASET
         final_data = self.get_final_data(dataset_to_be_used_path)
 
         train_test_splitter = TrainTestSplitter(final_data)

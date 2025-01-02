@@ -4,7 +4,15 @@ import {BrowserRouter as Router, Routes, Route} from "react-router-dom";
 import Sidebar from "./components/side-bar/Sidebar";
 import PredictItemsPage from "./pages/predict-items/PredictItemsPage";
 import StatisticsPage from "./pages/statistics/StatisticsPage";
+import {initializeConfig} from "./services/ConfigService";
 import './App.css'
+
+initializeConfig(
+  {
+    MLApi: process.env.REACT_APP_ML_API as string,
+    SchedulingApi: process.env.REACT_APP_SCHEDULING_API as string,
+  }
+);
 
 const App: React.FC = () => {
   return (

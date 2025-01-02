@@ -102,24 +102,23 @@ how this will be done). The same is true for the other fields that may be requir
 
 #### Example
 
-POST /stores/A1/predict-day-slot
+POST /stores/1/predict-day-slot
 
 Request Body
 ```json
 {
     "day": "2021-01-01",
-    "slot": 1,
-    "footfall": 1000 // Optional field
+    "slot": 1
 }
 ```
 
 Response Body
 ```json
 {
-    "store_id": "A1",
+    "store_id": 1,
     "day": "2021-01-01",
     "slot": 1,
-    "transacted_items": 100
+    "predicted_items": 100
 }
 ```
 
@@ -144,21 +143,31 @@ Request Body
 ```json
 {
     "week": 1,
-    "year": 2024
+    "year": 2024,
+    "stores": [1, 2]
 }
 ```
 
 Response Body
-```csv
-store_id,day,slot,transacted_items
-A1;2021-01-01;1;100
-A1;2021-01-01;2;200
-A1;2021-01-01;3;150
-A1;2021-01-01;4;300
-A1;2021-01-02;1;120
-A1;2021-01-02;2;220
-A1;2021-01-02;3;170
-A1;2021-01-02;4;320
+```json
+{
+    "week": 1,
+    "year": 2024,
+    "predictions": [
+        {
+            "store_id": 1,
+            "day": "2024-01-01",
+            "slot": 1,
+            "predicted_items": 0
+        },
+        {
+            "store_id": 2,
+            "day": "2024-01-01",
+            "slot": 2,
+            "predicted_items": 0
+        }
+    ]
+}
 ```
 
 Notes:

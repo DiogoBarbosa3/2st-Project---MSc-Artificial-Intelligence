@@ -1,5 +1,6 @@
 from sklearn.ensemble import GradientBoostingRegressor
-from machine_learning_module.Utils import build_grid_model
+
+from machine_learning_module.model_training.helpers.ModelTrainerUtils import build_grid_model
 
 
 class GradientBoostingModel:
@@ -9,7 +10,7 @@ class GradientBoostingModel:
     @staticmethod
     def build_model(grid):
         model = GradientBoostingRegressor()
-        return build_grid_model(grid,model,'neg_mean_absolute_error',2,1,-1)
+        return build_grid_model(grid,model,'neg_mean_absolute_error',5,1,-1)
 
     @staticmethod
     def training_model(model, x_train, y_train):

@@ -1,5 +1,7 @@
-from sklearn.linear_model import LinearRegression
-from machine_learning_module.Utils import build_grid_model
+from sklearn.linear_model import Ridge
+
+from machine_learning_module.model_training.helpers.ModelTrainerUtils import build_grid_model
+
 
 class LinearRegressionTraining:
 
@@ -8,8 +10,8 @@ class LinearRegressionTraining:
 
     @staticmethod
     def build_model(grid):
-        model = LinearRegression()
-        return build_grid_model(grid,model,'neg_mean_absolute_error',2,1,-1)
+        model = Ridge()
+        return build_grid_model(grid, model, 'neg_mean_absolute_error', 10, 0, -1)
 
     @staticmethod
     def train_model(model, x_train, y_train):

@@ -1,5 +1,6 @@
 from sklearn.ensemble import RandomForestRegressor
-from machine_learning_module.Utils import build_grid_model
+
+from machine_learning_module.model_training.helpers.ModelTrainerUtils import build_grid_model
 
 
 class RandomForestTraining:
@@ -10,7 +11,7 @@ class RandomForestTraining:
     @staticmethod
     def build_model(grid):
         model = RandomForestRegressor()
-        return build_grid_model(grid,model,'neg_mean_absolute_error',2,1,-1)
+        return build_grid_model(grid,model,'neg_mean_absolute_error',5,1,-1)
 
     @staticmethod
     def fit_model(model, x_train, y_train):

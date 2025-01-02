@@ -1,5 +1,7 @@
-from machine_learning_module.Utils import build_grid_model
 from sklearn.svm import SVR
+
+from machine_learning_module.model_training.helpers.ModelTrainerUtils import build_grid_model
+
 
 class SVMTraining:
     def __init__(self, input_df):
@@ -8,7 +10,7 @@ class SVMTraining:
     @staticmethod
     def build_model(grid):
         model = SVR()
-        grid_model_ml = build_grid_model(grid,model,'neg_mean_absolute_error',2,1,-1)
+        grid_model_ml = build_grid_model(grid, model, 'neg_mean_absolute_error', 5, 1, -1)
         return grid_model_ml
 
     @staticmethod
@@ -18,4 +20,3 @@ class SVMTraining:
     @staticmethod
     def predict(model, value_to_predict):
         return model.predict(value_to_predict)
-    

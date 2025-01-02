@@ -1,3 +1,5 @@
+import time
+
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 import numpy as np
@@ -23,23 +25,13 @@ def load_dataframe_from_csv(file_path):
     return df
 
 
-def calculate_mea_metric(y_test, y_predict):
-    return mean_absolute_error(y_test, y_predict)
-
-
-def calculate_rmse_metric(y_test, y_predict):
-    return np.sqrt(mean_squared_error(y_test, y_predict))
-
-
-def build_grid_model(grid, model, scoring, cv, verbose, jobs):
-    return GridSearchCV(estimator=model,
-                        param_grid=grid,
-                        scoring=scoring,
-                        n_jobs=jobs,
-                        cv=cv,
-                        verbose=verbose,
-                        refit=True)
-
-
-def get_best_param(grid_model):
-    return grid_model.best_params_
+def print_with_identifier(message, identifier=None):
+    """
+    Custom print function that prepends an identifier to the message if provided.
+    If identifier is None, it prints the message normally.
+    """
+    green_text = lambda text: f"\033[92m{text}\033[0m"
+    if identifier:
+        print(green_text(f"~{identifier}~ - {message}"))
+    else:
+        print(green_text(message))

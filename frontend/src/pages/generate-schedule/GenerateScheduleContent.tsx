@@ -93,18 +93,8 @@ const GenerateScheduleContent: React.FC = () => {
     // setSubmitted(true);  // Mark form as submitted
 
     try {
-
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      // Simulating an HTTP request
-      const response = await fetch("https://.........", {
-        method: "GET", // Replace with your desired request method
-      });
-
-      if (!response.ok) {
-        throw new Error('Network error');
-      }
-
-      const data = await response.json();
+      //const response = await sendFile(2024, 1, transferFile)
+      //console.log(response)
 
     } catch (error) {
       console.error("Error fetching data:", error);

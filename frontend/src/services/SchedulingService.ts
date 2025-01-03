@@ -1,13 +1,11 @@
 import {appConfig} from "./ConfigService";
 
-export const sendFile = async (year: number, week: number, file: File): Promise<void> => {
+export const sendFile = async (year: string, week: string, file: File): Promise<void> => {
   const baseURL = <string>appConfig.SchedulingApi;
   const formData = new FormData();
 
   // Append file and other data to formData
   formData.append("file", file);
-  formData.append("year", year.toString());
-  formData.append("week", week.toString());
 
   const response = await fetch(`${baseURL}/schedule-week/${year}/${week}`, {
     method: "POST",

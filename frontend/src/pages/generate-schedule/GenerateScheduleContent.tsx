@@ -1,39 +1,42 @@
 import React, { useState, useRef } from "react";
 import './GenerateScheduleContent.css'
 import BaseButton from "../../components/base-button/BaseButton";
-import BaseTextField from "../../components/base-text-field/BaseTextField";
-import BaseDatePicker from "../../components/base-date-picker/BaseDatePicker";
-import BaseComboBox from "../../components/BaseComboBox";
-import { SelectChangeEvent, Typography, Button, Box, IconButton, CircularProgress } from "@mui/material"; // Added missing imports
-import CloseIcon from "@mui/icons-material/Close"; // Import CloseIcon
+import { SelectChangeEvent, Typography, Box, CircularProgress } from "@mui/material"; // Added missing imports
 import BaseModal from "../../components/base-modal/BaseModal";
 import checkRound from "../../assets/check-round.png"; // Replace with your logo path
-import check from "../../assets/check.png"; // Replace with your logo path
+import check from "../../assets/check.png";
+import {sendFile} from "../../services/SchedulingService"; // Replace with your logo path
+import { Snackbar, Alert } from "@mui/material";
+import BaseNumericTextField from "../../components/base-numeric-text-field/BaseNumericTextField";
 
 
 const GenerateScheduleContent: React.FC = () => {
   const [writtenText, setWrittenText] = useState<string>('');
-  const [selectedWeek, setSelectedWeek] = useState<Date | null>(null);
-  const [selectedYear, setSelectedYear] = useState<Date | null>(null);
+  const [selectedWeek, setSelectedWeek] = useState<string>("");
+  const [selectedYear, setSelectedYear] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false); // State to handle loading
   const [transferFile, setTransferFile] = useState<boolean>(false);
   //Modal
   const [isModalOpen, setModalOpen] = useState(false);
-  const handleOpen = () => setModalOpen(true);
   const handleClose = () => setModalOpen(false);
-
   const [selectedOption, setSelectedOption] = useState<string>('');
-
+  const [selectedFile, setSelectedFile] = useState<File | null>(null); // Track the selected file
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [notification, setNotification] = useState<{ open: boolean; message: string; severity: "error" | "success" }>({
+    open: false,
+    message: "",
+    severity: "error",
+  });
 
   const handleTextChange = (event: SelectChangeEvent<string>) => {
     setWrittenText(event.target.value);
   };
 
-  const handleYearChange = (date: Date | null) => {
+  const handleYearChange = (date: string) => {
     setSelectedYear(date);
   };
 
-  const handleWeekChange = (date: Date | null) => {
+  const handleWeekChange = (date: string) => {
     setSelectedWeek(date);
   };
 
@@ -46,8 +49,6 @@ const GenerateScheduleContent: React.FC = () => {
     { value: 'option2', label: 'Option 2' },
     { value: 'option3', label: 'Option 3' },
   ];
-  // Drag and Drop functionality
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -62,7 +63,7 @@ const GenerateScheduleContent: React.FC = () => {
     event.preventDefault();
     event.currentTarget.style.borderColor = "#ccc";
     const files = event.dataTransfer.files;
-    handleFiles(files);
+    handleFiles(files)
   };
 
   const handleFileSelect = () => {
@@ -80,7 +81,23 @@ const GenerateScheduleContent: React.FC = () => {
 
   const handleFiles = (files: FileList) => {
     if (files.length) {
-      setModalOpen(true);
+      const file = files[0];
+      if (file.name.toLowerCase().endsWith(".csv")) {
+        setSelectedFile(file);
+        setNotification({
+          open: true,
+          message: "File successfully uploaded.",
+          severity: "success",
+        });
+        setModalOpen(true);
+      } else {
+        setNotification({
+          open: true,
+          message: "Only .csv files are allowed.",
+          severity: "error",
+        });
+        setSelectedFile(null);
+      }
     }
   };
 
@@ -89,19 +106,34 @@ const GenerateScheduleContent: React.FC = () => {
   };
 
   const handleGenerateSchedule = async () => {
-    setLoading(true); // Set loading to true when the request starts
-    // setSubmitted(true);  // Mark form as submitted
+    if (!selectedFile) {
+      setNotification({
+        open: true,
+        message: "No valid file selected",
+        severity: "error",
+      });
+      return;
+    }
+
+    setLoading(true);
 
     try {
-      //const response = await sendFile(2024, 1, transferFile)
-      //console.log(response)
-
+      const response = await sendFile(selectedYear, selectedWeek, selectedFile);
+      console.log("Response:", response);
+      setNotification({
+        open: true,
+        message: "Schedule generated successfully.",
+        severity: "success",
+      });
     } catch (error) {
-      console.error("Error fetching data:", error);
+      console.error("Error:", error);
+      setNotification({
+        open: true,
+        message: "Error generating schedule.",
+        severity: "error",
+      });
     } finally {
-      setLoading(false); // Set loading to false once the request completes
-      setModalOpen(false);
-      setTransferFile(true);
+      setLoading(false);
     }
   };
 
@@ -123,11 +155,12 @@ const GenerateScheduleContent: React.FC = () => {
             </div>
             <p>Drag and Drop your employee scheduling data</p>
             <span>Or</span>
-            <button id="fileSelectButton" onClick={handleFileSelect}>Select File</button>
+            <BaseButton text={"Select File"} onClick={handleFileSelect}/>
             <input
               type="file"
               id="fileInput"
               ref={fileInputRef}
+              accept=".csv"
               hidden
               onChange={handleFileChange}
             />
@@ -150,6 +183,21 @@ const GenerateScheduleContent: React.FC = () => {
         )}
       </div>
 
+      {/* Snackbar for notifications */}
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={3000}
+        onClose={() => setNotification({ ...notification, open: false })}
+      >
+        <Alert
+          onClose={() => setNotification({ ...notification, open: false })}
+          severity={notification.severity}
+          sx={{ width: "100%" }}
+        >
+          {notification.message}
+        </Alert>
+      </Snackbar>
+
       {/* Modal for file import */}
       <BaseModal open={isModalOpen} onClose={handleClose} width="700px">
 
@@ -162,16 +210,18 @@ const GenerateScheduleContent: React.FC = () => {
         </Box>
 
         {/* Date Pickers */}
-        <Box display="flex" justifyContent="space-between" mt={4} mb={4}>
-          <BaseDatePicker
+        <Box display="flex" justifyContent="space-between" gap={1} mt={2} mb={2}>
+          <BaseNumericTextField
             label="Week"
             value={selectedWeek}
             onChange={handleWeekChange}
+            sx={{ width: "40%", marginLeft: '30px' }}
           />
-          <BaseDatePicker
+          <BaseNumericTextField
             label="Year"
             value={selectedYear}
             onChange={handleYearChange}
+            sx={{ width: "40%", marginRight: '30px'}}
           />
         </Box>
 

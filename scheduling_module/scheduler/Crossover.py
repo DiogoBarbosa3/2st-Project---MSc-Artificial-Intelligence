@@ -37,13 +37,11 @@ class Crossover:
         maximum_nr_crossovers = len(parent1) * Configuration.CROSSOVER_GENE_PERCENTAGE
         maximum_tries = len(parent1)
 
-        # Perform Crossover
         while nr_crossovers < maximum_nr_crossovers and nr_tries != maximum_tries:
             selected_employee = randomly_select_employee(clone1)
 
             corresponding_employee = find_and_remove_employee(clone2, selected_employee)
 
-            # Try to make the change
             if try_to_swap_schedule(child1, child2, corresponding_employee, selected_employee):
                 nr_crossovers += 1
 
@@ -54,14 +52,12 @@ class Crossover:
 
 def try_to_swap_schedule(child1: list[EmployeeSchedule], child2: list[EmployeeSchedule],
                          child2_employee: EmployeeSchedule, child1_employee: EmployeeSchedule) -> bool:
-    # Apply change
     swap(child1, child2_employee, child1_employee)
     swap(child2, child1_employee, child2_employee)
 
-    # Validate Change
     if (not SolutionValidator.hard_constraints_respected(child1) or
             SolutionValidator.hard_constraints_respected(child2)):
-        # Revert change
+
         swap(child1, child1_employee, child2_employee)
         swap(child2, child2_employee, child1_employee)
         return False
@@ -93,7 +89,7 @@ def find_and_remove_employee(parent, selected_employee):
     # Find employee
     for i, employee in enumerate(parent):
         if employee.employee_id == selected_employee.employee_id:
-            return parent.pop(i)  # Remove the employee from the list and return it
+            return parent.pop(i)
 
     raise ValueError(f"Employee with ID {selected_employee.employee_id} not found.")
 
@@ -111,7 +107,6 @@ def randomly_select_employee(employees: List[EmployeeSchedule]) -> EmployeeSched
     if not employees:
         raise ValueError("The employee list is empty. Cannot select an employee.")
 
-    # Randomly selected an employee
     selected_employee = random.choice(employees)
     employees.remove(selected_employee)
     return selected_employee

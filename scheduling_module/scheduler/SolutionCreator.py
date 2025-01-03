@@ -1,12 +1,13 @@
-from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
-from scheduling_module.Utils import get_week_day_from_shift
 import random
+from typing import List
+from scheduling_module.Utils import get_week_day_from_shift
+from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 
 
 class SolutionCreator:
 
     @classmethod
-    def create_solution(cls, employees_scheduling_data: list[EmployeeSchedule]) -> list[EmployeeSchedule]:
+    def create_solution(cls, employees_scheduling_data: List[EmployeeSchedule]) -> List[EmployeeSchedule]:
         """
         Create a possible solution for the scheduling problem.
         A solution is a list of employees where each employee has a schedule assigned.
@@ -104,15 +105,24 @@ class SolutionCreator:
 
             store_id = cls.get_already_assigned_or_random_store(employee, slot)
 
-            employee.add_shift(slot, store_id)
+            was_shift_added = employee.add_shift(slot, store_id)
 
-            if employee.has_max_number_of_shifts_per_day_assigned(get_week_day_from_shift(slot)):
-                assignable_slots = [s for s in assignable_slots
-                                    if get_week_day_from_shift(s) != get_week_day_from_shift(slot)]
-
-            num_shifts_left -= 1
+            if was_shift_added:
+                assignable_slots = cls.recalculate_assignable_slots(assignable_slots, employee, slot)
+                num_shifts_left -= 1
 
     @classmethod
     def get_already_assigned_or_random_store(cls, employee: EmployeeSchedule, slot: str) -> str:
         weekday = get_week_day_from_shift(slot)
         return employee.get_store_of_the_day_or_none(weekday) or random.choice(employee.store_ids)
+
+    @classmethod
+    def recalculate_assignable_slots(cls, assignable_slots: list[str], employee: EmployeeSchedule, slot: str):
+        if employee.has_max_number_of_shifts_per_day_assigned(get_week_day_from_shift(slot)):
+            assignable_slots = [s for s in assignable_slots
+                                if get_week_day_from_shift(s) != get_week_day_from_shift(slot)]
+
+        if employee.has_max_occupied_days_in_week():
+            assignable_slots = [s for s in assignable_slots if get_week_day_from_shift(s) in employee.occupied_days]
+
+        return assignable_slots

@@ -8,8 +8,8 @@ class Mutation:
 
     @staticmethod
     def mutate_individual(
-            individual
-    ):
+            individual: list[EmployeeSchedule]
+    ) -> tuple[list[EmployeeSchedule]]:
         """
         Mutate an individual, by changing the stores assigned to the slots of the Employee's schedule.
 

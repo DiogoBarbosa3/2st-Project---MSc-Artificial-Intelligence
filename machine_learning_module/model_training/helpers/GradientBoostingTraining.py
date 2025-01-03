@@ -10,7 +10,7 @@ class GradientBoostingModel:
     @staticmethod
     def build_model(grid):
         model = GradientBoostingRegressor()
-        return build_grid_model(grid,model,'neg_mean_absolute_error',5,1,-1)
+        return build_grid_model(grid,model,'neg_mean_absolute_error',10,1,-1)
 
     @staticmethod
     def training_model(model, x_train, y_train):

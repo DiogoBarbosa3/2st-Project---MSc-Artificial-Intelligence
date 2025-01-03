@@ -1,39 +1,34 @@
-import os
-import csv
+import pandas as pd
 from datetime import datetime, timedelta
 
+from scheduling_module import Utils
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 
 
 class WeekScheduleCsvExporter:
     @classmethod
-    def produce_employees_schedule_file(cls, output_path: str, file_name: str,
-                                        solution: list[EmployeeSchedule], begin_date : datetime) -> None:
+    def produce_employees_schedule_file(cls, solution: list[EmployeeSchedule],
+                                        year: int, week : int) -> tuple[str, pd.DataFrame]:
         """
         The resulting solution will be converted into a file.
-        :param output_path: The path to which the file will be written.
-        :param file_name: The name of the file to be written.
         :param solution: The solution containing the data with which the file will be produced with.
-        :param begin_date: The beginning date of the schedule.
+        :param year: The year that the file will be produced.
+        :param week: The week that the file will be produced.
         :return: The resulting file with employees schedule.
         """
+        begin_date = Utils.get_week_first_day(year, week)
+
         schedule_map = cls.schedule_map(solution, begin_date)
 
-        if not output_path or output_path.strip() == "":
-            raise ValueError("The 'output_path' parameter is required and cannot be None or an empty string.")
-        if not file_name or file_name.strip() == "":
-            raise ValueError("The 'file_name' parameter is required and cannot be None or an empty string.")
+        file_name = WeekScheduleCsvExporter.assemble_file_name(year, week)
 
-        full_path = os.path.join(output_path, file_name)
+        data = []
+        for (store_id, day, slot), employee_ids in sorted(schedule_map.items()):
+            data.append([store_id, day, slot, ','.join(map(str, employee_ids))])
 
-        os.makedirs(output_path, exist_ok=True)
+        df = pd.DataFrame(data, columns=['store_id', 'day', 'slot', 'employee_ids'])
 
-        with open(full_path, 'w', newline='') as csvfile:
-            writer = csv.writer(csvfile, delimiter=';')
-            writer.writerow(['store_id', 'day', 'slot', 'employee_ids'])
-
-            for (store_id, day, slot), employee_ids in sorted(schedule_map.items()):
-                writer.writerow([store_id, day, slot, ','.join(map(str, employee_ids))])
+        return file_name, df
 
     @classmethod
     def schedule_map(cls, solution: list[EmployeeSchedule], begin_date : datetime):
@@ -48,3 +43,7 @@ class WeekScheduleCsvExporter:
                 schedule_map[key].append(employee.employee_id)
 
         return schedule_map
+
+    @staticmethod
+    def assemble_file_name(year: int, week : int):
+        return f'{year}-week-{week}.csv'

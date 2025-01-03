@@ -1,4 +1,24 @@
+import os
+from dotenv import load_dotenv
+
 class Configuration:
+    load_dotenv()
+
+    HOST = os.getenv("HOST")
+
+    PORT = os.getenv("PORT")
+
+    MACHINE_LEARNING_MODULE_URL = os.getenv("MACHINE_LEARNING_MODULE_URL")
+
+    @staticmethod
+    def load_config():
+        if not Configuration.HOST:
+            raise EnvironmentError("HOST environment variable not set.")
+        if not Configuration.PORT:
+            raise EnvironmentError("PORT environment variable not set.")
+        if not Configuration.MACHINE_LEARNING_MODULE_URL:
+            raise ValueError("MACHINE_LEARNING_MODULE_URL environment variable not set.")
+
     NO_STORE_ASSIGNED = -1
 
     SHIFT_HOURS = 4
@@ -28,8 +48,6 @@ class Configuration:
     NO_PENALTY = 0.0
 
     MAXIMUM_WORK_DAYS = 6
-
-    MACHINE_LEARNING_MODULE_URL = "http://127.0.0.1:8080"
 
     MAXIMUM_WORK_DAYS_PER_WEEK = 6
 

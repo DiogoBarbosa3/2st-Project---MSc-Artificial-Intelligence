@@ -8,7 +8,7 @@ class SIPTtoStoresIdealEmployeeNumber:
     @classmethod
     def convert_sitp_to_ideal_employee_number(cls, sitp_response: list[SITPResponse]) -> StoresIdealEmployeeNumber:
         """
-        Converts a SITP response to an ideal employee number.
+        Converts SITP response to an ideal employee number.
         :param sitp_response: The response to process into an ideal employee number.
         :return: The ideal employee number.
         """

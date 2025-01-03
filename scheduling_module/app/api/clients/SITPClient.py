@@ -12,7 +12,7 @@ class SITPResponse(BaseModel):
 
 class SITPClient:
     @staticmethod
-    def get_week_prediction(year: int, week: int) -> list[SITPResponse]:
+    def get_week_prediction(year: int, week: int, stores_id: set[str]) -> list[SITPResponse]:
         """
         Fetch predicts data from the external system.
         :return: The response data from the external system.
@@ -20,10 +20,13 @@ class SITPClient:
         try:
             request_body = {
                 "year": year,
-                "week": week
+                "week": week,
+                "storeId": stores_id
             }
 
-            response = requests.post(f"{Configuration.MACHINE_LEARNING_MODULE_URL}/predict-week", json=request_body)
+            machine_learning_url = SITPClient.machine_learning_url()
+
+            response = requests.post(f"{machine_learning_url}/predict-week", json=request_body)
 
             if response.status_code == 200:
                 prediction_data = response.json()
@@ -51,3 +54,9 @@ class SITPClient:
             result.append(sitp_response)
 
         return result
+
+    @staticmethod
+    def machine_learning_url() -> str:
+        configuration = Configuration()
+        configuration.load_config()
+        return configuration.MACHINE_LEARNING_MODULE_URL

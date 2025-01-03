@@ -37,3 +37,7 @@
     cursor: pointer;
     margin-bottom: 1rem;
 }
+
+.toggle-btn:hover {
+    background-color: #292e3e;
+}

@@ -8,8 +8,7 @@ from machine_learning_module.api.Configurations import HISTORICAL_DATA_PATH, PRE
 from machine_learning_module.api.dto.PredictionMetrics.PredictionMetrics import \
     PredictionMetricsOptional
 from machine_learning_module.api.providers.metrics.helpers.EPredictionMetricsStrategy import EPredictionMetricsStrategy
-from machine_learning_module.api.providers.metrics.helpers.FiveFeaturesMetricsHelper import FiveFeaturesMetricsHelper
-from machine_learning_module.api.providers.metrics.helpers.TenFeaturesMetricsHelper import TenFeaturesMetricsHelper
+from machine_learning_module.api.providers.metrics.helpers.FeaturesMetricsHelper import FeaturesMetricsHelper
 
 
 class PredictionMetricsProvider:
@@ -46,9 +45,9 @@ class PredictionMetricsProvider:
 
         metrics = None
         if PREDICTION_METRICS_STRATEGY == EPredictionMetricsStrategy.FIVE_FEATURES:
-            metrics = FiveFeaturesMetricsHelper.calculate_metrics(filtered_data, slot)
+            metrics = FeaturesMetricsHelper.five_features_calculate_metrics(filtered_data, slot)
         elif PREDICTION_METRICS_STRATEGY == EPredictionMetricsStrategy.TEN_FEATURES:
-            metrics = TenFeaturesMetricsHelper.calculate_metrics(filtered_data, slot)
+            metrics = FeaturesMetricsHelper.ten_features_calculate_metrics(filtered_data, slot)
 
         return PredictionMetricsOptional(value=metrics)
 

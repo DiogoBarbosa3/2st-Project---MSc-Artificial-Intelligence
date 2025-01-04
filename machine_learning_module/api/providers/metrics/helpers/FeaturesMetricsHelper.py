@@ -2,11 +2,15 @@ from machine_learning_module.api.dto.PredictionMetrics.PredictionMetrics import 
 from machine_learning_module.api.providers.metrics.helpers.MetricsCalculator import MetricsCalculator
 
 
-class FiveFeaturesMetricsHelper:
+class FeaturesMetricsHelper:
 
     @staticmethod
     def five_features_calculate_metrics(filtered_data, slot):
         # Note that this will vary during the Engineering phase of finding the best dataset and model
+
+        """
+        For 5 features of dataset
+        """
         metrics_names = [
             "7d_before_total_gross_sum",
             "last_7d_avg_total_items_transacted",
@@ -28,6 +32,9 @@ class FiveFeaturesMetricsHelper:
     @staticmethod
     def ten_features_calculate_metrics(filtered_data, slot):
         # Note that this will vary during the Engineering phase of finding the best dataset and model
+        """
+        For 10 features of dataset
+        """
         metrics_names = [
             "last_1d_avg_total_items_transacted",
             "last_30d_avg_total_gross_sum",

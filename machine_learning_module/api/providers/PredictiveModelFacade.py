@@ -1,12 +1,11 @@
-import pandas as pd
+import joblib
 from threading import Lock
 
-from machine_learning_module.api.dto.PredictionMetrics import PredictionMetrics
+from machine_learning_module.api.Configurations import MODEL_PATH
+from machine_learning_module.api.dto.PredictionMetrics.PredictionMetrics import PredictionMetrics
 
 
 class PredictiveModelFacade:
-    DEFAULT_MODEL_PATH = "./../artifacts/to_determine_later.csv"
-
     # Singleton implementation. Assures that only one instance of the class is created to avoid multiple model loads.
     _instance = None
     _lock = Lock()
@@ -15,16 +14,16 @@ class PredictiveModelFacade:
         with cls._lock:
             if cls._instance is None:
                 cls._instance = super().__new__(cls)
-                cls._instance.model = cls.load_predictive_model(cls._instance)
+                cls._instance.model = cls.load_predictive_model(MODEL_PATH)
         return cls._instance
 
-    def load_predictive_model(self):
+    @staticmethod
+    def load_predictive_model(model_path):
         try:
-            return pd.read_csv(self.DEFAULT_MODEL_PATH)
+            return joblib.load(model_path)
         except FileNotFoundError:
             raise FileNotFoundError(
-                f"The model was not found. Please make sure the file exists, with path: {self.DEFAULT_MODEL_PATH}")
+                f"The model was not found. Please make sure the file exists, with path: {model_path}")
 
     def get_prediction(self, prediction_metrics: PredictionMetrics) -> float:
-        # TODO: Implement the prediction logic here
-        pass
+        return self.model.predict(prediction_metrics.values)

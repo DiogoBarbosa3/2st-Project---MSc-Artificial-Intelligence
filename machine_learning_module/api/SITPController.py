@@ -7,9 +7,11 @@ from machine_learning_module.api.services.WeekPredictionService import WeekPredi
 
 sitp_controller = APIRouter()
 
+
 # Dependency injection
 def get_single_slot_prediction_service():
     return SingleSlotPredictionService()
+
 
 def get_week_prediction_service():
     return WeekPredictionService()
@@ -25,10 +27,7 @@ async def predict_day_slot(
     """
     print(f"Predicting for store {store_id} on {request.day} at slot {request.slot}...")
 
-    # TODO: return this once the service is implemented
-    # single_slot_prediction_service.predict(request.day, store_id, request.slot)
-
-    return {"store_id": store_id, "day": request.day, "slot": request.slot, "predicted_items": 0}
+    return single_slot_prediction_service.predict(request.day, store_id, request.slot)
 
 
 @sitp_controller.post("/stores/predict-week")

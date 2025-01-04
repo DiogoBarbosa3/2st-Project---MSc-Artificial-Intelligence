@@ -32,7 +32,10 @@ def get_week_dates_with_weekdays(year: int, week: int) -> dict:
 
     for i in range(7):
         day = first_day + datetime.timedelta(days=i)
-        week_dates_with_weekdays[day] = day.weekday()
+
+        day_str = day.strftime('%Y-%m-%d')
+
+        week_dates_with_weekdays[day_str] = day.weekday()
 
     return week_dates_with_weekdays
 

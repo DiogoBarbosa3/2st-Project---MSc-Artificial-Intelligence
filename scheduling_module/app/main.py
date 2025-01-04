@@ -20,7 +20,7 @@ app.include_router(schedule_week_router)
 def setup():
     configuration = Configuration()
     configuration.load_config()
-    return configuration.HOST, configuration.PORT
+    return configuration.HOST, int(configuration.PORT)
 
 if __name__ == '__main__':
     host, port = setup()

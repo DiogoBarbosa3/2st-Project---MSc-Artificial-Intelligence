@@ -21,7 +21,7 @@ class SITPClient:
             request_body = {
                 "year": year,
                 "week": week,
-                "storeId": stores_id
+                "stores": list(stores_id)
             }
 
             machine_learning_url = SITPClient.machine_learning_url()
@@ -38,17 +38,17 @@ class SITPClient:
             raise Exception(f"Error connecting to the external service: {str(e)}")
 
     @staticmethod
-    def assemble_response(prediction_data: any, year: int, week: int) -> list[SITPResponse]:
+    def assemble_response(prediction_data: dict, year: int, week: int) -> list[SITPResponse]:
         weekday_by_date = Utils.get_week_dates_with_weekdays(year, week)
 
         result = []
 
-        for item in prediction_data:
+        for item in prediction_data['predictions']:
             sitp_response = SITPResponse(
-                store_id=item.store_id,
-                weekday=weekday_by_date[item.weekday],
-                slot=item.slot,
-                transacted_items=item.transacted_items
+                store_id=str(item['store_id']),
+                weekday=weekday_by_date[item['day']],
+                slot=item['slot'],
+                transacted_items=item['predicted_items']
             )
 
             result.append(sitp_response)

@@ -1,3 +1,5 @@
+import numpy as np
+
 from machine_learning_module.api.dto.SingleSlotPrediction.SingleSlotPredictionResponse import \
     SingleSlotPredictionResponse
 from machine_learning_module.api.providers.metrics.PredictionMetricsProvider import PredictionMetricsProvider
@@ -21,5 +23,10 @@ class SingleSlotPredictionService:
         print(f"Predicted items: {predicted_items}")
 
         # Return the prediction
-        return SingleSlotPredictionResponse(store_id=store_id, day=day, slot=slot, predicted_items=predicted_items,
+        return SingleSlotPredictionResponse(store_id=store_id, day=day, slot=slot,
+                                            predicted_items=self.round_down(predicted_items),
                                             actual_items=actual_items)
+
+    @staticmethod
+    def round_down(num):
+        return np.floor(num).astype(int)

@@ -32,6 +32,6 @@ class WeekPredictionService:
         for store in stores:
             for day in days_to_predict:
                 for slot in range(1, 5):
-                    prediction = self.single_slot_prediction_service.predict(day, slot, store)
+                    prediction = self.single_slot_prediction_service.predict(day, store, slot)
                     predictions.append(prediction)
         return predictions

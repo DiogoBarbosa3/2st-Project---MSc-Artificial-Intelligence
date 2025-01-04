@@ -39,17 +39,5 @@ async def predict_week(
     """
     print(f"Predicting for week {request.week} of year {request.year}...")
 
-    # TODO: return this once the service is implemented
-    # week_prediction_service.predict(request.year, request.week)
+    return week_prediction_service.predict(request.week, request.year,request.stores)
 
-    return {"week": request.week, "year": request.year,
-            "predictions": [
-                {"store_id": 0,
-                 "day": "2021-01-01",
-                 "slot": 1,
-                 "predicted_items": 0},
-                {"store_id": 0,
-                 "day": "2021-01-01",
-                 "slot": 2,
-                 "predicted_items": 0
-                 }]}

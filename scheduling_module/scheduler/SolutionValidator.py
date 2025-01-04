@@ -42,10 +42,10 @@ class SolutionValidator:
         if cls.has_exceeded_limits(shifts_count_by_weekday, Configuration.MAX_SHIFTS_PER_DAY):
             return False
 
-        if cls.has_exceeded_limits(stores_by_weekday, Configuration.MAX_STORES_PER_DAY):
+        if cls.has_exceeded_stores_by_day_limits(stores_by_weekday, Configuration.MAX_STORES_PER_DAY):
             return False
 
-        if len(shifts_count_by_weekday) > Configuration.MAXIMUM_WORK_DAYS:
+        if cls.has_exceeded_weekly_working_days(shifts_count_by_weekday):
             return False
 
         if not assigned_stores.issubset(set(employee.store_ids)):
@@ -83,3 +83,7 @@ class SolutionValidator:
     @staticmethod
     def has_exceeded_stores_by_day_limits(stores_by_weekday: dict[int, set[str]], limit: int) -> bool:
         return any(len(stores) > limit for stores in stores_by_weekday.values())
+
+    @classmethod
+    def has_exceeded_weekly_working_days(cls, shifts_count_by_weekday):
+        return len(shifts_count_by_weekday) > Configuration.MAXIMUM_WORK_DAYS_PER_WEEK

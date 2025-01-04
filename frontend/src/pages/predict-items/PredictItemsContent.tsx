@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import './PredictItemsContent.css'
 import BaseComboBox from "../../components/BaseComboBox";
-import { CircularProgress, SelectChangeEvent } from "@mui/material";
+import {Alert, CircularProgress, SelectChangeEvent, Snackbar} from "@mui/material";
 import BaseDatePicker from "../../components/base-date-picker/BaseDatePicker";
 import BaseButton from "../../components/base-button/BaseButton";
 import {predictDaySlot} from "../../services/MLService";
@@ -15,6 +15,11 @@ const PredictItemsContent: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(false); // State to handle loading
   const [submitted, setSubmitted] = useState<boolean>(false);  // Track if the form has been submitted
   const [result, setResult] = useState<string>("");
+  const [notification, setNotification] = useState<{ open: boolean; message: string; severity: "error" | "success" }>({
+    open: false,
+    message: "",
+    severity: "error",
+  });
 
   // Update the onChange handler to match SelectChangeEvent<string>
   const handleComboBoxStoreChange = (event: SelectChangeEvent<string>) => {
@@ -30,8 +35,19 @@ const PredictItemsContent: React.FC = () => {
   };
 
   const handleGenerate = async () => {
+    console.log(selectedStore)
+    console.log(selectedDate)
+    console.log(selectedSlot)
+    if (selectedStore == null || selectedDate == null || selectedSlot == null) {
+      setNotification({
+        open: true,
+        message: "Please provide all values",
+        severity: "error",
+      });
+      return;
+    }
+
     setLoading(true);
-    setSubmitted(true);
 
     try {
 
@@ -40,7 +56,7 @@ const PredictItemsContent: React.FC = () => {
         slot: Number(selectedSlot),
       };
       const response = await predictDaySlot(selectedStore, body);
-      console.log(response)
+      setSubmitted(true);
       setResult(response.predicted_items.toString())
 
     } catch (error) {
@@ -80,8 +96,8 @@ const PredictItemsContent: React.FC = () => {
         value={selectedStore}
         options={comboBoxOptions}
         onChange={handleComboBoxStoreChange}
-        error={!selectedStore}
-        helperText={selectedStore ? '' : 'Please select a store'} // Displays message only when selectedStore is empty
+        error={false}
+        helperText={''}
       />
 
       <div className="form-row">
@@ -90,6 +106,8 @@ const PredictItemsContent: React.FC = () => {
             label="Date"
             value={selectedDate}
             onChange={handleDateChange}
+            minDate={new Date('2024-07-01')}
+            maxDate={new Date('2024-12-31')}
           />
         </div>
 
@@ -99,8 +117,8 @@ const PredictItemsContent: React.FC = () => {
             value={selectedSlot}
             options={comboBoxSlotOptions}
             onChange={handleComboBoxSlotChange}
-            error={!selectedSlot}
-            helperText={selectedSlot ? '' : 'Please select a slot'}
+            error={false}
+            helperText={''}
           />
         </div>
       </div>
@@ -111,9 +129,24 @@ const PredictItemsContent: React.FC = () => {
           onClick={handleGenerate} />
       </div>
 
+      {/* Snackbar for notifications */}
+      <Snackbar
+        open={notification.open}
+        autoHideDuration={3000}
+        onClose={() => setNotification({ ...notification, open: false })}
+      >
+        <Alert
+          onClose={() => setNotification({ ...notification, open: false })}
+          severity={notification.severity}
+          sx={{ width: "100%" }}
+        >
+          {notification.message}
+        </Alert>
+      </Snackbar>
+
       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100%' }}> {/* Center-aligned and full height div for "300 Sales" display */}
-        {!loading && submitted && <h1 style={{ fontSize: '72px', fontWeight: 'bold', margin: '0' }}>{result}</h1>}
-        {!loading && submitted && <p style={{ fontSize: '24px', color: '#333', margin: '0' }}>Sales</p>}
+        {!loading && submitted && <h1 style={{ fontSize: '72px', color: '#2D3142', fontWeight: 'bold', margin: '0' }}>{result}</h1>}
+        {!loading && submitted && <p style={{ fontSize: '24px', color: '#2D3142', margin: '0' }}>Predicted Items</p>}
         {loading && <CircularProgress size={24} />} {/* Show loading spinner */}
       </div>
     </div>

@@ -1,6 +1,6 @@
 import {appConfig} from "./ConfigService";
 
-export const sendFile = async (year: string, week: string, file: File): Promise<void> => {
+export const sendFile = async (year: string, week: string, file: File): Promise<{ blob: Blob; filename: string }> => {
   const baseURL = <string>appConfig.SchedulingApi;
   const formData = new FormData();
 
@@ -17,5 +17,17 @@ export const sendFile = async (year: string, week: string, file: File): Promise<
     throw new Error(errorMessage || "Network response was not ok");
   }
 
-  // Since the backend does not return JSON on success, you can return void
+  const contentDisposition = response.headers.get("content-disposition");
+  let filename = "downloaded-file.csv"; // Default filename
+
+  if (contentDisposition && contentDisposition.includes("filename=")) {
+    const matches = contentDisposition.match(/filename="?([^"]+)"?/);
+    if (matches && matches[1]) {
+      filename = matches[1];
+    }
+  }
+
+  const blob = await response.blob();
+  return { blob, filename };
 };
+

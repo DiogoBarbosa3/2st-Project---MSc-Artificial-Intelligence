@@ -22,6 +22,7 @@ const GenerateScheduleContent: React.FC = () => {
   const [selectedOption, setSelectedOption] = useState<string>('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null); // Track the selected file
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [downloadFile, setDownloadFile] = useState<{ blob: Blob; filename: string } | null>(null);
   const [notification, setNotification] = useState<{ open: boolean; message: string; severity: "error" | "success" }>({
     open: false,
     message: "",
@@ -101,9 +102,37 @@ const GenerateScheduleContent: React.FC = () => {
     }
   };
 
+
   const handleTransferFiles = () => {
-    setTransferFile(false);
+    if (downloadFile && downloadFile.blob) {
+      // Construct a better filename using selectedYear and selectedWeek
+      const year = selectedYear ? selectedYear.toString() : "unknown";
+      const week = selectedWeek ? selectedWeek.toString() : "unknown";
+      const filename = `${year}-week-${week}-schedule.csv`;
+
+      const url = window.URL.createObjectURL(downloadFile.blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename; // Use the dynamic filename here
+      console.log("Downloading file:", { blob: downloadFile.blob, filename });
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url); // Clean up the URL
+
+      // Reset states
+      setTransferFile(false);
+      setSelectedYear("");
+      setSelectedWeek("");
+    } else {
+      setNotification({
+        open: true,
+        message: "No file available to download.",
+        severity: "error",
+      });
+    }
   };
+
 
   const handleGenerateSchedule = async () => {
     if (!selectedFile) {
@@ -115,11 +144,22 @@ const GenerateScheduleContent: React.FC = () => {
       return;
     }
 
+    if (selectedYear == null || selectedWeek == null) {
+      setNotification({
+        open: true,
+        message: "Please provide all values",
+        severity: "error",
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const response = await sendFile(selectedYear, selectedWeek, selectedFile);
-      console.log("Response:", response);
+      const { blob, filename } = await sendFile(selectedYear, selectedWeek, selectedFile);
+      setDownloadFile({ blob, filename });
+      setTransferFile(true)
+
       setNotification({
         open: true,
         message: "Schedule generated successfully.",
@@ -134,8 +174,10 @@ const GenerateScheduleContent: React.FC = () => {
       });
     } finally {
       setLoading(false);
+      setModalOpen(false);
     }
   };
+
 
   return (
     <div className="parentDiv">
@@ -168,8 +210,10 @@ const GenerateScheduleContent: React.FC = () => {
         ) : (
           <>
             <div className="schedule-concluded">
-              <img src={check} alt="Logo" className="logo-img" />
-              <h2>Schedule concluded</h2>
+              <img src={check} alt="Logo" className="generate-schedule-img" />
+              <Typography variant="h3" gutterBottom sx={{ color: '#2D3142' }}>
+                Schedule concluded
+              </Typography>
               <BaseButton
                 text={"Transfer File"}
                 onClick={handleTransferFiles}
@@ -204,8 +248,8 @@ const GenerateScheduleContent: React.FC = () => {
         {/* Success Message */}
         <Box display="flex" flexDirection="column" alignItems="center" mt={4}>
           <img src={checkRound} alt="Logo" className="logo-img" />
-          <Typography variant="h6" gutterBottom>
-            File Successfuly Imported
+          <Typography variant="h6" gutterBottom sx={{ color: '#2D3142' }}>
+            File Successfully Imported
           </Typography>
         </Box>
 

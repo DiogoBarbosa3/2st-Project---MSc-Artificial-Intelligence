@@ -1,7 +1,7 @@
 import React from 'react';
-import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
-import { ThemeProvider, createTheme } from '@mui/material';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import {DatePicker, LocalizationProvider} from '@mui/x-date-pickers';
+import {ThemeProvider, createTheme} from '@mui/material';
+import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 
 const theme = createTheme({
   palette: {
@@ -40,18 +40,25 @@ interface BaseDatePickerProps {
   label: string;
   value: Date | null;
   onChange: (date: Date | null) => void;
+  minDate: Date;
+  maxDate: Date;
 }
 
-const BaseDatePicker: React.FC<BaseDatePickerProps> = ({ label, value, onChange }) => {
+const BaseDatePicker: React.FC<BaseDatePickerProps> = ({
+                                                         label, value,
+                                                         onChange, minDate, maxDate
+                                                       }) => {
+
   return (
     <ThemeProvider theme={theme}>
       <LocalizationProvider dateAdapter={AdapterDateFns}>
         <DatePicker
           label={label}
           value={value}
-          disablePast
           onChange={onChange}
-          sx={{ width: '100%', margin:'auto' }}
+          minDate={minDate} // Set minimum date
+          maxDate={maxDate} // Set maximum date
+          sx={{width: '100%', margin: 'auto'}}
         />
       </LocalizationProvider>
     </ThemeProvider>

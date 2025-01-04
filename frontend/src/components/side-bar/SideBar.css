@@ -24,6 +24,10 @@
     height: 40px;
 }
 
+.generate-schedule-img {
+    height: 85px;
+}
+
 .app-name {
     font-size: 1.2rem;
     font-weight: bold;

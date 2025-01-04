@@ -22,12 +22,17 @@ class SolutionEvaluator:
         if not SolutionValidator.hard_constraints_respected(solution):
             return (Configuration.MINIMUM_SOLUTION_SCORE,)
 
-        fitness_score, employees_per_store_slot = SolutionEvaluator.calculate_fitness_score_and_employee_counts(solution)
+        fitness_score, employees_per_store_slot = (
+            SolutionEvaluator.calculate_fitness_score_and_employee_counts(solution)
+        )
 
-        fitness_score += SolutionEvaluator.penalize_staff_discrepancy(employees_per_store_slot, stores_ideal_employee_number)
+        fitness_score += (
+            SolutionEvaluator.penalize_staff_discrepancy(employees_per_store_slot, stores_ideal_employee_number)
+        )
 
-        normalized_score = SolutionEvaluator.normalize_score(
-            fitness_score, Configuration.MINIMUM_SOLUTION_SCORE, Configuration.MAXIMUM_SOLUTION_SCORE
+        normalized_score = (
+            SolutionEvaluator.normalize_score(
+            fitness_score, Configuration.MINIMUM_SOLUTION_SCORE, Configuration.MAXIMUM_SOLUTION_SCORE)
         )
 
         return (normalized_score,)
@@ -39,7 +44,7 @@ class SolutionEvaluator:
         employees_per_store_slot = defaultdict(int)
 
         for employee in solution:
-            fitness_score += SolutionEvaluator.calculate_employee_bonus(employee)
+            fitness_score += SolutionEvaluator.calculate_employee_penalty(employee)
 
             for shift, store_id in employee.schedule.items():
                 identifier = f"{store_id}-{shift}"
@@ -48,7 +53,7 @@ class SolutionEvaluator:
         return fitness_score, employees_per_store_slot
 
     @staticmethod
-    def slot_preferences_bonus(employee: EmployeeSchedule) -> float:
+    def slot_preferences_penalty(employee: EmployeeSchedule) -> float:
         if not employee.has_slot_preferences():
             return Configuration.NO_REWARD
 
@@ -57,7 +62,7 @@ class SolutionEvaluator:
         return unmet_preferences / len(employee.get_slot_preferences()) * Configuration.SLOT_PREFERENCE_PENALTY
 
     @staticmethod
-    def main_store_bonus(employee: EmployeeSchedule) -> float:
+    def main_store_penalty(employee: EmployeeSchedule) -> float:
         if employee.is_effective():
             return Configuration.NO_REWARD
 
@@ -78,8 +83,8 @@ class SolutionEvaluator:
         return penalty
 
     @staticmethod
-    def calculate_employee_bonus(employee: EmployeeSchedule) -> float:
-        return SolutionEvaluator.slot_preferences_bonus(employee) + SolutionEvaluator.main_store_bonus(employee)
+    def calculate_employee_penalty(employee: EmployeeSchedule) -> float:
+        return SolutionEvaluator.slot_preferences_penalty(employee) + SolutionEvaluator.main_store_penalty(employee)
 
     @staticmethod
     def normalize_score(fitness_score: float, min_score: float, max_score: float) -> float:

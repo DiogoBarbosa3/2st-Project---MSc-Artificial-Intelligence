@@ -8,8 +8,8 @@ from scheduling_module.scheduler.SolutionValidator import SolutionValidator
 
 
 class SolutionEvaluator:
-    @classmethod
-    def evaluate_fitness(cls, solution: List[EmployeeSchedule],
+    @staticmethod
+    def evaluate_fitness(solution: List[EmployeeSchedule],
                          stores_ideal_employee_number: StoresIdealEmployeeNumber) -> Tuple[float]:
         """
         Evaluate the fitness of a solution, according to the hard and soft restrictions.
@@ -22,24 +22,24 @@ class SolutionEvaluator:
         if not SolutionValidator.hard_constraints_respected(solution):
             return (Configuration.MINIMUM_SOLUTION_SCORE,)
 
-        fitness_score, employees_per_store_slot = cls.calculate_fitness_score_and_employee_counts(solution)
+        fitness_score, employees_per_store_slot = SolutionEvaluator.calculate_fitness_score_and_employee_counts(solution)
 
-        fitness_score += cls.penalize_staff_discrepancy(employees_per_store_slot, stores_ideal_employee_number)
+        fitness_score += SolutionEvaluator.penalize_staff_discrepancy(employees_per_store_slot, stores_ideal_employee_number)
 
-        normalized_score = cls.normalize_score(
+        normalized_score = SolutionEvaluator.normalize_score(
             fitness_score, Configuration.MINIMUM_SOLUTION_SCORE, Configuration.MAXIMUM_SOLUTION_SCORE
         )
 
         return (normalized_score,)
 
-    @classmethod
-    def calculate_fitness_score_and_employee_counts(cls, solution: List[EmployeeSchedule]) -> Tuple[
+    @staticmethod
+    def calculate_fitness_score_and_employee_counts(solution: List[EmployeeSchedule]) -> Tuple[
         float, defaultdict[str, int]]:
         fitness_score = Configuration.MAXIMUM_SOLUTION_SCORE
         employees_per_store_slot = defaultdict(int)
 
         for employee in solution:
-            fitness_score += cls.calculate_employee_bonus(employee)
+            fitness_score += SolutionEvaluator.calculate_employee_bonus(employee)
 
             for shift, store_id in employee.schedule.items():
                 identifier = f"{store_id}-{shift}"
@@ -47,8 +47,8 @@ class SolutionEvaluator:
 
         return fitness_score, employees_per_store_slot
 
-    @classmethod
-    def slot_preferences_bonus(cls, employee: EmployeeSchedule) -> float:
+    @staticmethod
+    def slot_preferences_bonus(employee: EmployeeSchedule) -> float:
         if not employee.has_slot_preferences():
             return Configuration.NO_REWARD
 
@@ -56,8 +56,8 @@ class SolutionEvaluator:
 
         return unmet_preferences / len(employee.get_slot_preferences()) * Configuration.SLOT_PREFERENCE_PENALTY
 
-    @classmethod
-    def main_store_bonus(cls, employee: EmployeeSchedule) -> float:
+    @staticmethod
+    def main_store_bonus(employee: EmployeeSchedule) -> float:
         if employee.is_effective():
             return Configuration.NO_REWARD
 
@@ -65,8 +65,8 @@ class SolutionEvaluator:
 
         return unmet_main_store / employee.get_weekly_num_slots() * Configuration.STORE_PREFERENCE_PENALTY
 
-    @classmethod
-    def penalize_staff_discrepancy(cls, employees_per_store_slot: defaultdict[str, int],
+    @staticmethod
+    def penalize_staff_discrepancy(employees_per_store_slot: defaultdict[str, int],
                                    stores_ideal_employee_number: StoresIdealEmployeeNumber) -> float:
         penalty = Configuration.NO_PENALTY
         for identifier, real_employees in employees_per_store_slot.items():
@@ -77,9 +77,9 @@ class SolutionEvaluator:
 
         return penalty
 
-    @classmethod
-    def calculate_employee_bonus(cls, employee: EmployeeSchedule) -> float:
-        return cls.slot_preferences_bonus(employee) + cls.main_store_bonus(employee)
+    @staticmethod
+    def calculate_employee_bonus(employee: EmployeeSchedule) -> float:
+        return SolutionEvaluator.slot_preferences_bonus(employee) + SolutionEvaluator.main_store_bonus(employee)
 
     @staticmethod
     def normalize_score(fitness_score: float, min_score: float, max_score: float) -> float:

@@ -11,8 +11,8 @@ from scheduling_module.scheduler.GeneticAlgorithm.GeneticShiftScheduler import G
 
 
 class EmployeeSchedulingService:
-    @classmethod
-    def plan_weekly_shifts(cls, employees_information: DataFrame, year: int, week: int) -> tuple[str, DataFrame]:
+    @staticmethod
+    def plan_weekly_shifts(employees_information: DataFrame, year: int, week: int) -> tuple[str, DataFrame]:
         """
         Plans the weekly shifts for employees based on the SITP prediction and employee availability.
 
@@ -34,24 +34,24 @@ class EmployeeSchedulingService:
             EmployeeSchedulingDataLoader.load_file_data_into_employees_schedule(employees_information)
         )
 
-        ideal_employee_number_by_store_slot = cls.determine_ideal_employee_number(year, week, employees_information)
+        ideal_employee_number_by_store_slot = EmployeeSchedulingService.determine_ideal_employee_number(year, week, employees_information)
 
-        solution = cls.generate_schedule(employees_scheduling_data, ideal_employee_number_by_store_slot)
+        solution = EmployeeSchedulingService.generate_schedule(employees_scheduling_data, ideal_employee_number_by_store_slot)
 
         file_name, file_content = WeekScheduleCsvExporter.produce_employees_schedule_file(solution, year, week)
 
         return file_name, file_content
 
-    @classmethod
-    def determine_ideal_employee_number(cls, year: int, week: int, employees_information: DataFrame):
+    @staticmethod
+    def determine_ideal_employee_number(year: int, week: int, employees_information: DataFrame):
         stores_id = StoresDataLoader.load_file_data_into_stores(employees_information)
 
         sitp_response = SITPClient.get_week_prediction(year, week, stores_id)
 
         return SIPTtoStoresIdealEmployeeNumber.convert_sitp_to_ideal_employee_number(sitp_response)
 
-    @classmethod
-    def generate_schedule(cls, employees_scheduling_data: list[EmployeeSchedule],
+    @staticmethod
+    def generate_schedule(employees_scheduling_data: list[EmployeeSchedule],
                           ideal_employee_number_by_store_slot: StoresIdealEmployeeNumber):
         genetic = GeneticShiftScheduler()
 

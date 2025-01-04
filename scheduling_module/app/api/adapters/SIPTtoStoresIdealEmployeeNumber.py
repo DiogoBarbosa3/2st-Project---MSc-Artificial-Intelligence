@@ -25,4 +25,4 @@ class SIPTtoStoresIdealEmployeeNumber:
 
     @staticmethod
     def employee_number_by_transacted_items(sitp_response: SITPResponse) -> int:
-        return EmployeesByItems.get_employees_number_by_items_number(sitp_response.transacted_items)
+        return EmployeesByItems.get_employees_number_by_items_number(sitp_response.predicted_items)

@@ -8,7 +8,7 @@ class SITPResponse(BaseModel):
     store_id: str
     weekday: conint(ge=0, le=6)
     slot: conint(ge=1, le=4)
-    transacted_items: conint(ge=0)
+    predicted_items: conint(ge=0)
 
 class SITPClient:
     @staticmethod
@@ -48,7 +48,7 @@ class SITPClient:
                 store_id=str(item['store_id']),
                 weekday=weekday_by_date[item['day']],
                 slot=item['slot'],
-                transacted_items=item['predicted_items']
+                predicted_items=int(item['predicted_items'])
             )
 
             result.append(sitp_response)

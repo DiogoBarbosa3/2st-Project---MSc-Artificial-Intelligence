@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useState} from "react";
 import './PredictItemsContent.css'
 import BaseComboBox from "../../components/BaseComboBox";
 import {Alert, CircularProgress, SelectChangeEvent, Snackbar} from "@mui/material";
@@ -57,7 +57,7 @@ const PredictItemsContent: React.FC = () => {
       };
       const response = await predictDaySlot(selectedStore, body);
       setSubmitted(true);
-      setResult(response.predicted_items.toString())
+      setResult(response.predicted_items == null ? '0' : response.predicted_items.toString())
 
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -66,27 +66,45 @@ const PredictItemsContent: React.FC = () => {
     }
   };
 
-
   const comboBoxOptions = [
-    { value: '1', label: 'Store 1' },
-    { value: '2', label: 'Store 2' },
-    { value: '3', label: 'Store 3' },
-    { value: '4', label: 'Store 4' },
-    { value: '5', label: 'Store 5' },
-    { value: '6', label: 'Store 6' },
-    { value: '7', label: 'Store 7' },
-    { value: '8', label: 'Store 8' },
-    { value: '9', label: 'Store 9' },
-    { value: '10', label: 'Store 10' },
-    { value: '11', label: 'Store 11' },
-    { value: '12', label: 'Store 12' },
-  ];
+    {value: '2	', label: 'S Via Catarina Shopping'},
+    {value: '4', label: 'S Amoreiras Shopping'},
+    {value: '5', label: 'S GaiaShopping'},
+    {value: '6', label:   'LS ArrÃ¡bida Shopping'},
+    {value: '7', label: 'FO Campera Shopping Village'},
+    {value: '8', label: 'SO Freeport'},
+    {value: '10', label: 'LS Nova Arcada'},
+    {value: '14', label: 'LS GuimarÃ£esShopping'},
+    {value: '18', label: '	LFO Freeport Lisboa Fashion Outlet'},
+    {value: '21', label: '	LS NorteShopping'},
+    {value: '22', label: 'LS Forum Coimbra'},
+    {value: '27', label: 'LS Vasco da Gama'},
+    {value: '28', label: 'LFO Design Outlet Algarve'},
+    {value: '30', label: '	LS Alameda Shop & Spot'},
+    {value: '31', label: 'LS AlgarveShopping'},
+    {value: '32', label: 'LS CascaiShopping'},
+    {value: '34', label: 'LS Oeiras Parque'},
+    {value: '35', label: '	LS LeiriaShopping'},
+    {value: '36', label: 'LS Braga Parque'},
+    {value: '37', label: 'LS Alegro Sintra'},
+    {value: '39', label: 'LFO Vila do Conde Porto Fashion Outlet'},
+    {value: '42', label: 'LS PalÃ¡cio do Gelo'},
+    {value: '44', label: 'LS Chiado'},
+    {value: '45', label: 'LS Colombo'},
+    {value: '47', label: 'LS Almada Forum'},
+    {value: '48', label: 'LS MarShopping'},
+    {value: '49', label: 'LS Forum Aveiro'},
+    {value: '57', label: 'LS Ubbo'},
+    {value: '58', label: 'LS Forum Algarve'},
+    {value: '69', label: 'LS Restauradores'},
+    {value: '90', label: 'LS Online'},
+  ]
 
   const comboBoxSlotOptions = [
-    { value: '1', label: 'Slot 1' },
-    { value: '2', label: 'Slot 2' },
-    { value: '3', label: 'Slot 3' },
-    { value: '4', label: 'Slot 4' }
+    {value: '1', label: 'Slot 1'},
+    {value: '2', label: 'Slot 2'},
+    {value: '3', label: 'Slot 3'},
+    {value: '4', label: 'Slot 4'}
   ];
 
   return (
@@ -126,28 +144,35 @@ const PredictItemsContent: React.FC = () => {
       <div className="form-button">
         <BaseButton
           text={"Generate"}
-          onClick={handleGenerate} />
+          onClick={handleGenerate}/>
       </div>
 
       {/* Snackbar for notifications */}
       <Snackbar
         open={notification.open}
         autoHideDuration={3000}
-        onClose={() => setNotification({ ...notification, open: false })}
+        onClose={() => setNotification({...notification, open: false})}
       >
         <Alert
-          onClose={() => setNotification({ ...notification, open: false })}
+          onClose={() => setNotification({...notification, open: false})}
           severity={notification.severity}
-          sx={{ width: "100%" }}
+          sx={{width: "100%"}}
         >
           {notification.message}
         </Alert>
       </Snackbar>
 
-      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100%' }}> {/* Center-aligned and full height div for "300 Sales" display */}
-        {!loading && submitted && <h1 style={{ fontSize: '72px', color: '#2D3142', fontWeight: 'bold', margin: '0' }}>{result}</h1>}
-        {!loading && submitted && <p style={{ fontSize: '24px', color: '#2D3142', margin: '0' }}>Predicted Items</p>}
-        {loading && <CircularProgress size={24} />} {/* Show loading spinner */}
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '100%'
+      }}> {/* Center-aligned and full height div for "300 Sales" display */}
+        {!loading && submitted &&
+            <h1 style={{fontSize: '72px', color: '#2D3142', fontWeight: 'bold', margin: '0'}}>{result}</h1>}
+        {!loading && submitted && <p style={{fontSize: '24px', color: '#2D3142', margin: '0'}}>Predicted Items</p>}
+        {loading && <CircularProgress size={24}/>} {/* Show loading spinner */}
       </div>
     </div>
   );

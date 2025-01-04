@@ -4,4 +4,9 @@ from pydantic import BaseModel
 
 
 class PredictionMetrics(BaseModel):
-    values: Union[list[Union[float, int]], None]
+    metrics_names: list[str]
+    metrics: list[Union[float, int]]
+
+
+class PredictionMetricsOptional(BaseModel):
+    value: Union[PredictionMetrics, None]

@@ -10,7 +10,6 @@ from machine_learning_module.model_training.helpers.SVMTraining import SVMTraini
 FIVE_FEATURES_DATASET = "../artifacts/datasets/five_features_data.csv"
 TEN_FEATURES_DATASET = "../artifacts/datasets/ten_features_data.csv"
 FIFTEEN_FEATURES_DATASET = "../artifacts/datasets/fifteen_features_data.csv"
-TWENTY_FEATURES_DATASET = "../artifacts/datasets/twenty_features_data.csv"
 TARGET_VARIABLE = "total_items_transacted"
 
 
@@ -49,13 +48,6 @@ class ModelTrainerRunner:
         x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
         self.models_runner(x_train, x_test, y_train, y_test, "15")
 
-        # 20 Features dataset
-        # Note that from the conducted tests, the 20 features dataset was the worst performing one, so far
-        final_data = self.get_final_data(TWENTY_FEATURES_DATASET)
-        train_test_splitter = TrainTestSplitter(final_data)
-        x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
-        self.models_runner(x_train, x_test, y_train, y_test, "20")
-
     def train_and_save_model(self):
         """
         This method should be used to train a model and save it to be used in the future.
@@ -70,18 +62,18 @@ class ModelTrainerRunner:
         x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
 
         # Change the model to be used
-        model_runner_to_use = self.linear_regression_model_runner
+        model_runner_to_use = self.gradient_boosting_model_runner
 
         # Change to the grid to be used
         param_grid = {
-            'copy_X': [True],
-            'fit_intercept': [False],
-            'positive': [True],
+            'n_estimators': [300],  # Number of boosting stages
+            'learning_rate': [0.1],  # Shrinks the contribution of each tree
+            'max_depth': [7],  # Maximum depth of individual trees
         }
         trained_model = model_runner_to_use(x_train, x_test, y_train, y_test, param_grid=param_grid)
 
         # Change the model_name to be saved
-        model_name = "LR_5_cxTrue_fiFalse_pTrue"
+        model_name = "GB_5_ne300_lr01_md7"
         save_model(trained_model, model_name)
 
     def get_final_data(self, final_data_path=FIVE_FEATURES_DATASET):
@@ -106,9 +98,9 @@ class ModelTrainerRunner:
         # self.svr_model_runner(x_train, x_test, y_train, y_test, suffix)
         # print_with_identifier("=== Finish Train SVR model ===", suffix)
 
-        # print_with_identifier("=== Starting Train Linear Regression model ===", suffix)
-        # self.linear_regression_model_runner(x_train, x_test, y_train, y_test, suffix)
-        # print_with_identifier("=== Finish Train Linear Regression model ===", suffix)
+        print_with_identifier("=== Starting Train Linear Regression model ===", suffix)
+        self.linear_regression_model_runner(x_train, x_test, y_train, y_test, suffix)
+        print_with_identifier("=== Finish Train Linear Regression model ===", suffix)
 
         print_with_identifier("=== Starting Train Random Forest model ===", suffix)
         self.random_forest_model_runner(x_train, x_test, y_train, y_test, suffix)

@@ -1,6 +1,8 @@
 import joblib
 from threading import Lock
 
+import pandas as pd
+
 from machine_learning_module.api.Configurations import MODEL_PATH
 from machine_learning_module.api.dto.PredictionMetrics.PredictionMetrics import PredictionMetrics
 
@@ -25,5 +27,7 @@ class PredictiveModelFacade:
             raise FileNotFoundError(
                 f"The model was not found. Please make sure the file exists, with path: {model_path}")
 
-    def get_prediction(self, prediction_metrics: PredictionMetrics) -> float:
-        return self.model.predict(prediction_metrics.values)
+    def get_prediction(self, prediction_metrics: PredictionMetrics):
+        metrics_df = pd.DataFrame([prediction_metrics.metrics], columns=prediction_metrics.metrics_names)
+
+        return self.model.predict(metrics_df)

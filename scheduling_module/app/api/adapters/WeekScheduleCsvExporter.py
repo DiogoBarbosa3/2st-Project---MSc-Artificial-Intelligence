@@ -6,8 +6,8 @@ from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 
 
 class WeekScheduleCsvExporter:
-    @classmethod
-    def produce_employees_schedule_file(cls, solution: list[EmployeeSchedule],
+    @staticmethod
+    def produce_employees_schedule_file(solution: list[EmployeeSchedule],
                                         year: int, week : int) -> tuple[str, pd.DataFrame]:
         """
         The resulting solution will be converted into a file.
@@ -18,7 +18,7 @@ class WeekScheduleCsvExporter:
         """
         begin_date = Utils.get_week_first_day(year, week)
 
-        schedule_map = cls.schedule_map(solution, begin_date)
+        schedule_map = WeekScheduleCsvExporter.schedule_map(solution, begin_date)
 
         file_name = WeekScheduleCsvExporter.assemble_file_name(year, week)
 
@@ -30,8 +30,8 @@ class WeekScheduleCsvExporter:
 
         return file_name, df
 
-    @classmethod
-    def schedule_map(cls, solution: list[EmployeeSchedule], begin_date : datetime):
+    @staticmethod
+    def schedule_map(solution: list[EmployeeSchedule], begin_date : datetime):
         schedule_map = {}
         for employee in solution:
             for time_slot, store_id in employee.schedule.items():
@@ -46,4 +46,4 @@ class WeekScheduleCsvExporter:
 
     @staticmethod
     def assemble_file_name(year: int, week : int):
-        return f'{year}-week-{week}.csv'
+        return f'{year}-week-{week}-schedule.csv'

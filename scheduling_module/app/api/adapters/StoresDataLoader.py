@@ -19,8 +19,7 @@ class StoresDataLoader:
         stores_id = set()
 
         for _, row in file_data.iterrows():
-            store_ids = row['store_ids']
-            store_ids_list = Utils.employee_store_ids(store_ids)
+            store_ids_list = Utils.employee_store_ids(str(row['store_ids']))
             stores_id.update(store_ids_list)
 
         return stores_id

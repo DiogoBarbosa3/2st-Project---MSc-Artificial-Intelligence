@@ -25,7 +25,7 @@ class EmployeeSchedulingDataLoader:
             employee_id = row_content['employee_id']
             weekly_hours = row_content['weekly_hours']
             main_store = row_content['main_store']
-            store_ids = Utils.employee_store_ids(row_content['store_ids'])
+            store_ids = Utils.employee_store_ids(str(row_content['store_ids']))
             slot_preferences = EmployeeSchedulingDataLoader.employee_slot_conditions(row_content['slot_preferences'])
             slot_restrictions = EmployeeSchedulingDataLoader.employee_slot_conditions(row_content['slot_restrictions'])
 

@@ -5,8 +5,8 @@ from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmploy
 
 
 class SIPTtoStoresIdealEmployeeNumber:
-    @classmethod
-    def convert_sitp_to_ideal_employee_number(cls, sitp_response: list[SITPResponse]) -> StoresIdealEmployeeNumber:
+    @staticmethod
+    def convert_sitp_to_ideal_employee_number(sitp_response: list[SITPResponse]) -> StoresIdealEmployeeNumber:
         """
         Converts SITP response to an ideal employee number.
         :param sitp_response: The response to process into an ideal employee number.
@@ -17,11 +17,12 @@ class SIPTtoStoresIdealEmployeeNumber:
         for sitp in sitp_response:
             key = Utils.assemble_store_slot_identifier(sitp.store_id, sitp.weekday, sitp.slot)
 
-            employees_ideal_number = cls.employee_number_by_transacted_items(sitp)
+            employees_ideal_number = SIPTtoStoresIdealEmployeeNumber.employee_number_by_transacted_items(sitp)
+
             result.add_value(key, employees_ideal_number)
 
         return result
 
-    @classmethod
-    def employee_number_by_transacted_items(cls, sitp_response: SITPResponse) -> int:
+    @staticmethod
+    def employee_number_by_transacted_items(sitp_response: SITPResponse) -> int:
         return EmployeesByItems.get_employees_number_by_items_number(sitp_response.transacted_items)

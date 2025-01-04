@@ -1,3 +1,6 @@
+from scheduling_module.domain.Configuration import Configuration
+
+
 class EmployeesByItems:
     employees_by_items = [
         (0, 50, 1),
@@ -24,7 +27,11 @@ class EmployeesByItems:
 
     @staticmethod
     def get_employees_number_by_items_number(number_items: int):
+        if number_items < 0:
+            return Configuration.MINIMUM_EMPLOYEE_NUMBER
+
         for interval in EmployeesByItems.employees_by_items:
             if interval[0] <= number_items <= interval[1]:
                 return interval[2]
-        return None
+
+        return Configuration.MAXIMUM_EMPLOYEE_NUMBER

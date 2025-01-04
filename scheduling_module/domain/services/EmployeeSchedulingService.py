@@ -28,7 +28,7 @@ class EmployeeSchedulingService:
         :param year: The year for which the weekly schedule is to be planned.
         :param week: The week of the year (1-52/53) for which the schedule is to be planned.
 
-        :return: None. The method generates and exports a schedule for the given week and year.
+        :return: tuple[str, DataFrame]. The file's name and it's content.
         """
         employees_scheduling_data = (
             EmployeeSchedulingDataLoader.load_file_data_into_employees_schedule(employees_information)

@@ -1,5 +1,8 @@
 from pandas import DataFrame
 
+from scheduling_module import Utils
+
+
 class StoresDataLoader:
     @staticmethod
     def load_file_data_into_stores(file_data: DataFrame) -> set[str]:
@@ -11,22 +14,19 @@ class StoresDataLoader:
         :return:
             set[str]: The stores mentioned in the file.
         """
-        if not StoresDataLoader.all_columns_in_data_frame(file_data):
-            raise ValueError('The file data does not contain all required columns.')
+        StoresDataLoader.all_columns_in_data_frame(file_data)
 
         stores_id = set()
 
         for _, row in file_data.iterrows():
             store_ids = row['store_ids']
-            store_ids_list = StoresDataLoader.employee_store_ids(store_ids)
+            store_ids_list = Utils.employee_store_ids(store_ids)
             stores_id.update(store_ids_list)
 
         return stores_id
 
     @staticmethod
-    def all_columns_in_data_frame(file_data: DataFrame) -> bool:
-        return 'store_ids' in file_data.columns
-
-    @staticmethod
-    def employee_store_ids(store_ids: str) -> list[str]:
-        return store_ids.strip().split(',')
+    def all_columns_in_data_frame(file_data: DataFrame) -> None:
+        missing_columns = [col for col in ['store_ids'] if col not in file_data.columns]
+        if missing_columns:
+            raise ValueError(f"The file data is missing the following columns: {', '.join(missing_columns)}.")

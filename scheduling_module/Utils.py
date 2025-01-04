@@ -46,3 +46,6 @@ def get_week_first_day(year: int, week: int) -> datetime:
     first_day_of_week = first_day_of_year + datetime.timedelta(days=days_to_add)
 
     return first_day_of_week
+
+def employee_store_ids(store_ids: str) -> list[str]:
+        return store_ids.strip().split(',')

@@ -17,6 +17,9 @@ class TimeSeriesPreProcessor:
         self.with_feature_removal = with_feature_removal
         if mandatory_columns is None:
             self.mandatory_columns = []
+        else:
+            self.mandatory_columns = mandatory_columns
+
         self.n_features_to_select = n_features_to_select
 
     def perform_preprocessing(self):
@@ -30,7 +33,6 @@ class TimeSeriesPreProcessor:
 
         print("\n=== Pre Processing Finished! ===\n")
         return self.input_data
-
 
     def feature_selection(self, target_column, k=10):
         """

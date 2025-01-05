@@ -18,40 +18,40 @@ DEFAULT_OUTPUT_FILE_NAME = "final_data"
 
 class DataProcessorRunner:
 
-    def simple_run(self, output_file_name=DEFAULT_OUTPUT_FILE_NAME):
-        time_series_data = self.get_time_series_data()
-
-        # TimeSeriesPreProcessor
-        final_data = self.perform_time_series_data_preprocessing(time_series_data)[1]
-        save_dataframe_to_csv(output_file_name, final_data)
-
     def multiple_n_features_selection_run(self):
-        time_series_data = self.get_time_series_data("../artifacts/datasets/time_series_data_with_lot_of_features.csv")
+        time_series_data = self.get_time_series_data("../artifacts/datasets/1time_series_data_with_lot_of_features.csv")
 
         print("=== Running the processing for different values of n_features_to_select ===")
-        print("Values of n_features_to_select: [5, 10, 15]")
+        print("Values of n_features_to_select: [5, 7, 10, 15]")
         print("Total features in the dataset: ", len(time_series_data.columns))
         print("Total rows in the dataset: ", len(time_series_data))
 
-        n_feature_values = [5, 10, 15]
+        mandatory_columns = ["last_7d_avg_conversion_tax", "last_30d_avg_conversion_tax"]
+        print("Mandatory columns: ", mandatory_columns)
+
+        n_feature_values = [5, 7, 10, 15]
 
         # Run the processing in parallel for each value of n_features_to_select
         with concurrent.futures.ThreadPoolExecutor() as executor:
             futures = []
-            for n in n_feature_values:
-                futures.append(executor.submit(self.perform_time_series_data_preprocessing, time_series_data, n))
+            for n_features in n_feature_values:
+                futures.append(
+                    executor.submit(self.perform_time_series_data_preprocessing, time_series_data,
+                                    mandatory_columns,
+                                    n_features))
 
             # Wait for all futures to complete and save the results
             for future in concurrent.futures.as_completed(futures):
                 n_features = future.result()[0]
                 final_data = future.result()[1]
-                save_dataframe_to_csv(f"./../artifacts/datasets/final_data_{n_features}", final_data)
+                save_dataframe_to_csv(f"./../artifacts/datasets/{n_features}_features_data", final_data)
 
     def get_time_series_data(self, file_path=DEFAULT_TIME_SERIES_DATA_PATH):
         try:
             return load_dataframe_from_csv(file_path)
         except FileNotFoundError:
-            self.run_initial_process()
+            print(f"Time series data file not found at {file_path}. Running the initial process.")
+            self.run_initial_process(file_path)
             return load_dataframe_from_csv(file_path)
 
     def run_initial_process(self, output_file_name=DEFAULT_TIME_SERIES_DATA_PATH):
@@ -85,15 +85,15 @@ class DataProcessorRunner:
     @staticmethod
     def perform_data_transformation_to_time_series(pre_processed_historical_data):
         time_series_transformer = FromHistoricalToTimeSeriesDatasetTransformer(pre_processed_historical_data,
-                                                                               past_metrics_days=[1, 2, 3, 4, 5, 6, 7],
-                                                                               last_n_days_avg_metrics=[1, 6, 7, 14, 10,
-                                                                                                        30])
+                                                                               past_metrics_days=[1, 2, 4, 5, 6, 7],
+                                                                               last_n_days_avg_metrics=[7, 30])
         time_series_data = time_series_transformer.transform_data()
         return time_series_data
 
     @staticmethod
-    def perform_time_series_data_preprocessing(time_series_data, n_features_to_select=5):
+    def perform_time_series_data_preprocessing(time_series_data, mandatory_columns=None, n_features_to_select=5):
         time_series_pre_processor = TimeSeriesPreProcessor(time_series_data, with_feature_removal=True,
+                                                           mandatory_columns=mandatory_columns,
                                                            n_features_to_select=n_features_to_select)
         final_data = time_series_pre_processor.perform_preprocessing()
 
@@ -102,4 +102,4 @@ class DataProcessorRunner:
 
 if __name__ == "__main__":
     processor = DataProcessorRunner()
-    processor.multiple_n_features_selection_run()
+    processor.run_initial_process()

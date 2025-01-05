@@ -69,7 +69,7 @@ class FromHistoricalToTimeSeriesDatasetTransformer:
         for n_days in self.last_n_days_avg_metrics:
             for field in self.numeric_fields:
                 group[f"last_{n_days}d_avg_{field}"] = \
-                    group[field].rolling(window=n_days, min_periods=1).mean().round(round_digits)
+                    group[field].shift(1).rolling(window=n_days, min_periods=1).mean().round(round_digits)
 
     def create_past_metrics(self, group):
         for n_days in self.past_metrics_days:

@@ -23,7 +23,7 @@ class Configuration:
     EMPLOYEE_SLOTS_PER_DAY = 2
 
     # The bonus applied to a solution that attends employee slot preferences.
-    SLOT_PREFERENCE_PENALTY = -0.1
+    SLOT_PREFERENCE_PENALTY = -0.05
 
     # The bonus applied to a solution that attends employee store preferences.
     STORE_PREFERENCE_PENALTY = -0.05
@@ -32,9 +32,22 @@ class Configuration:
     NO_REWARD = 0.0
 
     # The penalty applied to a store that fails to attend the ideal number of employees by store and slot.
-    STORE_EMPLOYEES_NUMBER_PENALTY = -0.2
+    STORE_EMPLOYEES_NUMBER_PENALTY = -0.05
 
     # No penalty applied by default
     NO_PENALTY = 0.0
 
-    MAXIMUM_WORK_DAYS = 6
+    MAXIMUM_WORK_DAYS_PER_WEEK = 6
+
+    # Percentage of allowed crossover
+    CROSSOVER_GENE_PERCENTAGE = 0.5
+
+    # Percentage of allowed crossover
+    CROSSOVER_PROBABILITY = 0.5
+
+    # Percentage of a mutation occurring
+    MUTATION_PROBABILITY = 0.1
+
+    # Percentage of allowed mutation
+    MUTATION_GENE_PERCENTAGE = 0.1
+

@@ -1,5 +1,5 @@
 from scheduling_module import Utils
-from scheduling_module.app.api.EmployeesByItems import EmployeesByItems
+from scheduling_module.app.api.clients.EmployeesByItems import EmployeesByItems
 from scheduling_module.app.api.clients.SITPClient import SITPResponse
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 

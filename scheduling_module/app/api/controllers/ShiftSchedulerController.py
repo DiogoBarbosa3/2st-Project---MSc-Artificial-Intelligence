@@ -4,6 +4,7 @@ from io import StringIO
 from pydantic import conint
 from starlette.responses import StreamingResponse
 
+from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.services.EmployeeSchedulingService import EmployeeSchedulingService
 
 schedule_week_router = APIRouter()
@@ -18,7 +19,7 @@ async def schedule_week(
 
     try:
         content = await file.read()
-        file_data = pd.read_csv(StringIO(content.decode('utf-8')), delimiter=';')
+        file_data = pd.read_csv(StringIO(content.decode('utf-8')), delimiter=Configuration.DEFAULT_CSV_SEPARATOR)
 
         file_name, file_data = EmployeeSchedulingService.plan_weekly_shifts(file_data, year, week)
 

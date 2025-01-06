@@ -62,3 +62,5 @@ class Configuration:
     MINIMUM_EMPLOYEE_NUMBER = 1
 
     MAXIMUM_EMPLOYEE_NUMBER = 15
+
+    DEFAULT_CSV_SEPARATOR = ';'

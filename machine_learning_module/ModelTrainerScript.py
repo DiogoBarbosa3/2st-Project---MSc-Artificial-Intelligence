@@ -1,5 +1,5 @@
 from machine_learning_module.Utils import load_dataframe_from_csv, save_dataframe_to_csv
-from machine_learning_module.data_treatment.helpers.EdaPerformer import EdaPerformer
+from machine_learning_module.data_treatment.helpers.HistoricalDataEdaPerformer import HistoricalDataEdaPerformer
 from machine_learning_module.data_treatment.helpers.HistoricalDataPreProcessor import HistoricalDataPreProcessor
 from machine_learning_module.data_treatment.helpers.FromHistoricalToTimeSeriesDatasetTransformer import \
     FromHistoricalToTimeSeriesDatasetTransformer
@@ -26,7 +26,7 @@ def main():
     print(input_data.head())
 
     # Perform EDA
-    eda_performer = EdaPerformer(input_data)
+    eda_performer = HistoricalDataEdaPerformer(input_data)
     after_eda_data = eda_performer.perform_eda()
 
     # Perform Historical Data Pre-processing

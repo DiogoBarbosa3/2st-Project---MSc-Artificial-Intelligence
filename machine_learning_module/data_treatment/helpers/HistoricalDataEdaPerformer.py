@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 
-class EdaPerformer:
+class HistoricalDataEdaPerformer:
     """
     Exploratory Data Analysis (EDA) performer class.
     Includes methods for generating plots and presenting useful information.
@@ -27,7 +27,7 @@ class EdaPerformer:
         self.input_data = input_data.copy()
 
     def perform_eda(self):
-        print("=== Starting Exploratory Data Analysis... ===\n")
+        print("=== Starting Historical Data Exploratory Data Analysis... ===\n")
 
         print("== General Dataset Info ==")
         print(self.input_data.info())
@@ -52,7 +52,7 @@ class EdaPerformer:
 
         self.eda_post_steps()
 
-        print("\n=== Exploratory Data Analysis Finished! ===\n")
+        print("\n=== Historical Data Exploratory Data Analysis Finished! ===\n")
 
         return self.input_data
 

@@ -31,6 +31,7 @@ class TimeSeriesPreProcessor:
         print("\n=== Pre Processing Finished! ===\n")
         return self.input_data
 
+
     def feature_selection(self, target_column, k=10):
         """
         Seleciona as melhores características para o modelo.

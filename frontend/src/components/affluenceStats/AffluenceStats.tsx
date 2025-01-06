@@ -1,6 +1,8 @@
 import React from "react";
 import NumberStat from "../numberStat/NumberStat";
 import BarChart from "../barChart/BarChart"; // Reusable bar chart component
+import "./AffluenceStats.css";
+
 
 interface AffluenceStatsProps {
     data: {

@@ -6,6 +6,9 @@
     width: 100%;
 }
 
+.stats-numbers{
+  align-content: center;
+}
 .stats-chart h3{
     text-align: center;
 }

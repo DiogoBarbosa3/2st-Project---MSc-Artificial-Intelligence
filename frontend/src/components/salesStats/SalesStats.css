@@ -2,6 +2,10 @@
     display: flex !important;
 }
 
+.stats-numbers{
+    align-content: center;
+}
+
 .stats-chart {
     width: 100%;
 }

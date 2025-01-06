@@ -37,7 +37,7 @@ const StatisticsContent: React.FC = () => {
     averageSalePrice: "59",
     chartTitle: "Average Daily Sales per Store",
     eixoX: "Average Daily Sales per Store",
-    eixoY: "Number of Sales",
+    eixoY: "Average Products Sold per Store",
     chartData: [
       { storeId: 1, column1: 5000, column2: 300 },
       { storeId: 2, column1: 4000, column2: 250 },

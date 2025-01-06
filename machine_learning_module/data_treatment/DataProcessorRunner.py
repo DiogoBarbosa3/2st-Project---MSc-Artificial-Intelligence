@@ -19,7 +19,7 @@ DEFAULT_OUTPUT_FILE_NAME = "final_data"
 class DataProcessorRunner:
 
     def multiple_n_features_selection_run(self):
-        time_series_data = self.get_time_series_data("../artifacts/datasets/1time_series_data_with_lot_of_features.csv")
+        time_series_data = self.get_time_series_data("../artifacts/datasets/time_series_data_with_lot_of_features.csv")
 
         print("=== Running the processing for different values of n_features_to_select ===")
         print("Values of n_features_to_select: [5, 7, 10, 15]")
@@ -102,4 +102,4 @@ class DataProcessorRunner:
 
 if __name__ == "__main__":
     processor = DataProcessorRunner()
-    processor.run_initial_process()
+    processor.multiple_n_features_selection_run()

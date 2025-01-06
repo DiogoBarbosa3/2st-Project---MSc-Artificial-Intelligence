@@ -7,9 +7,10 @@ from machine_learning_module.model_training.helpers.LinearRegressionTraining imp
 from machine_learning_module.model_training.helpers.RandomForestTraining import RandomForestTraining
 from machine_learning_module.model_training.helpers.SVMTraining import SVMTraining
 
-FIVE_FEATURES_DATASET = "../artifacts/datasets/five_features_data.csv"
-TEN_FEATURES_DATASET = "../artifacts/datasets/ten_features_data.csv"
-FIFTEEN_FEATURES_DATASET = "../artifacts/datasets/fifteen_features_data.csv"
+FIVE_FEATURES_DATASET = "../artifacts/datasets/5_features_data.csv"
+SEVEN_FEATURES_DATASET = "../artifacts/datasets/7_features_data.csv"
+TEN_FEATURES_DATASET = "../artifacts/datasets/10_features_data.csv"
+FIFTEEN_FEATURES_DATASET = "../artifacts/datasets/15_features_data.csv"
 TARGET_VARIABLE = "total_items_transacted"
 
 
@@ -31,22 +32,36 @@ class ModelTrainerRunner:
         training and evaluation of all the models defined in @link: models_runner with different datasets.
         """
         # 5 Features dataset
+        print("=== Starting the training process for the 5 features dataset ===")
         final_data = self.get_final_data(FIVE_FEATURES_DATASET)
         train_test_splitter = TrainTestSplitter(final_data)
         x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
         self.models_runner(x_train, x_test, y_train, y_test, "5")
+        print("=== Finished the training process for the 5 features dataset ===")
+
+        # 7 Features dataset
+        print("=== Starting the training process for the 7 features dataset ===")
+        final_data = self.get_final_data(SEVEN_FEATURES_DATASET)
+        train_test_splitter = TrainTestSplitter(final_data)
+        x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
+        self.models_runner(x_train, x_test, y_train, y_test, "7")
+        print("=== Finished the training process for the 7 features dataset ===")
 
         # 10 Features dataset
+        print("=== Starting the training process for the 10 features dataset ===")
         final_data = self.get_final_data(TEN_FEATURES_DATASET)
         train_test_splitter = TrainTestSplitter(final_data)
         x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
         self.models_runner(x_train, x_test, y_train, y_test, "10")
+        print("=== Finished the training process for the 10 features dataset ===")
 
         # 15 Features dataset
+        print("=== Starting the training process for the 15 features dataset ===")
         final_data = self.get_final_data(FIFTEEN_FEATURES_DATASET)
         train_test_splitter = TrainTestSplitter(final_data)
         x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
         self.models_runner(x_train, x_test, y_train, y_test, "15")
+        print("=== Finished the training process for the 15 features dataset ===")
 
     def train_and_save_model(self):
         """
@@ -86,14 +101,14 @@ class ModelTrainerRunner:
     @staticmethod
     def execute_steps_until_final_data_is_available(output_file_name=FIVE_FEATURES_DATASET):
         data_processor_runner = DataProcessorRunner()
-        data_processor_runner.simple_run(output_file_name)
+        data_processor_runner.run_initial_process(output_file_name)
 
     def models_runner(self, x_train, x_test, y_train, y_test, suffix=None):
         """
         This method should be used to train and experiment with different models.
         """
         # print_with_identifier("=== Starting Train SVR model ===", suffix)
-        # print("\033[91mDue to resource and time constraints the SVR model was removed from the training process\033[0m")
+        print("\033[91mDue to resource and time constraints the SVR model was removed from the training process\033[0m")
         # The code remains here for future reference
         # self.svr_model_runner(x_train, x_test, y_train, y_test, suffix)
         # print_with_identifier("=== Finish Train SVR model ===", suffix)
@@ -126,10 +141,13 @@ class ModelTrainerRunner:
     def random_forest_model_runner(x_train, x_test, y_train, y_test, suffix=None, param_grid=None):
         if param_grid is None:
             param_grid = {
-                'n_estimators': [250, 300, 350, 400],  # Number of trees
-                'max_depth': [8, 9, 10, 11, 12, 15],  # Maximum depth of the tree
-                'min_samples_split': [2, 4, 5, 6, 7, 10],  # Minimum samples to split a node
+                "n_estimators": [50, 100, 200],
+                "max_depth": [5, 7, 10],
+                "min_samples_split": [2, 5, 10],
+                "min_samples_leaf": [1, 2, 4],
             }
+        print("Param grid used for Random Forest:")
+        print(param_grid)
         return train_and_evaluate_model(RandomForestTraining.build_model, RandomForestTraining.fit_model,
                                         RandomForestTraining.predict, param_grid, x_train, x_test, y_train, y_test,
                                         "Random Forest", suffix)
@@ -142,6 +160,8 @@ class ModelTrainerRunner:
                 'copy_X': [True, False],  # Whether to copy the X data before fitting
                 'positive': [False, True]  # Whether to restrict coefficients to be positive
             }
+        print("Param grid used for Linear Regression:")
+        print(param_grid)
         return train_and_evaluate_model(LinearRegressionTraining.build_model, LinearRegressionTraining.train_model,
                                         LinearRegressionTraining.predict, param_grid, x_train, x_test, y_train, y_test,
                                         "Linear Regression", suffix)
@@ -150,10 +170,15 @@ class ModelTrainerRunner:
     def gradient_boosting_model_runner(x_train, x_test, y_train, y_test, suffix=None, param_grid=None):
         if param_grid is None:
             param_grid = {
-                'n_estimators': [200, 250, 300, 350],  # Number of boosting stages
-                'learning_rate': [0.09, 0.1, 0.11],  # Shrinks the contribution of each tree
-                'max_depth': [6, 7, 8],  # Maximum depth of individual trees
+                "n_estimators": [50, 100, 200],
+                "learning_rate": [0.01, 0.1, 0.2],
+                "max_depth": [3, 5, 10],
+                "min_samples_split": [2, 5, 10],
+                "min_samples_leaf": [1, 2, 4],
+                "subsample": [0.8, 1.0],
             }
+        print("Param grid used for Gradient Boosting:")
+        print(param_grid)
         return train_and_evaluate_model(GradientBoostingModel.build_model, GradientBoostingModel.training_model,
                                         GradientBoostingModel.predict, param_grid, x_train, x_test, y_train, y_test,
                                         "Gradient Boosting", suffix)

@@ -6,6 +6,7 @@ import PredictItemsPage from "./pages/predict-items/PredictItemsPage";
 import StatisticsPage from "./pages/statistics/StatisticsPage";
 import {initializeConfig} from "./services/ConfigService";
 import './App.css'
+import SchedulingPage from "./pages/scheduling-page/SchedulingPage";
 
 initializeConfig(
   {
@@ -31,6 +32,10 @@ const App: React.FC = () => {
           <Route
             path="/statistics"
             element={<StatisticsPage/>}/>
+          <Route
+            path="/new"
+            element={<SchedulingPage/>}
+          />
         </Routes>
       </div>
     </Router>

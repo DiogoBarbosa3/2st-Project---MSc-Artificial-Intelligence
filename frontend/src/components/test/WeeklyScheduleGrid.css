@@ -1,0 +1,46 @@
+.weekly-schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    padding: 20px;
+    background-color: #f9f9f9;
+}
+
+.day-column {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+.day-header {
+    background: #007bff;
+    color: #ffffff;
+    text-align: center;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.slot-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border-top: 1px solid #ddd;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.slot-cell:hover {
+    background-color: #f1f1f1;
+}
+
+.slot-label {
+    font-weight: bold;
+}
+
+.employee-count {
+    color: #555;
+}

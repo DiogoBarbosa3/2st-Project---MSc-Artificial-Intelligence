@@ -1,0 +1,129 @@
+/* General Table Styles */
+.table {
+    border-collapse: collapse;
+    width: 100%;
+    background-color: white; /* Set table background to white */
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    overflow-x: auto; /* Allow horizontal scrolling on smaller screens */
+    display: block; /* Make the table block to allow scrolling */
+}
+
+.table th,
+.table td {
+    padding: 8px; /* Reduced padding for compactness */
+    text-align: center;
+    border: 1px solid #EF8354; /* Orange border */
+}
+
+.table th {
+    background-color: #2f58a9;
+    color: white;
+}
+
+.table td {
+    background-color: white; /* Ensure the cells are white */
+}
+
+.table .employee-column {
+    font-weight: bold;
+    background-color: white;
+    border-left: none;
+    border-left: 2px solid #EF8354;
+}
+
+.table .slot-column {
+    background-color: transparent;
+    color: white;
+}
+
+.table .x-mark {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background-color: #2d3142;
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 18px;
+    font-size: 12px; /* Smaller "X" size */
+}
+
+/* Header Styles */
+.table .header {
+    background-color: #EF8354;
+    color: white;
+}
+
+.table .header-cell {
+    width: 100px; /* Reduced width for header */
+    padding: 8px;
+}
+
+.table .slot-header {
+    width: 50px; /* Narrower slot header */
+    padding: 8px;
+}
+
+.table .employee-header {
+    width: 120px; /* Adjust employee header width */
+    background-color: #EF8354;
+    color: white;
+    text-align: center;
+    border-radius: 8px 0 0 8px;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .table {
+        font-size: 10px; /* Even smaller font for medium screens */
+    }
+
+    .table th,
+    .table td {
+        padding: 6px; /* Even smaller padding */
+    }
+
+    .table .header-cell {
+        width: auto; /* Make header cells more flexible */
+    }
+
+    .table .slot-header {
+        width: auto; /* Allow slot headers to shrink */
+    }
+
+    .table .employee-header {
+        width: 100px; /* Adjust employee header width for smaller screens */
+    }
+
+    .table .employee-column {
+        font-size: 10px; /* Smaller text for employee names */
+    }
+
+    .table .x-mark {
+        width: 14px;
+        height: 14px;
+        font-size: 10px; /* Smaller "X" size */
+    }
+}
+
+@media (max-width: 480px) {
+    .table {
+        font-size: 8px; /* Much smaller font for small screens */
+    }
+
+    .table th,
+    .table td {
+        padding: 4px; /* Reduce padding further */
+    }
+
+    .table .employee-column {
+        font-size: 8px; /* Reduce font size even further */
+    }
+
+    .table .x-mark {
+        width: 12px;
+        height: 12px;
+        font-size: 8px; /* Smallest "X" size */
+    }
+}

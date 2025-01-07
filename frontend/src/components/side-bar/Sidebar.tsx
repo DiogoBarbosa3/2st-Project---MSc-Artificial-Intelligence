@@ -14,6 +14,7 @@ const Sidebar: React.FC = () => {
     {icon: generateScheduleLogo, label: "Generate Schedule", path: "/"},
     {icon: predictItemsLogo, label: "Predict Items", path: "/predict"},
     {icon: statsLogo, label: "Statistics", path: "/statistics"},
+    {icon: statsLogo, label: "Scheduling", path: "/new"},
   ];
 
   const toggleSidebar = () => {

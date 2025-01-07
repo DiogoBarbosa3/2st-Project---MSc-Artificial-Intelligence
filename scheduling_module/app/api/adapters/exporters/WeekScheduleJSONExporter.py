@@ -43,18 +43,17 @@ class WeekScheduleJSONExporter:
     def assemble_week_schedule_response(schedule_map: dict) -> WeekScheduleResponse:
         store_map = {}
 
-        # Group by store_id, day, and slot
         for (store_id, day, slot), employees in schedule_map.items():
             if store_id not in store_map:
                 store_map[store_id] = {}
             if day not in store_map[store_id]:
                 store_map[store_id][day] = []
-            store_map[store_id][day].append(ScheduleBySlot(slot=slot, employees_id=sorted(employees)))
+            store_map[store_id][day].append(
+                ScheduleBySlot(slot=str(slot), employees_id=sorted(map(str, employees)))
+            )
 
-        # Build the response
         schedules = []
         for store_id, days in store_map.items():
-            # Sort days and slots
             day_objects = [
                 ScheduleByDay(
                     day=day,
@@ -65,3 +64,4 @@ class WeekScheduleJSONExporter:
             schedules.append(ScheduleByStore(store_id=store_id, days=day_objects))
 
         return WeekScheduleResponse(schedules=schedules)
+

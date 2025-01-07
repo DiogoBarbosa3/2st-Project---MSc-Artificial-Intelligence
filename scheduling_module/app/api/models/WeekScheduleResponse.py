@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass
 class ScheduleBySlot:
-    slot: int
+    slot: str
     employees_id: list[str]
 
 @dataclass

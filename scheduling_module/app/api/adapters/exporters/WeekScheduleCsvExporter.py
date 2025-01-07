@@ -1,29 +1,28 @@
 import pandas as pd
 
-from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
+from scheduling_module.app.api.models.WeekScheduleResponse import WeekScheduleResponse
 
 
 class WeekScheduleCsvExporter:
     @staticmethod
-    def produce_employees_schedule_file(solution: list[EmployeeSchedule],
-                                        year: int, week : int) -> tuple[str, pd.DataFrame]:
+    def produce_employees_schedule_response(schedule: WeekScheduleResponse):
         """
-        The resulting solution will be converted into a file.
-        :param solution: The solution containing the data with which the file will be produced with.
-        :param year: The year that the file will be produced.
-        :param week: The week that the file will be produced.
-        :return: The resulting file with employees schedule.
+        The resulting solution will be converted into the content of a csv file.
+        :param schedule: The solution to produce the file data with.
+        :return: The resulting content of a csv file.
         """
-        file_name = WeekScheduleCsvExporter.assemble_file_name(year, week)
-
-        data = []
-        for (store_id, day, slot), employee_ids in sorted(schedule_map.items()):
-            data.append([store_id, day, slot, ','.join(map(str, employee_ids))])
+        data = [
+            {
+                "store_id": store.store_id,
+                "day": day.day,
+                "slot": slot.slot,
+                "employee_ids": ','.join(map(str, slot.employees_id)),
+            }
+            for store in schedule.schedules
+            for day in store.days
+            for slot in day.slots
+        ]
 
         df = pd.DataFrame(data, columns=['store_id', 'day', 'slot', 'employee_ids'])
 
-        return file_name, df
-
-    @staticmethod
-    def assemble_file_name(year: int, week : int):
-        return f'{year}-week-{week}-schedule.csv'
+        return df

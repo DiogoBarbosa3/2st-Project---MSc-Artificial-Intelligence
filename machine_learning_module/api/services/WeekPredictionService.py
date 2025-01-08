@@ -2,6 +2,7 @@ from machine_learning_module.api.dto.SingleSlotPrediction.SingleSlotPredictionRe
     SingleSlotPredictionResponse
 from machine_learning_module.api.dto.WeekPrediction.WeekPredictionResponse import WeekPredictionResponse
 from machine_learning_module.api.services.SingleSlotPredictionService import SingleSlotPredictionService
+from datetime import datetime, timedelta
 
 
 class WeekPredictionService:
@@ -17,14 +18,20 @@ class WeekPredictionService:
 
         return WeekPredictionResponse(week=week, year=year, predictions=predictions)
 
-    def get_days_associated_with_week(self, week: int, year: int) -> list[str]:
-        pass
+    @staticmethod
+    def get_days_associated_with_week(week: int, year: int) -> list[str]:
+        # Get the first day of the year and calculate the first day of the ISO week
+        first_day_of_week = datetime.strptime(f'{year} {week} 1', '%G %V %u')
+        return [
+            (first_day_of_week + timedelta(days=i)).strftime("%Y-%m-%d")
+            for i in range(7)
+        ]
 
     def perform_predictions(self, days_to_predict: list[str], stores: list[int]) -> list[SingleSlotPredictionResponse]:
         predictions = []
         for store in stores:
             for day in days_to_predict:
                 for slot in range(1, 5):
-                    prediction = self.single_slot_prediction_service.predict(day, slot, store)
+                    prediction = self.single_slot_prediction_service.predict(day, store, slot)
                     predictions.append(prediction)
         return predictions

@@ -10,7 +10,6 @@ from machine_learning_module.model_training.helpers.SVMTraining import SVMTraini
 FIVE_FEATURES_DATASET = "../artifacts/datasets/five_features_data.csv"
 TEN_FEATURES_DATASET = "../artifacts/datasets/ten_features_data.csv"
 FIFTEEN_FEATURES_DATASET = "../artifacts/datasets/fifteen_features_data.csv"
-TWENTY_FEATURES_DATASET = "../artifacts/datasets/twenty_features_data.csv"
 TARGET_VARIABLE = "total_items_transacted"
 
 
@@ -49,13 +48,6 @@ class ModelTrainerRunner:
         x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
         self.models_runner(x_train, x_test, y_train, y_test, "15")
 
-        # 20 Features dataset
-        # Note that from the conducted tests, the 20 features dataset was the worst performing one, so far
-        final_data = self.get_final_data(TWENTY_FEATURES_DATASET)
-        train_test_splitter = TrainTestSplitter(final_data)
-        x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
-        self.models_runner(x_train, x_test, y_train, y_test, "20")
-
     def train_and_save_model(self):
         """
         This method should be used to train a model and save it to be used in the future.
@@ -63,7 +55,7 @@ class ModelTrainerRunner:
         can be changed manually according to needs.
         """
         # Change the path to the dataset to be used
-        dataset_to_be_used_path = TEN_FEATURES_DATASET
+        dataset_to_be_used_path = FIVE_FEATURES_DATASET
         final_data = self.get_final_data(dataset_to_be_used_path)
 
         train_test_splitter = TrainTestSplitter(final_data)
@@ -74,14 +66,14 @@ class ModelTrainerRunner:
 
         # Change to the grid to be used
         param_grid = {
-            'n_estimators': [200],
-            'learning_rate': [0.1],
-            'max_depth': [7],
+            'n_estimators': [300],  # Number of boosting stages
+            'learning_rate': [0.1],  # Shrinks the contribution of each tree
+            'max_depth': [7],  # Maximum depth of individual trees
         }
         trained_model = model_runner_to_use(x_train, x_test, y_train, y_test, param_grid=param_grid)
 
         # Change the model_name to be saved
-        model_name = "GB_10_lr01_md7_ne200"
+        model_name = "GB_5_ne300_lr01_md7"
         save_model(trained_model, model_name)
 
     def get_final_data(self, final_data_path=FIVE_FEATURES_DATASET):
@@ -134,9 +126,9 @@ class ModelTrainerRunner:
     def random_forest_model_runner(x_train, x_test, y_train, y_test, suffix=None, param_grid=None):
         if param_grid is None:
             param_grid = {
-                'n_estimators': [100, 200, 300],  # Number of trees
-                'max_depth': [5, 10, 15],  # Maximum depth of the tree
-                'min_samples_split': [2, 5, 10],  # Minimum samples to split a node
+                'n_estimators': [250, 300, 350, 400],  # Number of trees
+                'max_depth': [8, 9, 10, 11, 12, 15],  # Maximum depth of the tree
+                'min_samples_split': [2, 4, 5, 6, 7, 10],  # Minimum samples to split a node
             }
         return train_and_evaluate_model(RandomForestTraining.build_model, RandomForestTraining.fit_model,
                                         RandomForestTraining.predict, param_grid, x_train, x_test, y_train, y_test,
@@ -158,9 +150,9 @@ class ModelTrainerRunner:
     def gradient_boosting_model_runner(x_train, x_test, y_train, y_test, suffix=None, param_grid=None):
         if param_grid is None:
             param_grid = {
-                'n_estimators': [100, 200],  # Number of boosting stages
-                'learning_rate': [0.01, 0.1, 0.2],  # Shrinks the contribution of each tree
-                'max_depth': [3, 5, 7],  # Maximum depth of individual trees
+                'n_estimators': [200, 250, 300, 350],  # Number of boosting stages
+                'learning_rate': [0.09, 0.1, 0.11],  # Shrinks the contribution of each tree
+                'max_depth': [6, 7, 8],  # Maximum depth of individual trees
             }
         return train_and_evaluate_model(GradientBoostingModel.build_model, GradientBoostingModel.training_model,
                                         GradientBoostingModel.predict, param_grid, x_train, x_test, y_train, y_test,
@@ -169,4 +161,4 @@ class ModelTrainerRunner:
 
 if __name__ == "__main__":
     model_trainer_runner = ModelTrainerRunner()
-    model_trainer_runner.train_and_save_model()
+    model_trainer_runner.multiple_datasets_run()

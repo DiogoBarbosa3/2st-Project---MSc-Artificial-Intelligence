@@ -197,29 +197,23 @@ class EdaPerformer:
     def perform_outliers_check_and_removal(self):
         print("Size of the dataset before outlier check: ", len(self.input_data))
 
-        # Define conditions for valid rows
-        def is_valid_sales_row(row):
-            return (
-                    row['total_gross_sum'] != 0 and
-                    row['number_transactions'] == row['number_sales_transactions'] + row[
-                        'number_returns_transactions'] and
-                    row['number_sales_transactions'] != 0 and
-                    row['number_sales_items'] != 0 and
-                    row['total_items_transacted'] == row['number_sales_items'] + row['number_returns_items']
-            )
+        def is_valid_row(row):
+            rule_1 = row['number_sales_items'] + row['number_returns_items'] == row['total_items_transacted']
 
-        def is_valid_zero_gross_row(row):
-            return (
-                    row['total_gross_sum'] == 0 and
-                    row['number_transactions'] == row['number_sales_transactions'] + row[
-                        'number_returns_transactions'] and
-                    row['number_sales_transactions'] == 0 and
-                    row['number_sales_items'] == 0 and
-                    row['total_items_transacted'] == row['number_sales_items'] + row['number_returns_items']
-            )
+            rule_2 = row['number_sales_transactions'] > 0 and row['number_sales_items'] > 0 or row[
+                'number_sales_transactions'] == 0
+
+            rule_3 = row['number_returns_transactions'] > 0 and row['number_returns_items'] > 0 or row[
+                'number_returns_transactions'] == 0
+
+            rule_4 = row['total_gross_sum'] != 0 and (
+                    row['number_sales_transactions'] > 0 or row['number_returns_transactions'] > 0) or row[
+                         'total_gross_sum'] == 0
+
+            return rule_1 and rule_2 and rule_3 and rule_4
 
         self.input_data = self.input_data[
-            self.input_data.apply(lambda row: is_valid_sales_row(row) or is_valid_zero_gross_row(row), axis=1)
+            self.input_data.apply(lambda row: is_valid_row(row), axis=1)
         ]
         print("Size of the dataset after outlier check: ", len(self.input_data))
 

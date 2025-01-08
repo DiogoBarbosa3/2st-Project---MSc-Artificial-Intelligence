@@ -31,22 +31,25 @@ class ModelTrainerRunner:
         It is useful to the investigation component of the project, allowing the sequential
         training and evaluation of all the models defined in @link: models_runner with different datasets.
         """
+        print("On the second run, Linear Regression was removed, since it was the worst performing model of the 3, and"
+              "because all of the hyperparameters were already tested in the first run.")
+
         # 5 Features dataset
-        print("=== Starting the training process for the 5 features dataset ===")
-        final_data = self.get_final_data(FIVE_FEATURES_DATASET)
-        train_test_splitter = TrainTestSplitter(final_data)
-        x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
-        self.models_runner(x_train, x_test, y_train, y_test, "5")
-        print("=== Finished the training process for the 5 features dataset ===")
+        # print("=== Starting the training process for the 5 features dataset ===")
+        # final_data = self.get_final_data(FIVE_FEATURES_DATASET)
+        # train_test_splitter = TrainTestSplitter(final_data)
+        # x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
+        # self.models_runner(x_train, x_test, y_train, y_test, "5")
+        # print("=== Finished the training process for the 5 features dataset ===")
 
         # 7 Features dataset
-        print("=== Starting the training process for the 7 features dataset ===")
-        final_data = self.get_final_data(SEVEN_FEATURES_DATASET)
-        train_test_splitter = TrainTestSplitter(final_data)
-        x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
-        self.models_runner(x_train, x_test, y_train, y_test, "7")
-        print("=== Finished the training process for the 7 features dataset ===")
-
+        # print("=== Starting the training process for the 7 features dataset ===")
+        # final_data = self.get_final_data(SEVEN_FEATURES_DATASET)
+        # train_test_splitter = TrainTestSplitter(final_data)
+        # x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
+        # self.models_runner(x_train, x_test, y_train, y_test, "7")
+        # print("=== Finished the training process for the 7 features dataset ===")
+#
         # 10 Features dataset
         print("=== Starting the training process for the 10 features dataset ===")
         final_data = self.get_final_data(TEN_FEATURES_DATASET)
@@ -54,7 +57,7 @@ class ModelTrainerRunner:
         x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
         self.models_runner(x_train, x_test, y_train, y_test, "10")
         print("=== Finished the training process for the 10 features dataset ===")
-
+#
         # 15 Features dataset
         print("=== Starting the training process for the 15 features dataset ===")
         final_data = self.get_final_data(FIFTEEN_FEATURES_DATASET)
@@ -113,9 +116,9 @@ class ModelTrainerRunner:
         # self.svr_model_runner(x_train, x_test, y_train, y_test, suffix)
         # print_with_identifier("=== Finish Train SVR model ===", suffix)
 
-        print_with_identifier("=== Starting Train Linear Regression model ===", suffix)
-        self.linear_regression_model_runner(x_train, x_test, y_train, y_test, suffix)
-        print_with_identifier("=== Finish Train Linear Regression model ===", suffix)
+        # print_with_identifier("=== Starting Train Linear Regression model ===", suffix)
+        # self.linear_regression_model_runner(x_train, x_test, y_train, y_test, suffix)
+        # print_with_identifier("=== Finish Train Linear Regression model ===", suffix)
 
         print_with_identifier("=== Starting Train Random Forest model ===", suffix)
         self.random_forest_model_runner(x_train, x_test, y_train, y_test, suffix)
@@ -141,10 +144,10 @@ class ModelTrainerRunner:
     def random_forest_model_runner(x_train, x_test, y_train, y_test, suffix=None, param_grid=None):
         if param_grid is None:
             param_grid = {
-                "n_estimators": [50, 100, 200],
-                "max_depth": [5, 7, 10],
-                "min_samples_split": [2, 5, 10],
-                "min_samples_leaf": [1, 2, 4],
+                "n_estimators": [200, 300, 400],
+                "max_depth": [12],
+                "min_samples_split": [2, 10],
+                "min_samples_leaf": [4, 6],
             }
         print("Param grid used for Random Forest:")
         print(param_grid)
@@ -170,12 +173,12 @@ class ModelTrainerRunner:
     def gradient_boosting_model_runner(x_train, x_test, y_train, y_test, suffix=None, param_grid=None):
         if param_grid is None:
             param_grid = {
-                "n_estimators": [50, 100, 200],
-                "learning_rate": [0.01, 0.1, 0.2],
-                "max_depth": [3, 5, 10],
+                "n_estimators": [100, 150, 200],
+                "learning_rate": [0.08, 0.09, 0.1],
+                "max_depth": [5, 7, 10],
                 "min_samples_split": [2, 5, 10],
-                "min_samples_leaf": [1, 2, 4],
-                "subsample": [0.8, 1.0],
+                "min_samples_leaf": [4, 6],
+                "subsample": [1.0],
             }
         print("Param grid used for Gradient Boosting:")
         print(param_grid)

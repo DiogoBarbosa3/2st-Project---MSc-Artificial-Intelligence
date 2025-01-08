@@ -46,7 +46,7 @@ async def predict_week(
 
     return week_prediction_service.predict(request.week, request.year,request.stores)
 
-@sitp_controller.post("/stats/sales")
+@sitp_controller.get("/stats/sales")
 async def stats_affluence(
         start_date: Optional[str] = None,
         end_date: Optional[str] = None):
@@ -57,7 +57,7 @@ async def stats_affluence(
 
     return stat_sales(input_data, start_date, end_date)
 
-@sitp_controller.post("/stats/affluence")
+@sitp_controller.get("/stats/affluence")
 async def stats_sales(
         start_date: Optional[str] = None,
         end_date: Optional[str] = None):

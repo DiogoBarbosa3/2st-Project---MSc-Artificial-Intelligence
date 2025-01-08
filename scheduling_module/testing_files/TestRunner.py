@@ -1,7 +1,7 @@
 from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
-from scheduling_module.scheduler.GeneticShiftScheduler import GeneticShiftScheduler
+from scheduling_module.scheduler.GeneticAlgorithm.GeneticShiftScheduler import GeneticShiftScheduler
 from scheduling_module.scheduler.SolutionCreator import SolutionCreator
 from scheduling_module.scheduler.SolutionEvaluator import SolutionEvaluator
 import json

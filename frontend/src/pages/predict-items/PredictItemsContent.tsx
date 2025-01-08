@@ -1,6 +1,6 @@
 import React, {useState} from "react";
 import './PredictItemsContent.css'
-import BaseComboBox from "../../components/BaseComboBox";
+import BaseComboBox from "../../components/base-combo-box/BaseComboBox";
 import {Alert, CircularProgress, SelectChangeEvent, Snackbar} from "@mui/material";
 import BaseDatePicker from "../../components/base-date-picker/BaseDatePicker";
 import BaseButton from "../../components/base-button/BaseButton";

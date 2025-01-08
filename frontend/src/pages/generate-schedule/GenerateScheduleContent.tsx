@@ -5,33 +5,37 @@ import { SelectChangeEvent, Typography, Box, CircularProgress } from "@mui/mater
 import BaseModal from "../../components/base-modal/BaseModal";
 import checkRound from "../../assets/check-round.png"; // Replace with your logo path
 import check from "../../assets/check.png";
-import {sendFile} from "../../services/SchedulingService"; // Replace with your logo path
+import {downloadScheduleCSV, mockSendFile, sendFile, sendFile2} from "../../services/SchedulingService"; // Replace with your logo path
 import { Snackbar, Alert } from "@mui/material";
 import BaseNumericTextField from "../../components/base-numeric-text-field/BaseNumericTextField";
+import WeeklyScheduleMatrix from "../../components/weekly-schedule-matrix/WeeklyScheduleMatrix";
+import {SchedulesDTO} from "../../dtos/Schedule";
+import ScheduleTable from "../../components/schedule-table/ScheduleTable";
 
 
 const GenerateScheduleContent: React.FC = () => {
-  const [writtenText, setWrittenText] = useState<string>('');
+  const [writtenText, setWrittenText] = useState<string>("");
   const [selectedWeek, setSelectedWeek] = useState<string>("");
   const [selectedYear, setSelectedYear] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(false); // State to handle loading
-  const [transferFile, setTransferFile] = useState<boolean>(false);
-  //Modal
+  const [selectedStore, setSelectedStore] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(false);
+  const [scheduleData, setScheduleData] = useState<SchedulesDTO | null>(null);
+
+  // Modal
   const [isModalOpen, setModalOpen] = useState(false);
   const handleClose = () => setModalOpen(false);
-  const [selectedOption, setSelectedOption] = useState<string>('');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null); // Track the selected file
+
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [downloadFile, setDownloadFile] = useState<{ blob: Blob; filename: string } | null>(null);
-  const [notification, setNotification] = useState<{ open: boolean; message: string; severity: "error" | "success" }>({
+  const [notification, setNotification] = useState<{
+    open: boolean;
+    message: string;
+    severity: "error" | "success";
+  }>({
     open: false,
     message: "",
     severity: "error",
   });
-
-  const handleTextChange = (event: SelectChangeEvent<string>) => {
-    setWrittenText(event.target.value);
-  };
 
   const handleYearChange = (date: string) => {
     setSelectedYear(date);
@@ -41,30 +45,8 @@ const GenerateScheduleContent: React.FC = () => {
     setSelectedWeek(date);
   };
 
-  const handleComboBoxChange = (event: SelectChangeEvent<string>) => {
-    setSelectedOption(event.target.value);
-    console.log(event.target.value);
-  };
-  const comboBoxOptions = [
-    { value: 'option1', label: 'Option 1' },
-    { value: 'option2', label: 'Option 2' },
-    { value: 'option3', label: 'Option 3' },
-  ];
-
-  const handleDragOver = (event: React.DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    event.currentTarget.style.borderColor = "#ff7f50";
-  };
-
-  const handleDragLeave = (event: React.DragEvent<HTMLDivElement>) => {
-    event.currentTarget.style.borderColor = "#ccc";
-  };
-
-  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    event.currentTarget.style.borderColor = "#ccc";
-    const files = event.dataTransfer.files;
-    handleFiles(files)
+  const handleStoreChange = (event: SelectChangeEvent<string>) => {
+    setSelectedStore(event.target.value);
   };
 
   const handleFileSelect = () => {
@@ -102,38 +84,6 @@ const GenerateScheduleContent: React.FC = () => {
     }
   };
 
-
-  const handleTransferFiles = () => {
-    if (downloadFile && downloadFile.blob) {
-      // Construct a better filename using selectedYear and selectedWeek
-      const year = selectedYear ? selectedYear.toString() : "unknown";
-      const week = selectedWeek ? selectedWeek.toString() : "unknown";
-      const filename = `${year}-week-${week}-schedule.csv`;
-
-      const url = window.URL.createObjectURL(downloadFile.blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename; // Use the dynamic filename here
-      console.log("Downloading file:", { blob: downloadFile.blob, filename });
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      window.URL.revokeObjectURL(url); // Clean up the URL
-
-      // Reset states
-      setTransferFile(false);
-      setSelectedYear("");
-      setSelectedWeek("");
-    } else {
-      setNotification({
-        open: true,
-        message: "No file available to download.",
-        severity: "error",
-      });
-    }
-  };
-
-
   const handleGenerateSchedule = async () => {
     if (!selectedFile) {
       setNotification({
@@ -144,7 +94,7 @@ const GenerateScheduleContent: React.FC = () => {
       return;
     }
 
-    if (selectedYear == null || selectedWeek == null) {
+    if (!selectedYear || !selectedWeek) {
       setNotification({
         open: true,
         message: "Please provide all values",
@@ -156,15 +106,16 @@ const GenerateScheduleContent: React.FC = () => {
     setLoading(true);
 
     try {
-      const { blob, filename } = await sendFile(selectedYear, selectedWeek, selectedFile);
-      setDownloadFile({ blob, filename });
-      setTransferFile(true)
-
+      const scheduleJson = await sendFile2(selectedYear, selectedWeek, selectedFile);
+      setScheduleData(scheduleJson);
       setNotification({
         open: true,
         message: "Schedule generated successfully.",
         severity: "success",
       });
+
+      // Call the second function after the first one is successful
+      await downloadScheduleCSV(scheduleJson);
     } catch (error) {
       console.error("Error:", error);
       setNotification({
@@ -178,17 +129,28 @@ const GenerateScheduleContent: React.FC = () => {
     }
   };
 
-
   return (
     <div className="parentDiv">
       <div className="container">
-        {!transferFile ? (
+        {scheduleData ? (
+          <ScheduleTable selectedStoreValue={selectedStore} storeOnChange={handleStoreChange} schedule={scheduleData}/>
+        ) : (
           <div
             className="drop-zone"
             id="dropZone"
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
+            onDragOver={(event) => {
+              event.preventDefault();
+              event.currentTarget.style.borderColor = "#ff7f50";
+            }}
+            onDragLeave={(event) => {
+              event.currentTarget.style.borderColor = "#ccc";
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              event.currentTarget.style.borderColor = "#ccc";
+              const files = event.dataTransfer.files;
+              handleFiles(files);
+            }}
           >
             <div className="upload-icon">
               <svg xmlns="http://www.w3.org/2000/svg" height="48" width="48">
@@ -197,7 +159,7 @@ const GenerateScheduleContent: React.FC = () => {
             </div>
             <p>Drag and Drop your employee scheduling data</p>
             <span>Or</span>
-            <BaseButton text={"Select File"} onClick={handleFileSelect}/>
+            <BaseButton text={"Select File"} onClick={handleFileSelect} />
             <input
               type="file"
               id="fileInput"
@@ -207,27 +169,9 @@ const GenerateScheduleContent: React.FC = () => {
               onChange={handleFileChange}
             />
           </div>
-        ) : (
-          <>
-            <div className="schedule-concluded">
-              <img src={check} alt="Logo" className="generate-schedule-img" />
-              <Typography variant="h3" gutterBottom sx={{ color: '#2D3142' }}>
-                Schedule concluded
-              </Typography>
-              <BaseButton
-                text={"Transfer File"}
-                onClick={handleTransferFiles}
-              />
-            </div>
-            {/* <CircularProgress size={24} />
-              <Typography variant="body2" mt={2}>
-                This operation may take up a few minutes
-              </Typography> */}
-          </>
         )}
       </div>
 
-      {/* Snackbar for notifications */}
       <Snackbar
         open={notification.open}
         autoHideDuration={3000}
@@ -242,41 +186,35 @@ const GenerateScheduleContent: React.FC = () => {
         </Alert>
       </Snackbar>
 
-      {/* Modal for file import */}
       <BaseModal open={isModalOpen} onClose={handleClose} width="700px">
-
-        {/* Success Message */}
         <Box display="flex" flexDirection="column" alignItems="center" mt={4}>
-          <img src={checkRound} alt="Logo" className="logo-img" />
-          <Typography variant="h6" gutterBottom sx={{ color: '#2D3142' }}>
+          <Typography variant="h6" gutterBottom sx={{ color: "#2D3142" }}>
             File Successfully Imported
           </Typography>
         </Box>
-
-        {/* Date Pickers */}
         <Box display="flex" justifyContent="space-between" gap={1} mt={2} mb={2}>
           <BaseNumericTextField
             label="Week"
             value={selectedWeek}
             onChange={handleWeekChange}
-            sx={{ width: "40%", marginLeft: '30px' }}
+            sx={{ width: "40%", marginLeft: "30px" }}
           />
           <BaseNumericTextField
             label="Year"
             value={selectedYear}
             onChange={handleYearChange}
-            sx={{ width: "40%", marginRight: '30px'}}
+            sx={{ width: "40%", marginRight: "30px" }}
           />
         </Box>
-
-        {/* Generate Schedule Button */}
-        <Box display="flex" justifyContent="center" flexDirection="column"
-          alignItems="center" mb={4}>
+        <Box
+          display="flex"
+          justifyContent="center"
+          flexDirection="column"
+          alignItems="center"
+          mb={4}
+        >
           {!loading ? (
-            <BaseButton
-              text={"Generate Schedule"}
-              onClick={handleGenerateSchedule}
-            />
+            <BaseButton text={"Generate Schedule"} onClick={handleGenerateSchedule} />
           ) : (
             <>
               <CircularProgress size={24} />

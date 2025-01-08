@@ -7,7 +7,7 @@ from scheduling_module.domain.Configuration import Configuration
 class SITPResponse(BaseModel):
     store_id: str
     weekday: conint(ge=0, le=6)
-    slot: conint(ge=1, le=4)
+    slot: conint(ge=0, le=3)
     predicted_items: conint(ge=0)
 
 class SITPClient:
@@ -49,7 +49,7 @@ class SITPClient:
             sitp_response = SITPResponse(
                 store_id=str(item['store_id']),
                 weekday=weekday_by_date[item['day']],
-                slot=item['slot'],
+                slot=item['slot'] - 1,
                 predicted_items=predicted_items
             )
 

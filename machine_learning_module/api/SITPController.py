@@ -1,15 +1,22 @@
 from fastapi import APIRouter, Path, Depends
+from typing import Optional
 
+from machine_learning_module.Utils import load_dataframe_from_csv
 from machine_learning_module.api.dto.SingleSlotPrediction.SingleSlotPredictionRequest import PredictionRequest
 from machine_learning_module.api.dto.WeekPrediction.WeekPredictionRequest import WeekPredictionRequest
 from machine_learning_module.api.services.SingleSlotPredictionService import SingleSlotPredictionService
 from machine_learning_module.api.services.WeekPredictionService import WeekPredictionService
+from machine_learning_module.api.services.StatsService import (stat_sales, stat_affluence)
 
 sitp_controller = APIRouter()
+DEFAULT_INPUT_DATASET_PATH = "./../artifacts/datasets/input_dataset.csv"
+
+
 
 # Dependency injection
 def get_single_slot_prediction_service():
     return SingleSlotPredictionService()
+
 
 def get_week_prediction_service():
     return WeekPredictionService()
@@ -25,10 +32,7 @@ async def predict_day_slot(
     """
     print(f"Predicting for store {store_id} on {request.day} at slot {request.slot}...")
 
-    # TODO: return this once the service is implemented
-    # single_slot_prediction_service.predict(request.day, store_id, request.slot)
-
-    return {"store_id": store_id, "day": request.day, "slot": request.slot, "predicted_items": 0}
+    return single_slot_prediction_service.predict(request.day, store_id, request.slot)
 
 
 @sitp_controller.post("/stores/predict-week")
@@ -40,17 +44,27 @@ async def predict_week(
     """
     print(f"Predicting for week {request.week} of year {request.year}...")
 
-    # TODO: return this once the service is implemented
-    # week_prediction_service.predict(request.year, request.week)
+    return week_prediction_service.predict(request.week, request.year,request.stores)
 
-    return {"week": request.week, "year": request.year,
-            "predictions": [
-                {"store_id": 0,
-                 "day": "2021-01-01",
-                 "slot": 1,
-                 "predicted_items": 0},
-                {"store_id": 0,
-                 "day": "2021-01-01",
-                 "slot": 2,
-                 "predicted_items": 0
-                 }]}
+@sitp_controller.get("/stats/sales")
+async def stats_affluence(
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None):
+    """
+    Stats for the affluency.
+    """
+    input_data = load_dataframe_from_csv(DEFAULT_INPUT_DATASET_PATH)
+
+    return stat_sales(input_data, start_date, end_date)
+
+@sitp_controller.get("/stats/affluence")
+async def stats_sales(
+        start_date: Optional[str] = None,
+        end_date: Optional[str] = None):
+    """
+    Stats for the sales.
+    """
+    input_data = load_dataframe_from_csv(DEFAULT_INPUT_DATASET_PATH)
+
+    return stat_affluence(input_data, start_date, end_date)
+

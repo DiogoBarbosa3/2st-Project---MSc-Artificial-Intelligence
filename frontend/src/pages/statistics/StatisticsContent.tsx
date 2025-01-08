@@ -73,8 +73,8 @@ const StatisticsContent: React.FC = () => {
     setLoading(true);
     try {
       // Replace these API calls with actual backend endpoints
-      const salesResponse = await fetch("/api/sales");
-      const affluenceResponse = await fetch("/api/affluence");
+      const salesResponse = await fetch("/sales");
+      const affluenceResponse = await fetch("/affluence");
 
       const salesResult: SalesData = await salesResponse.json();
       const affluenceResult: AffluenceData = await affluenceResponse.json();

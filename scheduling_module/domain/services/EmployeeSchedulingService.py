@@ -8,7 +8,8 @@ from scheduling_module.app.api.clients.SITPClient import SITPClient
 from scheduling_module.app.api.models.WeekScheduleResponse import WeekScheduleResponse
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
-from scheduling_module.scheduler.GeneticAlgorithm.GeneticShiftScheduler import GeneticShiftScheduler
+from scheduling_module.domain.services.ReportGenerator import ReportGenerator
+from scheduling_module.scheduler.genetic_algorithm.GeneticShiftScheduler import GeneticShiftScheduler
 
 
 class EmployeeSchedulingService:
@@ -42,6 +43,8 @@ class EmployeeSchedulingService:
         solution = (
             EmployeeSchedulingService.generate_schedule(employees_scheduling_data, ideal_employee_number_by_store_slot)
         )
+
+        ReportGenerator.generate_reports(solution, ideal_employee_number_by_store_slot, year, week)
 
         file_content = WeekScheduleJSONExporter.produce_employees_schedule_response(solution, year, week)
 

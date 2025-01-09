@@ -1,0 +1,22 @@
+The solution's fitness score is 99.51 out of 100.
+
+Detailed Employee Information:
+Employee ID: 2
+  Main store unattended: 0/0
+  Slot preferences unattended: 0/3
+
+Employee ID: 4
+  Main store unattended: 0/0
+  Slot preferences unattended: 0/2
+
+Employee ID: 3
+  Main store unattended: 0/0
+  Slot preferences unattended: 2/4
+
+Employee ID: 5
+  Main store unattended: 0/0
+  Slot preferences unattended: 0/2
+
+Employee ID: 1
+  Main store unattended: 0/0
+  Slot preferences unattended: 1/3

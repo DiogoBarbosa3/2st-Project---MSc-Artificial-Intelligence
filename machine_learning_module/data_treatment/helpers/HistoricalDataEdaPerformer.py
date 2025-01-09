@@ -40,6 +40,9 @@ class HistoricalDataEdaPerformer:
         print("\n== Outliers Check and Removal ==")
         self.perform_outliers_check_and_removal()
 
+        print("\n== Total Items Transacted Metrics ==")
+        self.total_items_transacted_metrics()
+
         self.present_revenue_trend_plot()
 
         self.present_transaction_trends_plot()
@@ -230,3 +233,24 @@ class HistoricalDataEdaPerformer:
             """
             self.input_data = self.input_data[
                 ~self.input_data['location_code'].isin(self.SPANISH_LOCATIONS)]
+
+    def total_items_transacted_metrics(self):
+        mean_total_items_transacted = self.input_data['total_items_transacted'].mean()
+        ean_total_items_transacted = self.input_data['total_items_transacted'].median()
+        quartis_total_items_transacted = self.input_data['total_items_transacted'].quantile([0.25, 0.5, 0.75, 1])
+
+        print(f"Mean of Total Items Transacted: {mean_total_items_transacted:.2f}")
+        print(f"Median of Total Items Transacted: {ean_total_items_transacted:.2f}")
+        print(f"\nQuantile of Total Items Transacted: \n{quartis_total_items_transacted}\n")
+
+        # Calcular o terceiro quartil (Q3)
+        q3 = self.input_data['total_items_transacted'].quantile(0.75)
+
+        # Filtrar os dados para incluir apenas os valores acima do Q3
+        dados_quarto_quartil = self.input_data[self.input_data['total_items_transacted'] > q3]
+
+        # Calcular a média desses valores
+        media_quarto_quartil = dados_quarto_quartil['total_items_transacted'].mean()
+
+        print(f'Média do quarto quartil: {media_quarto_quartil:.2f}')
+

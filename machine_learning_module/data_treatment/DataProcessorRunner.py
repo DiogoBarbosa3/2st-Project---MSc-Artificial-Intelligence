@@ -61,11 +61,11 @@ class DataProcessorRunner:
         print(input_data.head())
 
         # Historical Data Perform EDA
-        eda_performer = HistoricalDataEdaPerformer(input_data)
-        after_eda_data = eda_performer.perform_eda()
+        historical_data_eda_performer = HistoricalDataEdaPerformer(input_data)
+        after_historical_data__eda_data = historical_data_eda_performer.perform_eda()
 
         # Perform Historical Data Pre-processing
-        pre_processed_historical_data = self.perform_historical_data_preprocessing(after_eda_data)
+        pre_processed_historical_data = self.perform_historical_data_preprocessing(after_historical_data__eda_data)
 
         # Transform the data to time series
         time_series_data = self.perform_data_transformation_to_time_series(pre_processed_historical_data)

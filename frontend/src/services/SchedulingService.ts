@@ -56,17 +56,21 @@ export const sendFile2 = async (year: string, week: string, file: File): Promise
 };
 
 
-export const downloadScheduleCSV = async (schedule: SchedulesDTO): Promise<void> => {
+export const downloadScheduleCSV = async (
+  year: string,
+  week: string,
+  schedule: SchedulesDTO
+): Promise<void> => {
   try {
     const baseURL = <string>appConfig.SchedulingApi;
 
-    // Fetch the CSV file from the server
+    // Fetch the CSV file from the server using POST
     const response = await fetch(`${baseURL}/schedule-week/export-to-csv`, {
-      method: "GET",
+      method: "POST", // Changed to POST
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(schedule),
+      body: JSON.stringify(schedule), // Send schedule in the body
     });
 
     if (!response.ok) {
@@ -83,12 +87,14 @@ export const downloadScheduleCSV = async (schedule: SchedulesDTO): Promise<void>
     // Create a link element
     const a = document.createElement("a");
 
-    // Set the file name
+    // Set the file name dynamically
     a.href = url;
-    a.download = "schedule.csv"; // You can customize the filename if needed
+    a.download = `week-${week}-year-${year}-schedule.csv`;
 
     // Programmatically click the link to trigger the download
+    document.body.appendChild(a); // Attach to DOM for better compatibility
     a.click();
+    document.body.removeChild(a); // Remove from DOM after triggering
 
     // Release the object URL after the download is triggered
     window.URL.revokeObjectURL(url);
@@ -257,6 +263,158 @@ export const mockSendFile = async (year: string, week: string, file: File): Prom
           },
         ],
       },
+      {
+        store_id: "2",
+        days: [
+          {
+            day: "2024-12-09",
+            slots: [
+              {
+                slot: "1",
+                employees_id: ["2"],
+              },
+              {
+                slot: "2",
+                employees_id: ["3", "6", "7"],
+              },
+              {
+                slot: "4",
+                employees_id: ["4", "5"],
+              },
+              {
+                slot: "4",
+                employees_id: ["8", "5"],
+              },
+            ],
+          },
+          {
+            day: "2024-12-10",
+            slots: [
+              {
+                slot: "1",
+                employees_id: ["1", "8", "10"],
+              },
+              {
+                slot: "2",
+                employees_id: ["1", "9"],
+              },
+              {
+                slot: "4",
+                employees_id: ["7", "8"],
+              },
+              {
+                slot: "4",
+                employees_id: ["8"],
+              },
+            ],
+          },
+          {
+            day: "2024-12-11",
+            slots: [
+              {
+                slot: "1",
+                employees_id: ["8"],
+              },
+              {
+                slot: "2",
+                employees_id: ["9", "6"],
+              },
+              {
+                slot: "4",
+                employees_id: ["6", "8"],
+              },
+              {
+                slot: "4",
+                employees_id: ["8", "10"],
+              },
+            ],
+          },
+          {
+            day: "2024-12-12",
+            slots: [
+              {
+                slot: "1",
+                employees_id: ["6"],
+              },
+              {
+                slot: "2",
+                employees_id: ["7", "8"],
+              },
+              {
+                slot: "4",
+                employees_id: ["7", "8"],
+              },
+              {
+                slot: "4",
+                employees_id: ["9", "6"],
+              },
+            ],
+          },
+          {
+            day: "2024-12-13",
+            slots: [
+              {
+                slot: "1",
+                employees_id: ["6"],
+              },
+              {
+                slot: "2",
+                employees_id: ["6", "8"],
+              },
+              {
+                slot: "3",
+                employees_id: ["8", "9"],
+              },
+              {
+                slot: "4",
+                employees_id: ["9", "7"],
+              },
+            ],
+          },
+          {
+            day: "2024-12-14",
+            slots: [
+              {
+                slot: "1",
+                employees_id: ["7"],
+              },
+              {
+                slot: "2",
+                employees_id: ["8", "8"],
+              },
+              {
+                slot: "4",
+                employees_id: ["10", "7"],
+              },
+              {
+                slot: "4",
+                employees_id: ["10", "7"],
+              },
+            ],
+          },
+          {
+            day: "2024-12-15",
+            slots: [
+              {
+                slot: "1",
+                employees_id: ["7"],
+              },
+              {
+                slot: "2",
+                employees_id: ["10", "7"],
+              },
+              {
+                slot: "4",
+                employees_id: ["10", "9"],
+              },
+              {
+                slot: "4",
+                employees_id: ["9", "6"],
+              },
+            ],
+          },
+        ],
+      }
     ],
   };
 };

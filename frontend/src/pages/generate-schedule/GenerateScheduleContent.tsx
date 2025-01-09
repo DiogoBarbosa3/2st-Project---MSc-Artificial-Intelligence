@@ -115,7 +115,7 @@ const GenerateScheduleContent: React.FC = () => {
       });
 
       // Call the second function after the first one is successful
-      await downloadScheduleCSV(scheduleJson);
+      await downloadScheduleCSV(selectedYear, selectedWeek, scheduleJson);
     } catch (error) {
       console.error("Error:", error);
       setNotification({

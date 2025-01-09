@@ -5,8 +5,8 @@ from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 from scheduling_module.scheduler.IShiftScheduler import IShiftScheduler
-from scheduling_module.scheduler.Crossover import Crossover
-from scheduling_module.scheduler.Mutation import Mutation
+from scheduling_module.scheduler.GeneticAlgorithm.Crossover import Crossover
+from scheduling_module.scheduler.GeneticAlgorithm.Mutation import Mutation
 from scheduling_module.scheduler.SolutionCreator import SolutionCreator
 from scheduling_module.scheduler.SolutionEvaluator import SolutionEvaluator
 
@@ -84,4 +84,3 @@ class GeneticShiftScheduler(IShiftScheduler):
 
         # 6. Return the Schedule
         return best_individual
-

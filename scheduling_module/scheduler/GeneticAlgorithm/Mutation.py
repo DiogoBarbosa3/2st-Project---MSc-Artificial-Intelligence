@@ -36,7 +36,7 @@ def mutate_chromosome(individual, gene: EmployeeSchedule,
     for key in keys_to_remove:
         del gene_copy.schedule[key]
 
-    all_slots = [f"{day}-{slot}" for day in range(7) for slot in range(1, 5)]
+    all_slots = [f"{day}-{slot}" for day in range(7) for slot in range(0, 4)]
     valid_slots = [
         slot for slot in all_slots
         if slot not in gene_copy.slot_restrictions and slot not in gene_copy.schedule

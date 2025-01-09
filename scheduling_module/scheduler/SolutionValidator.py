@@ -6,8 +6,8 @@ from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 
 
 class SolutionValidator:
-    @classmethod
-    def hard_constraints_respected(cls, solution: List[EmployeeSchedule]) -> bool:
+    @staticmethod
+    def hard_constraints_respected(solution: List[EmployeeSchedule]) -> bool:
         """
         Ensure that all hard constraints are respected.
         :param solution: The solution to verify.
@@ -16,13 +16,13 @@ class SolutionValidator:
         filled_store_slots = set()
 
         for employee in solution:
-            if not cls.validate_employee_constraints(employee, filled_store_slots):
+            if not SolutionValidator.validate_employee_constraints(employee, filled_store_slots):
                 return False
 
-        return cls.validate_global_constraints(filled_store_slots, solution)
+        return SolutionValidator.validate_global_constraints(filled_store_slots, solution)
 
-    @classmethod
-    def validate_employee_constraints(cls, employee: EmployeeSchedule, filled_store_slots: set) -> bool:
+    @staticmethod
+    def validate_employee_constraints(employee: EmployeeSchedule, filled_store_slots: set) -> bool:
         if not employee.has_correct_number_shifts():
             return False
 
@@ -35,17 +35,17 @@ class SolutionValidator:
                 return False
 
             filled_store_slots.add(f'{store_id}-{shift}')
-            cls.update_count_by_weekday(shifts_count_by_weekday, shift)
-            cls.update_stores_by_weekday(stores_by_weekday, shift, store_id)
+            SolutionValidator.update_count_by_weekday(shifts_count_by_weekday, shift)
+            SolutionValidator.update_stores_by_weekday(stores_by_weekday, shift, store_id)
             assigned_stores.add(store_id)
 
-        if cls.has_exceeded_limits(shifts_count_by_weekday, Configuration.MAX_SHIFTS_PER_DAY):
+        if SolutionValidator.has_exceeded_limits(shifts_count_by_weekday, Configuration.MAX_SHIFTS_PER_DAY):
             return False
 
-        if cls.has_exceeded_stores_by_day_limits(stores_by_weekday, Configuration.MAX_STORES_PER_DAY):
+        if SolutionValidator.has_exceeded_stores_by_day_limits(stores_by_weekday, Configuration.MAX_STORES_PER_DAY):
             return False
 
-        if cls.has_exceeded_weekly_working_days(shifts_count_by_weekday):
+        if SolutionValidator.has_exceeded_weekly_working_days(shifts_count_by_weekday):
             return False
 
         if not assigned_stores.issubset(set(employee.store_ids)):
@@ -53,8 +53,8 @@ class SolutionValidator:
 
         return True
 
-    @classmethod
-    def validate_global_constraints(cls, filled_store_slots: set, solution: List[EmployeeSchedule]) -> bool:
+    @staticmethod
+    def validate_global_constraints(filled_store_slots: set, solution: List[EmployeeSchedule]) -> bool:
         stores = set()
 
         for employee in solution:

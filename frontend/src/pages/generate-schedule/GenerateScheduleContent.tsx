@@ -62,6 +62,20 @@ const GenerateScheduleContent: React.FC = () => {
     }
   };
 
+  const handleResetSchedule = () => {
+    setWrittenText("");
+    setSelectedWeek("");
+    setSelectedYear("");
+    setSelectedStore("");
+    setScheduleData(null);
+    setSelectedFile(null);
+    setNotification({
+      open: true,
+      message: "Schedule reset successfully.",
+      severity: "success",
+    });
+  };
+
   const handleFiles = (files: FileList) => {
     if (files.length) {
       const file = files[0];
@@ -133,7 +147,11 @@ const GenerateScheduleContent: React.FC = () => {
     <div className="parentDiv">
       <div className="container">
         {scheduleData ? (
-          <ScheduleTable selectedStoreValue={selectedStore} storeOnChange={handleStoreChange} schedule={scheduleData}/>
+          <div>
+            <ScheduleTable selectedStoreValue={selectedStore} storeOnChange={handleStoreChange} schedule={scheduleData}/>
+            <br/>
+            <BaseButton text="Reset Schedule" onClick={handleResetSchedule} />
+          </div>
         ) : (
           <div
             className="drop-zone"

@@ -1,38 +1,51 @@
 import json
 import pandas as pd
 
+SPANISH_LOCATIONS = ['9', '11', '12', '13', '15', '17', '19', '20', '24', '25', '26', '29', '33', '50', '51', '53',
+                         '54', '55', '56', '59', '60', '65', '68', '72', '75', '78', '80', '81', '82', '83', '84', '85',
+                         '86', '88']
+
+def remove_spanish_locations(data):
+    """Remove as localizações espanholas do DataFrame."""
+    data = data[~data['location_code'].isin(SPANISH_LOCATIONS)]
+    return data
 
 def stat_sales(data, start_date=None, end_date=None):
+    data['location_code'] = data['location_code'].str.lstrip('A')
+    data = remove_spanish_locations(data)
 
     if start_date and end_date:
         data['actual_date'] = pd.to_datetime(data['actual_date'], format='%Y-%m-%d')
         data = data[(data['actual_date'] >= start_date) & (data['actual_date'] <= end_date)]
 
     # Total de vendas e produtos vendidos
-    total_vendas = data['total_gross_sum'].sum()
+    total_vendas = round(data['total_gross_sum'].sum(), 2)
     total_produtos_vendidos = data['number_sales_items'].sum()
-
-    # Média de preço de venda
-    media_preco_venda = data['total_gross_sum'].mean()
+    media_preco_venda = round(data['total_gross_sum'].mean(), 2)
 
     # # Média de vendas e produtos vendidos por loja
     vendas_por_loja = data.groupby('location_code').agg(
-        media_vendas=('total_gross_sum', 'mean'),
-        media_produtos=('number_sales_items', 'mean')
+        averageSales=('total_gross_sum', 'mean'),
+        averageProducts=('number_sales_items', 'mean')
     ).reset_index()
+
+    vendas_por_loja = vendas_por_loja.round({'averageSales': 2, 'averageProducts': 2})
     #
     vendas_por_loja_array = vendas_por_loja.to_dict(orient='records')
     #
     # # Resultado final em formato JSON
     resultado = {
-        "total_vendas": total_vendas,
-        "total_produtos_vendidos": int(total_produtos_vendidos),
-        "media_preco_venda": media_preco_venda,
-        "medias_por_loja": vendas_por_loja_array
+        "totalSales": total_vendas,
+        "totalProducts": int(total_produtos_vendidos),
+        "averageSalePrice": media_preco_venda,
+        "averageByStore": vendas_por_loja_array
     }
     return resultado
 
 def stat_affluence(data, start_date=None, end_date=None):
+    data['location_code'] = data['location_code'].str.lstrip('A')
+    data = remove_spanish_locations(data)
+
     if start_date and end_date:
         data['actual_date'] = pd.to_datetime(data['actual_date'], format='%Y-%m-%d')
         data = data[(data['actual_date'] >= start_date) & (data['actual_date'] <= end_date)]
@@ -43,7 +56,7 @@ def stat_affluence(data, start_date=None, end_date=None):
     # Métricas por loja
     affluence_por_loja = data.groupby('location_code').agg(
         media_afluencia=('people_count', 'mean'),
-        total_vendas=('number_sales_items', 'sum')
+        total_vendas=('number_sales_items', 'mean')
     ).reset_index()
 
     affluence_por_loja_array = affluence_por_loja.to_dict(orient='records')

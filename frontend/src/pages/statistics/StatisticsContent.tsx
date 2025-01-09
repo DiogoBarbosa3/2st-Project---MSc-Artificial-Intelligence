@@ -2,69 +2,34 @@ import React, { useState, useEffect } from "react";
 import Tabs from "../../components/tabs/Tabs";
 import SalesStats from "../../components/salesStats/SalesStats";
 import AffluenceStats from "../../components/affluenceStats/AffluenceStats";
+import { statsSales, statsAfluence } from "../../services/StatsService";
 
 import "./StatisticsContent.css";
 
-// Define types for your data (adjust these based on actual API responses)
 interface SalesData {
-  totalSales: string;
-  totalProducts: string;
-  averageSalePrice: string;
+  totalSales: number;
+  totalProducts: number;
+  averageSalePrice: number;
   chartTitle: string;
-  eixoX: string,
-  eixoY: string,
-  chartData: { storeId: number; column1: number; column2: number }[];
+  eixoX: string;
+  eixoY: string;
+  averageByStore: { locationCode: string; column1: number; column2: number }[]; // Updated for string locationCode
 }
 
 interface AffluenceData {
-  averageAffluence: string;
-  totalAffluence: string,
-  chartTitle: string,
-  eixoX: string,
-  eixoY: string,
-  chartData: { storeId: number; column1: number, column2: number }[];
+  totalAffluence: number;
+  chartTitle: string;
+  eixoX: string;
+  eixoY: string;
+  averageByStore: {
+    locationCode: string; column1: number; column2: number;}[];
 }
 
 const StatisticsContent: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
-  
-  // Sales data state
-  // column1 = dailySales
-  // column2 = productsSold
-  const [salesData, setSalesData] = useState<SalesData>({
-    totalSales: "579",
-    totalProducts: "241",
-    averageSalePrice: "59",
-    chartTitle: "Average Daily Sales per Store",
-    eixoX: "Average Daily Sales per Store",
-    eixoY: "Average Products Sold per Store",
-    chartData: [
-      { storeId: 1, column1: 5000, column2: 300 },
-      { storeId: 2, column1: 4000, column2: 250 },
-      { storeId: 3, column1: 4500, column2: 280 },
-      { storeId: 4, column1: 3800, column2: 200 },
-      { storeId: 5, column1: 5200, column2: 320 },]
-  });
+  const [salesData, setSalesData] = useState<SalesData | null>(null);
+  const [affluenceData, setAffluenceData] = useState<AffluenceData | null>(null);
 
-  // Affluence data state with initial default values
-  // column1 = dailyAffluence
-  // column2 = totalSales
-  const [affluenceData, setAffluenceData] = useState<AffluenceData>({
-    totalAffluence: "400",
-    averageAffluence: "0",
-    chartTitle: "Average Affluency per Store",
-    eixoX: "Average Daily Affluence per Store",
-    eixoY: "Number Sales",
-    chartData: [
-      { storeId: 1, column1: 2400, column2: 7800 },
-      { storeId: 2, column1: 1000, column2: 550 },
-      { storeId: 3, column1: 9500, column2: 980 },
-      { storeId: 4, column1: 34800, column2: 100 },
-      { storeId: 5, column1: 52200, column2: 720 },],
-  });
-
-
-  // Fetch data when the page loads
   useEffect(() => {
     fetchStatistics();
   }, []);
@@ -72,15 +37,42 @@ const StatisticsContent: React.FC = () => {
   const fetchStatistics = async () => {
     setLoading(true);
     try {
-      // Replace these API calls with actual backend endpoints
-      const salesResponse = await fetch("/sales");
-      const affluenceResponse = await fetch("/affluence");
+      const startDate = new Date("2024-01-01");
+      const endDate = new Date("2024-12-30");
 
-      const salesResult: SalesData = await salesResponse.json();
-      const affluenceResult: AffluenceData = await affluenceResponse.json();
+      // Fetch sales data
+      const salesResult = await statsSales(startDate, endDate);
 
-      setSalesData(salesResult);
-      setAffluenceData(affluenceResult);
+      // Fetch affluence data
+      const affluenceResult = await statsAfluence(startDate, endDate);
+
+      // Set sales data
+      setSalesData({
+        totalSales: salesResult.totalSales,
+        totalProducts: salesResult.totalProducts,
+        averageSalePrice: salesResult.averageSalePrice,
+        chartTitle: salesResult.chartTitle,
+        eixoX: "Average Daily Sales per Store",
+        eixoY: "Average Products Sold per Store",
+        averageByStore: salesResult.averageByStore.map((store: any) => ({
+          locationCode: store.location_code, // Using location_code from the API response
+          column1: store.averageSales, // Renaming averageSales to column1
+          column2: store.averageProducts, // Renaming averageProducts to column2
+        })),
+      });
+
+      // Transform and set affluence data
+      setAffluenceData({
+        totalAffluence: affluenceResult.total_pessoas,
+        chartTitle: salesResult.chartTitle,
+        eixoX: "Average Daily affluence per Store",
+        eixoY: "Average Number of Sales",
+        averageByStore: affluenceResult.medias_por_loja.map((store: any) => ({
+          locationCode: store.location_code,
+          column1: store.media_afluencia,
+          column2: store.total_vendas,
+        })),
+      });
     } catch (error) {
       console.error("Error fetching statistics:", error);
     } finally {
@@ -92,13 +84,27 @@ const StatisticsContent: React.FC = () => {
     <div className="statistics-page">
       {loading ? (
         <div className="loading">
-          <img src="/path/to/loading.gif" alt="Loading..." />
+          <img src="/assets/loading.gif" alt="Loading..." />
         </div>
       ) : (
         <Tabs
           tabs={[
-            { label: "Sales", Content: <SalesStats data={salesData} /> },
-            { label: "Affluence", Content: <AffluenceStats data={affluenceData} /> },
+            {
+              label: "Sales",
+              Content: salesData ? (
+                <SalesStats data={salesData} />
+              ) : (
+                <div>No sales data available.</div>
+              ),
+            },
+            {
+              label: "Affluence",
+              Content: affluenceData ? (
+                <AffluenceStats data={affluenceData} />
+              ) : (
+                <div>No affluence data available.</div>
+              ),
+            },
           ]}
         />
       )}

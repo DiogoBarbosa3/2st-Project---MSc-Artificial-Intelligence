@@ -5,22 +5,24 @@ import "./SalesStats.css";
 
 interface SalesStatsProps {
   data: {
-    totalSales: string;
-    totalProducts: string;
-    averageSalePrice: string;
-    chartTitle: string,
-    eixoX: string,
-    eixoY: string,
-    chartData: { storeId: number; column1: number; column2: number }[];
+    totalSales: number; // Changed to number
+    totalProducts: number; // Changed to number
+    averageSalePrice: number; // Changed to number
+    chartTitle: string;
+    eixoX: string;
+    eixoY: string;
+    averageByStore: { locationCode: string; column1: number; column2: number }[];
   };
 }
 
 const SalesStats: React.FC<SalesStatsProps> = ({ data }) => {
+
+  console.log("kkkkk" +JSON.stringify(data));
   return (
     <div className="sales-stats">
       {/* Stats Numbers */}
       <div className="stats-numbers">
-        <NumberStat title="Total Sales" number={data.totalSales} />
+        <NumberStat title="Total Sales (€)" number={data.totalSales} />
         <NumberStat title="Total Products Sold" number={data.totalProducts} />
         <NumberStat title="Average Sale Price" number={data.averageSalePrice} />
       </div>
@@ -28,7 +30,7 @@ const SalesStats: React.FC<SalesStatsProps> = ({ data }) => {
       {/* Stats Chart */}
       <div className="stats-chart">
         <h3>{data.chartTitle}</h3>
-        <BarChart data={data.chartData} eixoX={data.eixoX} eixoY={data.eixoY} />
+        <BarChart data={data.averageByStore} eixoX={data.eixoX} eixoY={data.eixoY} />
       </div>
     </div>
   );

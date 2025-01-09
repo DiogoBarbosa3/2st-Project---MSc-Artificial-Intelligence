@@ -11,7 +11,7 @@ import {
 } from "recharts";
 
 interface ChartData {
-  storeId: number;
+  locationCode: string;
 }
 
 interface BarChartProps {
@@ -33,8 +33,8 @@ const BarChart: React.FC<BarChartProps> = ({ data, eixoX, eixoY }) => {
           <XAxis type="number" /> {/* Numeric axis for horizontal layout */}
           <YAxis
             type="category" // Category axis for horizontal layout
-            dataKey="storeId"
-            tickFormatter={(tick) => `Store ${tick}`}
+            dataKey="locationCode"
+            tickFormatter={(tick) => `Store${tick}`}
           />
           <Tooltip />
           <Legend />

@@ -7,7 +7,7 @@ from scheduling_module.domain.Configuration import Configuration
 class SITPResponse(BaseModel):
     store_id: str
     weekday: conint(ge=0, le=6)
-    slot: conint(ge=1, le=4)
+    slot: conint(ge=0, le=3)
     predicted_items: conint(ge=0)
 
 class SITPClient:
@@ -26,7 +26,7 @@ class SITPClient:
 
             machine_learning_url = SITPClient.machine_learning_url()
 
-            response = requests.post(f"{machine_learning_url}/predict-week", json=request_body)
+            response = requests.post(f"{machine_learning_url}/stores/predict-week", json=request_body)
 
             if response.status_code == 200:
                 prediction_data = response.json()
@@ -44,11 +44,13 @@ class SITPClient:
         result = []
 
         for item in prediction_data['predictions']:
+            predicted_items = item['predicted_items'] if item['predicted_items'] is not None else Configuration.FAILED_PREDICTION_ITEMS_NUMBER
+
             sitp_response = SITPResponse(
                 store_id=str(item['store_id']),
                 weekday=weekday_by_date[item['day']],
-                slot=item['slot'],
-                predicted_items=int(item['predicted_items'])
+                slot=item['slot'] - 1,
+                predicted_items=predicted_items
             )
 
             result.append(sitp_response)

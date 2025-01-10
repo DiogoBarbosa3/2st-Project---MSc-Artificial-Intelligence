@@ -4,6 +4,8 @@ from io import StringIO
 from pydantic import conint
 from starlette.responses import StreamingResponse
 
+from scheduling_module.app.api.adapters.exporters.WeekScheduleCsvExporter import WeekScheduleCsvExporter
+from scheduling_module.app.api.models.WeekScheduleResponse import WeekScheduleResponse
 from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.services.EmployeeSchedulingService import EmployeeSchedulingService
 
@@ -21,7 +23,15 @@ async def schedule_week(
         content = await file.read()
         file_data = pd.read_csv(StringIO(content.decode('utf-8')), delimiter=Configuration.DEFAULT_CSV_SEPARATOR)
 
-        file_name, file_data = EmployeeSchedulingService.plan_weekly_shifts(file_data, year, week)
+        return EmployeeSchedulingService.plan_weekly_shifts(file_data, year, week)
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@schedule_week_router.get("/schedule-week/export-to-csv")
+async def schedule_week(schedule: WeekScheduleResponse):
+    try:
+        file_data = WeekScheduleCsvExporter.produce_employees_schedule_response(schedule)
 
         csv_file = StringIO()
         file_data.to_csv(csv_file, index=False, sep=';')
@@ -29,8 +39,7 @@ async def schedule_week(
 
         return StreamingResponse(
             csv_file,
-            media_type="text/csv",
-            headers={"Content-Disposition": f"attachment; filename={file_name}"}
+            media_type="text/csv"
         )
 
     except Exception as e:

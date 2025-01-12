@@ -44,9 +44,11 @@ class EmployeeSchedulingService:
             EmployeeSchedulingService.generate_schedule(employees_scheduling_data, ideal_employee_number_by_store_slot)
         )
 
-        ReportGenerator.generate_reports(solution, ideal_employee_number_by_store_slot, year, week)
+        solution_fitness = ReportGenerator.generate_reports(solution, ideal_employee_number_by_store_slot, year, week)
 
-        file_content = WeekScheduleJSONExporter.produce_employees_schedule_response(solution, year, week)
+        file_content = (
+            WeekScheduleJSONExporter.produce_employees_schedule_response(solution, solution_fitness, year, week)
+        )
 
         return file_content
 

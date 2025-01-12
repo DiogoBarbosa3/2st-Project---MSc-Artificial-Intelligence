@@ -1,7 +1,0 @@
-The solution's fitness score is 99.51 out of 100.
-
-Store slots overfitting: 15/28
-Store slots underfitting: 0/28
-
-Main store unattended: 0/0
-Slot preferences unattended: 3/14

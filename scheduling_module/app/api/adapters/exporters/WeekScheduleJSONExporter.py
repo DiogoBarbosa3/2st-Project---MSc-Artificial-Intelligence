@@ -8,11 +8,12 @@ from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 
 class WeekScheduleJSONExporter:
     @staticmethod
-    def produce_employees_schedule_response(solution: list[EmployeeSchedule],
+    def produce_employees_schedule_response(solution: list[EmployeeSchedule], solution_fitness: float,
                                             year: int, week : int) -> WeekScheduleResponse:
         """
         The resulting solution will be converted into a JSON response.
         :param solution: The solution containing the data with which the JSON will be produced with.
+        :param solution_fitness: The fitness score of the solution.
         :param year: The year for which the schedule was produced.
         :param week: The week for which the schedule was produced.
         :return: The resulting schedule in JSON format.
@@ -21,7 +22,7 @@ class WeekScheduleJSONExporter:
 
         schedule_map = WeekScheduleJSONExporter.schedule_map(solution, begin_date)
 
-        response = WeekScheduleJSONExporter.assemble_week_schedule_response(schedule_map)
+        response = WeekScheduleJSONExporter.assemble_week_schedule_response(schedule_map, solution_fitness)
 
         return response
 
@@ -40,7 +41,7 @@ class WeekScheduleJSONExporter:
         return schedule_map
 
     @staticmethod
-    def assemble_week_schedule_response(schedule_map: dict) -> WeekScheduleResponse:
+    def assemble_week_schedule_response(schedule_map: dict, solution_fitness: float) -> WeekScheduleResponse:
         store_map = {}
 
         for (store_id, day, slot), employees in schedule_map.items():
@@ -63,5 +64,4 @@ class WeekScheduleJSONExporter:
             ]
             schedules.append(ScheduleByStore(store_id=store_id, days=day_objects))
 
-        return WeekScheduleResponse(schedules=schedules)
-
+        return WeekScheduleResponse(schedules=schedules, solution_fitness=solution_fitness)

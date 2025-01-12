@@ -18,6 +18,7 @@ interface SalesData {
 
 interface AffluenceData {
   totalAffluence: number;
+  totalAverageAffluence: number;
   chartTitle: string;
   eixoX: string;
   eixoY: string;
@@ -64,6 +65,7 @@ const StatisticsContent: React.FC = () => {
       // Transform and set affluence data
       setAffluenceData({
         totalAffluence: affluenceResult.total_pessoas,
+        totalAverageAffluence: affluenceResult.average_affluence_total,
         chartTitle: salesResult.chartTitle,
         eixoX: "Average Daily affluence per Store",
         eixoY: "Average Number of Sales",

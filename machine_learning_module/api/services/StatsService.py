@@ -21,7 +21,8 @@ def stat_sales(data, start_date=None, end_date=None):
     # Total de vendas e produtos vendidos
     total_vendas = round(data['total_gross_sum'].sum(), 2)
     total_produtos_vendidos = data['number_sales_items'].sum()
-    media_preco_venda = round(data['total_gross_sum'].mean(), 2)
+    media_preco_venda = round(total_vendas / total_produtos_vendidos, 2)
+
 
     # # Média de vendas e produtos vendidos por loja
     vendas_por_loja = data.groupby('location_code').agg(
@@ -53,17 +54,24 @@ def stat_affluence(data, start_date=None, end_date=None):
     # Total de pessoas
     total_pessoas = data['people_count'].sum()
 
+    # Afiliência média geral
+    average_affluence_total = data['people_count'].mean()
+
+
     # Métricas por loja
     affluence_por_loja = data.groupby('location_code').agg(
         media_afluencia=('people_count', 'mean'),
         total_vendas=('number_sales_items', 'mean')
     ).reset_index()
 
+    affluence_por_loja = affluence_por_loja.round({'media_afluencia': 2, 'total_vendas': 2})
+
     affluence_por_loja_array = affluence_por_loja.to_dict(orient='records')
 
     # Resultado final em formato JSON
     resultado = {
         "total_pessoas": int(total_pessoas),
+        "average_affluence_total": round(average_affluence_total, 2),
         "medias_por_loja": affluence_por_loja_array
     }
 

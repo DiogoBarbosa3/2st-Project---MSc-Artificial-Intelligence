@@ -18,4 +18,5 @@ class ScheduleByStore:
 
 @dataclass
 class WeekScheduleResponse:
+    solution_fitness: float
     schedules: list[ScheduleByStore]

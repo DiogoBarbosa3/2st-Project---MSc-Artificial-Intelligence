@@ -34,7 +34,7 @@ const BarChart: React.FC<BarChartProps> = ({ data, eixoX, eixoY }) => {
           <YAxis
             type="category" // Category axis for horizontal layout
             dataKey="locationCode"
-            tickFormatter={(tick) => `Store${tick}`}
+            tickFormatter={(tick) => `${tick}`}
           />
           <Tooltip />
           <Legend />

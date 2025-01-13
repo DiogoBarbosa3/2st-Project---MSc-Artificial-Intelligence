@@ -30,6 +30,9 @@ def stat_sales(data, start_date=None, end_date=None):
         averageProducts=('number_sales_items', 'mean')
     ).reset_index()
 
+    # Adicionar "Store" antes de cada location_code
+    vendas_por_loja['location_code'] = "Store" + vendas_por_loja['location_code']
+
     vendas_por_loja = vendas_por_loja.round({'averageSales': 2, 'averageProducts': 2})
     #
     vendas_por_loja_array = vendas_por_loja.to_dict(orient='records')
@@ -63,6 +66,9 @@ def stat_affluence(data, start_date=None, end_date=None):
         media_afluencia=('people_count', 'mean'),
         total_vendas=('number_sales_items', 'mean')
     ).reset_index()
+
+    # Adicionar "Store" antes de cada location_code
+    affluence_por_loja['location_code'] = "Store" + affluence_por_loja['location_code']
 
     affluence_por_loja = affluence_por_loja.round({'media_afluencia': 2, 'total_vendas': 2})
 

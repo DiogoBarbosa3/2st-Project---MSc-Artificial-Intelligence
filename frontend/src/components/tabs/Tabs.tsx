@@ -1,12 +1,11 @@
 import React, { useState } from "react";
-import "./Tabs.css"; // Uncomment if you have corresponding CSS styles
+import "./Tabs.css";
 
 interface TabsProps {
-  tabs: { label: string; Content: React.ReactNode }[]; // Array of tab labels and corresponding content
+  tabs: { label: string; Content: React.ReactNode }[];
 }
 
 const Tabs: React.FC<TabsProps> = ({ tabs }) => {
-  // Handle case where `tabs` might be empty by defaulting to an empty string
   const [activeTab, setActiveTab] = useState(tabs[0]?.label || "");
 
   const handleTabChange = (label: string) => {
@@ -14,7 +13,7 @@ const Tabs: React.FC<TabsProps> = ({ tabs }) => {
   };
 
   return (
-    <div className="tabs-container">
+    <div className="tabs-container" role="tablist">
       {/* Tabs Header */}
       <div className="tabs-header">
         {tabs.map((tab) => (
@@ -22,6 +21,9 @@ const Tabs: React.FC<TabsProps> = ({ tabs }) => {
             key={tab.label}
             className={`tab-button ${activeTab === tab.label ? "active" : ""}`}
             onClick={() => handleTabChange(tab.label)}
+            role="tab"
+            aria-selected={activeTab === tab.label}
+            aria-controls={`tab-content-${tab.label}`}
           >
             {tab.label}
           </button>
@@ -30,8 +32,18 @@ const Tabs: React.FC<TabsProps> = ({ tabs }) => {
 
       {/* Tabs Content */}
       <div className="tabs-content">
-        {tabs.find((tab) => tab.label === activeTab)?.Content || (
-          <div className="no-content">No content available</div>
+        {tabs.find((tab) => tab.label === activeTab)?.Content ? (
+          <div
+            id={`tab-content-${activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${activeTab}`}
+          >
+            {tabs.find((tab) => tab.label === activeTab)?.Content}
+          </div>
+        ) : (
+          <div className="no-content" role="tabpanel">
+            No content available
+          </div>
         )}
       </div>
     </div>

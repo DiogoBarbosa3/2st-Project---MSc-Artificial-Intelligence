@@ -29,13 +29,12 @@
   .tab:hover {
     background-color: #f1f1f1;
   }
-  
-  .tab.active {
-    border-bottom: 3px solid #007bff;
-    color: #007bff;
-  }
-  
+
   .tabs-content {
     padding: 20px;
   }
   
+  .tab-button.active {
+    border: 4px solid #2c3e50; /* Linha inferior para indicar seleção */
+    font-weight: bold; /* Texto em negrito para tab ativa */
+  }

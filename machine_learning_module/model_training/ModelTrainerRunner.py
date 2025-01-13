@@ -35,21 +35,21 @@ class ModelTrainerRunner:
               "because all of the hyperparameters were already tested in the first run.")
 
         # 5 Features dataset
-        # print("=== Starting the training process for the 5 features dataset ===")
-        # final_data = self.get_final_data(FIVE_FEATURES_DATASET)
-        # train_test_splitter = TrainTestSplitter(final_data)
-        # x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
-        # self.models_runner(x_train, x_test, y_train, y_test, "5")
-        # print("=== Finished the training process for the 5 features dataset ===")
+        print("=== Starting the training process for the 5 features dataset ===")
+        final_data = self.get_final_data(FIVE_FEATURES_DATASET)
+        train_test_splitter = TrainTestSplitter(final_data)
+        x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
+        self.models_runner(x_train, x_test, y_train, y_test, "5")
+        print("=== Finished the training process for the 5 features dataset ===")
 
         # 7 Features dataset
-        # print("=== Starting the training process for the 7 features dataset ===")
-        # final_data = self.get_final_data(SEVEN_FEATURES_DATASET)
-        # train_test_splitter = TrainTestSplitter(final_data)
-        # x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
-        # self.models_runner(x_train, x_test, y_train, y_test, "7")
-        # print("=== Finished the training process for the 7 features dataset ===")
-#
+        print("=== Starting the training process for the 7 features dataset ===")
+        final_data = self.get_final_data(SEVEN_FEATURES_DATASET)
+        train_test_splitter = TrainTestSplitter(final_data)
+        x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
+        self.models_runner(x_train, x_test, y_train, y_test, "7")
+        print("=== Finished the training process for the 7 features dataset ===")
+
         # 10 Features dataset
         print("=== Starting the training process for the 10 features dataset ===")
         final_data = self.get_final_data(TEN_FEATURES_DATASET)
@@ -57,7 +57,7 @@ class ModelTrainerRunner:
         x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
         self.models_runner(x_train, x_test, y_train, y_test, "10")
         print("=== Finished the training process for the 10 features dataset ===")
-#
+
         # 15 Features dataset
         print("=== Starting the training process for the 15 features dataset ===")
         final_data = self.get_final_data(FIFTEEN_FEATURES_DATASET)
@@ -73,31 +73,34 @@ class ModelTrainerRunner:
         can be changed manually according to needs.
         """
         # Change the path to the dataset to be used
-        dataset_to_be_used_path = FIVE_FEATURES_DATASET
+        dataset_to_be_used_path = FIFTEEN_FEATURES_DATASET
         final_data = self.get_final_data(dataset_to_be_used_path)
 
         train_test_splitter = TrainTestSplitter(final_data)
         x_train, x_test, y_train, y_test = train_test_splitter.split_data(TARGET_VARIABLE)
 
         # Change the model to be used
-        model_runner_to_use = self.gradient_boosting_model_runner
+        model_runner_to_use = self.random_forest_model_runner
 
         # Change to the grid to be used
         param_grid = {
-            'n_estimators': [300],  # Number of boosting stages
-            'learning_rate': [0.1],  # Shrinks the contribution of each tree
-            'max_depth': [7],  # Maximum depth of individual trees
+            "n_estimators": [400],
+            "max_depth": [12],
+            "min_samples_split": [2],
+            "min_samples_leaf": [6],
         }
+
         trained_model = model_runner_to_use(x_train, x_test, y_train, y_test, param_grid=param_grid)
 
         # Change the model_name to be saved
-        model_name = "GB_5_ne300_lr01_md7"
+        model_name = "RF_15_ne400_md12_mss2_msl6"
         save_model(trained_model, model_name)
 
     def get_final_data(self, final_data_path=FIVE_FEATURES_DATASET):
         try:
             return load_dataframe_from_csv(final_data_path)
         except FileNotFoundError:
+            print("Final data not found, executing the steps to generate it.")
             self.execute_steps_until_final_data_is_available(final_data_path)
             return load_dataframe_from_csv(final_data_path)
 
@@ -189,4 +192,4 @@ class ModelTrainerRunner:
 
 if __name__ == "__main__":
     model_trainer_runner = ModelTrainerRunner()
-    model_trainer_runner.multiple_datasets_run()
+    model_trainer_runner.train_and_save_model()

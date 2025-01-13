@@ -3,7 +3,6 @@
     border-collapse: collapse;
     width: 100%;
     background-color: white; /* Set table background to white */
-    border-radius: 8px;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     overflow-x: auto; /* Allow horizontal scrolling on smaller screens */
     display: block; /* Make the table block to allow scrolling */
@@ -58,11 +57,17 @@
 .table .header-cell {
     width: 100px; /* Reduced width for header */
     padding: 8px;
+    border-right: 2px solid white; /* Add separation between day columns */
 }
 
 .table .slot-header {
     width: 50px; /* Narrower slot header */
     padding: 8px;
+    border-right: 2px solid white; /* Subtle separation between slots */
+}
+
+.table .slot-header:last-child {
+    border-right: 2px solid white; /* Stronger separation at the end of each day */
 }
 
 .table .employee-header {
@@ -70,7 +75,6 @@
     background-color: #EF8354;
     color: white;
     text-align: center;
-    border-radius: 8px 0 0 8px;
 }
 
 /* Responsive Styles */

@@ -16,6 +16,7 @@
 .logo {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
     margin-bottom: 2rem;
 }
@@ -31,6 +32,7 @@
 .app-name {
     font-size: 1.2rem;
     font-weight: bold;
+    padding-bottom: 20px;
 }
 
 .toggle-btn {

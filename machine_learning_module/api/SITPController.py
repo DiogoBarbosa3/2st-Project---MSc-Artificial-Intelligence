@@ -39,5 +39,4 @@ async def predict_week(
     """
     print(f"Predicting for week {request.week} of year {request.year}...")
 
-    return week_prediction_service.predict(request.week, request.year,request.stores)
-
+    return week_prediction_service.predict(request.week, request.year, request.stores)

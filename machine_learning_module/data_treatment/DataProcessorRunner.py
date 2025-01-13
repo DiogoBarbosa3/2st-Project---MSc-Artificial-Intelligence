@@ -1,8 +1,9 @@
 from machine_learning_module.Utils import load_dataframe_from_csv, save_dataframe_to_csv
-from machine_learning_module.data_treatment.helpers.EdaPerformer import EdaPerformer
+from machine_learning_module.data_treatment.helpers.HistoricalDataEdaPerformer import HistoricalDataEdaPerformer
 from machine_learning_module.data_treatment.helpers.HistoricalDataPreProcessor import HistoricalDataPreProcessor
 from machine_learning_module.data_treatment.helpers.FromHistoricalToTimeSeriesDatasetTransformer import \
     FromHistoricalToTimeSeriesDatasetTransformer
+from machine_learning_module.data_treatment.helpers.TimeSeriesEdaPerformer import TimeSeriesEdaPerformer
 from machine_learning_module.data_treatment.helpers.TimeSeriesPreProcessor import TimeSeriesPreProcessor
 
 import pandas as pd
@@ -59,18 +60,24 @@ class DataProcessorRunner:
         input_data = load_dataframe_from_csv(DEFAULT_INPUT_DATASET_PATH)
         print(input_data.head())
 
-        # Perform EDA
-        eda_performer = EdaPerformer(input_data)
-        after_eda_data = eda_performer.perform_eda()
+        # Historical Data Perform EDA
+        historical_data_eda_performer = HistoricalDataEdaPerformer(input_data)
+        after_historical_data__eda_data = historical_data_eda_performer.perform_eda()
 
         # Perform Historical Data Pre-processing
-        pre_processed_historical_data = self.perform_historical_data_preprocessing(after_eda_data)
+        pre_processed_historical_data = self.perform_historical_data_preprocessing(after_historical_data__eda_data)
 
         # Transform the data to time series
         time_series_data = self.perform_data_transformation_to_time_series(pre_processed_historical_data)
         if output_file_name.endswith(".csv"):
             output_file_name = output_file_name[:-4]
         save_dataframe_to_csv(output_file_name, time_series_data)
+
+        # Time Series Perform EDA
+        time_series_eda_performer = TimeSeriesEdaPerformer(time_series_data)
+        after_time_series_eda_performer = time_series_eda_performer.perform_time_series_eda()
+
+        save_dataframe_to_csv("./../artifacts/time_series_data", after_time_series_eda_performer)
 
     @staticmethod
     def perform_historical_data_preprocessing(after_eda_data):

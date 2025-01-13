@@ -5,11 +5,21 @@ from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 from scheduling_module.scheduler.SolutionValidator import SolutionValidator
+from scheduling_module.scheduler.models.advanced_report_info import AdvancedReportInfo
+from scheduling_module.scheduler.models.employee_report_information import EmployeeReportInformation
+from scheduling_module.scheduler.models.simple_report_info import SimpleReportInfo
 
 
 class SolutionEvaluator:
-    @classmethod
-    def evaluate_fitness(cls, solution: List[EmployeeSchedule],
+    def __init__(self):
+        self.simple_report_info: SimpleReportInfo = SimpleReportInfo()
+        self.advanced_report_info: AdvancedReportInfo = AdvancedReportInfo()
+        self.stores_id: set[str] = set()
+
+    def register_store(self, store_id: str):
+        self.stores_id.add(store_id)
+
+    def evaluate_fitness(self, solution: List[EmployeeSchedule],
                          stores_ideal_employee_number: StoresIdealEmployeeNumber) -> Tuple[float]:
         """
         Evaluate the fitness of a solution, according to the hard and soft restrictions.
@@ -22,64 +32,85 @@ class SolutionEvaluator:
         if not SolutionValidator.hard_constraints_respected(solution):
             return (Configuration.MINIMUM_SOLUTION_SCORE,)
 
-        fitness_score, employees_per_store_slot = cls.calculate_fitness_score_and_employee_counts(solution)
+        fitness_score, employees_per_store_slot = (
+            self.calculate_fitness_score_and_employee_counts(solution)
+        )
 
-        fitness_score += cls.penalize_staff_discrepancy(employees_per_store_slot, stores_ideal_employee_number)
+        fitness_score += (
+            self.penalize_staff_discrepancy(employees_per_store_slot, stores_ideal_employee_number)
+        )
 
-        normalized_score = cls.normalize_score(
-            fitness_score, Configuration.MINIMUM_SOLUTION_SCORE, Configuration.MAXIMUM_SOLUTION_SCORE
+        self.fill_stores_total_slots()
+
+        normalized_score = (
+            SolutionEvaluator.normalize_score(
+            fitness_score, Configuration.MINIMUM_SOLUTION_SCORE, Configuration.MAXIMUM_SOLUTION_SCORE)
         )
 
         return (normalized_score,)
 
-    @classmethod
-    def calculate_fitness_score_and_employee_counts(cls, solution: List[EmployeeSchedule]) -> Tuple[
+    def calculate_fitness_score_and_employee_counts(self, solution: List[EmployeeSchedule]) -> Tuple[
         float, defaultdict[str, int]]:
         fitness_score = Configuration.MAXIMUM_SOLUTION_SCORE
         employees_per_store_slot = defaultdict(int)
 
         for employee in solution:
-            fitness_score += cls.calculate_employee_bonus(employee)
+            fitness_score += self.calculate_employee_penalty(employee)
 
             for shift, store_id in employee.schedule.items():
+                self.register_store(store_id)
                 identifier = f"{store_id}-{shift}"
                 employees_per_store_slot[identifier] += 1
 
         return fitness_score, employees_per_store_slot
 
-    @classmethod
-    def slot_preferences_bonus(cls, employee: EmployeeSchedule) -> float:
+    def slot_preferences_penalty(self, employee: EmployeeSchedule) -> float:
         if not employee.has_slot_preferences():
             return Configuration.NO_REWARD
 
-        unmet_preferences = len([shift for shift in employee.schedule if shift not in employee.slot_preferences])
+        total_slots = len(employee.get_slot_preferences())
 
-        return unmet_preferences / len(employee.get_slot_preferences()) * Configuration.SLOT_PREFERENCE_PENALTY
+        unmet_preferences = total_slots - len([shift for shift in employee.schedule if shift in employee.slot_preferences])
 
-    @classmethod
-    def main_store_bonus(cls, employee: EmployeeSchedule) -> float:
+        self.fill_slot_preference_information(employee.employee_id, unmet_preferences, total_slots)
+
+        return unmet_preferences / total_slots * Configuration.SLOT_PREFERENCE_PENALTY
+
+    def main_store_penalty(self, employee: EmployeeSchedule) -> float:
         if employee.is_effective():
             return Configuration.NO_REWARD
 
         unmet_main_store = sum(1 for store_id in employee.schedule.values() if store_id != employee.main_store)
 
-        return unmet_main_store / employee.get_weekly_num_slots() * Configuration.STORE_PREFERENCE_PENALTY
+        total_slots = employee.get_weekly_num_slots()
 
-    @classmethod
-    def penalize_staff_discrepancy(cls, employees_per_store_slot: defaultdict[str, int],
+        self.fill_main_store_information(employee.employee_id, unmet_main_store, total_slots)
+
+        return unmet_main_store / total_slots * Configuration.STORE_PREFERENCE_PENALTY
+
+    def penalize_staff_discrepancy(self, employees_per_store_slot: defaultdict[str, int],
                                    stores_ideal_employee_number: StoresIdealEmployeeNumber) -> float:
         penalty = Configuration.NO_PENALTY
         for identifier, real_employees in employees_per_store_slot.items():
             ideal_employees = stores_ideal_employee_number.get_ideal_employees_number_by_store_and_slot(identifier)
 
-            penalty += (abs(ideal_employees - real_employees) / ideal_employees
+            employee_difference = ideal_employees - real_employees
+
+            if employee_difference < 0:
+                self.simple_report_info.store_information.increase_store_slots_underfitting()
+            elif employee_difference > 0:
+                self.simple_report_info.store_information.increase_store_slots_overfitting()
+
+            penalty += (abs(employee_difference) / ideal_employees
                         * Configuration.STORE_EMPLOYEES_NUMBER_PENALTY)
 
         return penalty
 
-    @classmethod
-    def calculate_employee_bonus(cls, employee: EmployeeSchedule) -> float:
-        return cls.slot_preferences_bonus(employee) + cls.main_store_bonus(employee)
+    def calculate_employee_penalty(self, employee: EmployeeSchedule) -> float:
+        return (
+                self.slot_preferences_penalty(employee) +
+                self.main_store_penalty(employee)
+        )
 
     @staticmethod
     def normalize_score(fitness_score: float, min_score: float, max_score: float) -> float:
@@ -88,3 +119,32 @@ class SolutionEvaluator:
         normalized_score = (fitness_score - min_score) / (max_score - min_score) * 100
 
         return normalized_score
+
+    def fill_stores_total_slots(self) -> None:
+        total_slots = len(self.stores_id) * Configuration.SLOTS_IN_DAY * Configuration.WEEK_SIZE
+
+        self.simple_report_info.store_information.set_store_slots_total(total_slots)
+
+    def fill_main_store_information(self, employee_id: int, unmet_main_store: int, total_slots: int) -> None:
+        self.simple_report_info.employee_information.increase_main_store_total(total_slots)
+        self.simple_report_info.employee_information.increase_main_store_unattended(unmet_main_store)
+
+        if employee_id in self.advanced_report_info.information_by_employee:
+            self.advanced_report_info.information_by_employee[employee_id].increase_main_store_total(total_slots)
+            self.advanced_report_info.information_by_employee[employee_id].increase_main_store_unattended(unmet_main_store)
+        else:
+            self.advanced_report_info.information_by_employee[employee_id] = EmployeeReportInformation()
+            self.advanced_report_info.information_by_employee[employee_id].increase_main_store_total(total_slots)
+            self.advanced_report_info.information_by_employee[employee_id].increase_main_store_unattended(unmet_main_store)
+
+    def fill_slot_preference_information(self, employee_id: int, unmet_preferences: int, total_slots: int) -> None:
+        self.simple_report_info.employee_information.increase_slot_preferences_total(total_slots)
+        self.simple_report_info.employee_information.increase_slot_preferences_unattended(unmet_preferences)
+
+        if employee_id in self.advanced_report_info.information_by_employee:
+            self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_total(total_slots)
+            self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_unattended(unmet_preferences)
+        else:
+            self.advanced_report_info.information_by_employee[employee_id] = EmployeeReportInformation()
+            self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_total(total_slots)
+            self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_unattended(unmet_preferences)

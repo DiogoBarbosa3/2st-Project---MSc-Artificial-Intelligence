@@ -66,10 +66,8 @@ class PredictionMetricsProvider:
             print(f"\033[91mNo data available for store: {store_id}, slot: {slot}, day: {target_date}")
             return None
 
-        # Filter rows up to the target date (exclude future data and the target date itself)
         historical_data = historical_data[historical_data["actual_date"] < target_date]
 
-        # Add conversion_tax column
         historical_data["conversion_tax"] = historical_data.apply(self.calculate_conversion_tax, axis=1)
 
         return historical_data

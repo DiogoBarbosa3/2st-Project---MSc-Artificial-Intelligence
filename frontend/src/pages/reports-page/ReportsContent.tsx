@@ -118,7 +118,11 @@ const ReportsContent: React.FC = () => {
       </div>
 
       <div className="button-row">
-        <BaseButton text={"Obtain Report"} onClick={handleReportsButton} />
+        <BaseButton
+          text={"Obtain Report"}
+          onClick={handleReportsButton}
+          style={{ width: '100%' }}
+        />
 
         {isLoading && <CircularProgress size={24} style={{ marginLeft: 16 }} />}
 
@@ -126,6 +130,7 @@ const ReportsContent: React.FC = () => {
           <BaseButton
             text={"Transfer File"}
             onClick={handleTransferFile}
+            style={{ width: '100%' }}
           />
         )}
       </div>

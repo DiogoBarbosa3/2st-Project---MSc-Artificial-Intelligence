@@ -5,8 +5,8 @@ from scheduling_module.domain.Configuration import Configuration
 from scheduling_module.domain.EmployeeSchedule import EmployeeSchedule
 from scheduling_module.domain.StoresIdealEmployeeNumber import StoresIdealEmployeeNumber
 from scheduling_module.scheduler.IShiftScheduler import IShiftScheduler
-from scheduling_module.scheduler.GeneticAlgorithm.Crossover import Crossover
-from scheduling_module.scheduler.GeneticAlgorithm.Mutation import Mutation
+from scheduling_module.scheduler.genetic_algorithm.Crossover import Crossover
+from scheduling_module.scheduler.genetic_algorithm.Mutation import Mutation
 from scheduling_module.scheduler.SolutionCreator import SolutionCreator
 from scheduling_module.scheduler.SolutionEvaluator import SolutionEvaluator
 
@@ -47,7 +47,8 @@ class GeneticShiftScheduler(IShiftScheduler):
 
         # Register the fitness evaluation function
         def evaluate(individual: List[EmployeeSchedule]) -> tuple[float]:
-            return SolutionEvaluator.evaluate_fitness(individual, stores_ideal_employee_number)
+            solution_evaluator = SolutionEvaluator()
+            return solution_evaluator.evaluate_fitness(individual, stores_ideal_employee_number)
 
         toolbox.register("evaluate", evaluate)
 

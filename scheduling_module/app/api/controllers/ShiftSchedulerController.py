@@ -1,7 +1,8 @@
-from fastapi import File, UploadFile, HTTPException, APIRouter
+from fastapi import File, UploadFile, HTTPException, APIRouter, Path
 import pandas as pd
 from io import StringIO
-from pydantic import conint, constr
+from pydantic import conint
+from typing import Annotated
 from starlette.responses import StreamingResponse
 
 from scheduling_module.app.api.adapters.exporters.ReportTextExporter import ReportTextExporter
@@ -46,11 +47,11 @@ async def schedule_week(schedule: WeekScheduleResponse):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@schedule_week_router.get("/schedule-week/{year}/{week}/report/{report_type}")
+@schedule_week_router.get("/schedule-week/{year}/{week}/reports/{report_type}")
 async def schedule_week(
-        year: conint(ge=1900, le=2100),
-        week: conint(ge=1, le=53),
-        report_type: str = constr(pattern='simple|employees')):
+        year: Annotated[int, Path(ge=1900, le=2100)],
+        week: Annotated[int, Path(ge=1, le=53)],
+        report_type: Annotated[str, Path(regex=r"^simple|employees$")]):
     try:
         file_data = ReportTextExporter.export_report_text(
             year=year,

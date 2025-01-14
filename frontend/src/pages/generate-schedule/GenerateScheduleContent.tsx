@@ -3,7 +3,7 @@ import './GenerateScheduleContent.css'
 import BaseButton from "../../components/base-button/BaseButton";
 import {SelectChangeEvent, Typography, Box, CircularProgress} from "@mui/material"; // Added missing imports
 import BaseModal from "../../components/base-modal/BaseModal";
-import {downloadScheduleCSV, sendFile2} from "../../services/SchedulingService"; // Replace with your logo path
+import {downloadScheduleCSV, sendFile} from "../../services/SchedulingService"; // Replace with your logo path
 import {Snackbar, Alert} from "@mui/material";
 import BaseNumericTextField from "../../components/base-numeric-text-field/BaseNumericTextField";
 import {SchedulesDTO} from "../../dtos/Schedule";
@@ -121,7 +121,7 @@ const GenerateScheduleContent: React.FC = () => {
     setLoading(true);
 
     try {
-      const scheduleJson = await sendFile2(selectedYear, selectedWeek, selectedFile);
+      const scheduleJson = await sendFile(selectedYear, selectedWeek, selectedFile);
       setScheduleData(scheduleJson);
       setNotification({
         open: true,

@@ -14,5 +14,6 @@ export interface StoreDTO {
 }
 
 export interface SchedulesDTO {
+  solution_fitness: number;
   schedules: StoreDTO[];
 }

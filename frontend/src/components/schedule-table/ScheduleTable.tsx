@@ -1,5 +1,5 @@
 import React from "react";
-import {SelectChangeEvent} from "@mui/material";
+import {SelectChangeEvent, Typography} from "@mui/material";
 import BaseComboBox, {ComboBoxOption} from "../base-combo-box/BaseComboBox";
 import WeeklyScheduleMatrix from "../weekly-schedule-matrix/WeeklyScheduleMatrix";
 import {SchedulesDTO} from "../../dtos/Schedule";
@@ -13,7 +13,7 @@ interface ScheduleTableProps {
 const ScheduleTable: React.FC<ScheduleTableProps> = ({
                                                        selectedStoreValue,
                                                        storeOnChange,
-                                                       schedule,
+                                                       schedule
                                                      }) => {
   // Ensure a default store is selected if none is provided
   const defaultStoreValue = schedule.schedules[0]?.store_id || ""; // Fallback to an empty string if no schedules exist
@@ -26,6 +26,18 @@ const ScheduleTable: React.FC<ScheduleTableProps> = ({
 
   return (
     <div>
+      <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        width: "100%",
+        marginBottom: "16px"
+      }}>
+        <Typography variant="h6" gutterBottom sx={{color: "#2D3142"}}>
+          Score: {schedule.solution_fitness}
+        </Typography>
+    </div>
       <div style={{ marginBottom: "16px" }}>
         <BaseComboBox
           label={"Store"}
@@ -41,7 +53,5 @@ const ScheduleTable: React.FC<ScheduleTableProps> = ({
     </div>
   );
 };
-
-
 
 export default ScheduleTable;

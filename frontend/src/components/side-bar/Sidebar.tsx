@@ -4,6 +4,7 @@ import SidebarMenuItem from "./SidebarMenuItem";
 import generateScheduleLogo from '../../assets/calendar.png'
 import predictItemsLogo from '../../assets/generate-schedule.png'
 import statsLogo from '../../assets/stats.png'
+import reportsLogo from '../../assets/reports.png'
 import './SideBar.css'
 
 const Sidebar: React.FC = () => {
@@ -11,6 +12,7 @@ const Sidebar: React.FC = () => {
 
   const menuItems = [
     {icon: generateScheduleLogo, label: "Generate Schedule", path: "/"},
+    {icon: reportsLogo, label: "Reports", path: "/reports"},
     {icon: predictItemsLogo, label: "Predict Items", path: "/predict"},
     {icon: statsLogo, label: "Statistics", path: "/statistics"}
   ];

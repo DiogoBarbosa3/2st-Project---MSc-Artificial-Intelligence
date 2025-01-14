@@ -22,7 +22,7 @@ const theme = {
 };
 
 // Props interface
-interface ComboBoxOption {
+export interface ComboBoxOption {
   value: string;
   label: string;
 }

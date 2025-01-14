@@ -65,7 +65,9 @@ class HistoricalDataEdaPerformer:
         self.input_data['eda_year_month'] = self.input_data['eda_actual_date'].dt.to_period('M')  # yyyy-mm mask applied
         self.input_data['eda_month'] = self.input_data['eda_actual_date'].dt.month.astype(str).str.zfill(2)
         self.input_data['eda_year'] = self.input_data['eda_actual_date'].dt.year
-        self.input_data['location_code'] = self.input_data['location_code'].str.replace('A', '', regex=False)
+        self.input_data['location_code'] = self.input_data['location_code'].apply(
+            lambda x: x.replace('A', '') if isinstance(x, str) else x
+        )
 
     def present_correlation_matrix(self):
         data_for_corr = self.input_data.drop(columns=['actual_date', 'eda_year_month'])

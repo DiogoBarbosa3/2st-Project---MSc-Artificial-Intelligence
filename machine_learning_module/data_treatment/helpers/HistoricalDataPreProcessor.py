@@ -3,6 +3,7 @@ import machine_learning_module.Utils as Utils
 import numpy as np
 from sklearn.impute import SimpleImputer
 
+
 class HistoricalDataPreProcessor:
     def __init__(self, input_data):
         self.input_data = input_data
@@ -42,6 +43,10 @@ class HistoricalDataPreProcessor:
 
     def perform_feature_engineering(self):
         self.add_feature('conversion_tax', self.calculate_conversion_tax)
+        print("Added conversion_tax feature.")
+
+        self.input_data.drop(columns=['is_campaign_active'], inplace=True)
+        print("Dropped is_campaign_active column, since its data is not enough to be used in the model (per EDA).")
 
     def add_feature(self, feature_name, feature_function):
         print(f"Adding feature: {feature_name}")
@@ -65,11 +70,11 @@ class HistoricalDataPreProcessor:
 
         self.excluded_data = self.input_data[
             (self.input_data["actual_date"] >= "2024-07-01") & (self.input_data["actual_date"] <= "2024-12-31")
-        ]
+            ]
 
         self.input_data = self.input_data[
             (self.input_data["actual_date"] < "2024-07-01") | (self.input_data["actual_date"] > "2024-12-31")
-        ]
+            ]
 
         print("Dataset rows after excluding data from 1 July 2024 to 31 December 2024: ", len(self.input_data))
 

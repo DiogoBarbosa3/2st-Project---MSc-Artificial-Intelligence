@@ -54,3 +54,47 @@ class FeaturesMetricsHelper:
                    MetricsCalculator.before_n_days_metric(filtered_data, "conversion_tax", 4), slot]
 
         return PredictionMetrics(metrics_names=metrics_names, metrics=metrics)
+
+    @staticmethod
+    def fifteen_features_calculate_metrics(filtered_data, slot):
+        metrics_names = [
+            "last_30d_avg_total_items_transacted",
+            "7d_before_people_count",
+            "7d_before_total_items_transacted",
+            "6d_before_people_count",
+            "4d_before_people_count",
+            "last_7d_avg_conversion_tax",
+            "6d_before_total_items_transacted",
+            "1d_before_total_items_transacted",
+            "1d_before_total_gross_sum",
+            "6d_before_total_gross_sum",
+            "last_7d_avg_total_items_transacted",
+            "7d_before_total_gross_sum",
+            "slot",
+            "5d_before_people_count",
+            "last_30d_avg_conversion_tax",
+            "1d_before_people_count",
+            "5d_before_total_gross_sum",
+            "2d_before_total_gross_sum"
+        ]
+
+        metrics = [MetricsCalculator.last_n_days_avg_metric(filtered_data, "total_items_transacted", 30),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "people_count", 7),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "total_items_transacted", 7),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "people_count", 6),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "people_count", 4),
+                   MetricsCalculator.last_n_days_avg_metric(filtered_data, "conversion_tax", 7),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "total_items_transacted", 6),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "total_items_transacted", 1),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "total_gross_sum", 1),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "total_gross_sum", 6),
+                   MetricsCalculator.last_n_days_avg_metric(filtered_data, "total_items_transacted", 7),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "total_gross_sum", 7),
+                   float(slot),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "people_count", 5),
+                   MetricsCalculator.last_n_days_avg_metric(filtered_data, "conversion_tax", 30),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "people_count", 1),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "total_gross_sum", 5),
+                   MetricsCalculator.before_n_days_metric(filtered_data, "total_gross_sum", 2)]
+
+        return PredictionMetrics(metrics_names=metrics_names, metrics=metrics)

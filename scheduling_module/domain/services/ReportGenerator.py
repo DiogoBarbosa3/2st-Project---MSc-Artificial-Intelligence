@@ -51,6 +51,9 @@ class ReportGenerator:
             file.write(
                 f"Slot preferences unattended: {employee_info.slot_preferences_unattended}/{employee_info.slot_preferences_total}\n")
 
+            file.write(
+                f"Number of non consecutive slots for employees: {len(employee_info.non_consecutive_shifts)}\n")
+
     @staticmethod
     def generate_employees_report(advanced_report_info: AdvancedReportInfo,
                                   solution_fitness: float,
@@ -67,6 +70,8 @@ class ReportGenerator:
                     f"Main store unattended: {report_info.main_store_unattended}/{report_info.main_store_total}\n")
                 file.write(
                     f"Slot preferences unattended: {report_info.slot_preferences_unattended}/{report_info.slot_preferences_total}\n")
+                file.write(
+                    f"Non consecutive shifts: {report_info.non_consecutive_shifts}\n")
                 if idx < len(information_by_employee) - 1:
                     file.write("\n")
 

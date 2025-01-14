@@ -44,7 +44,7 @@ class SolutionEvaluator:
 
         normalized_score = (
             SolutionEvaluator.normalize_score(
-            fitness_score, Configuration.MINIMUM_SOLUTION_SCORE, Configuration.MAXIMUM_SOLUTION_SCORE)
+                fitness_score, Configuration.MINIMUM_SOLUTION_SCORE, Configuration.MAXIMUM_SOLUTION_SCORE)
         )
 
         return (normalized_score,)
@@ -70,7 +70,8 @@ class SolutionEvaluator:
 
         total_slots = len(employee.get_slot_preferences())
 
-        unmet_preferences = total_slots - len([shift for shift in employee.schedule if shift in employee.slot_preferences])
+        unmet_preferences = total_slots - len(
+            [shift for shift in employee.schedule if shift in employee.slot_preferences])
 
         self.fill_slot_preference_information(employee.employee_id, unmet_preferences, total_slots)
 
@@ -87,6 +88,35 @@ class SolutionEvaluator:
         self.fill_main_store_information(employee.employee_id, unmet_main_store, total_slots)
 
         return unmet_main_store / total_slots * Configuration.STORE_PREFERENCE_PENALTY
+
+    def __non_consecutive_shifts_penalty(self, employee: EmployeeSchedule) -> float:
+        penalty = Configuration.NO_PENALTY
+
+        for weekday in range(Configuration.WEEK_SIZE):
+            shifts = employee.get_day_shifts(weekday)
+
+            if not shifts or len(shifts) == 1:
+                continue
+
+            if not SolutionEvaluator.__are_shifts_adjacent_or_in_preferences(shifts[0], shifts[1],
+                                                                             employee.slot_preferences):
+                penalty += Configuration.NON_CONSECUTIVE_SHIFTS_PENALTY
+                self.fill_non_consecutive_shifts_information(employee.employee_id, shifts)
+
+        return penalty
+
+    @staticmethod
+    def __are_shifts_adjacent_or_in_preferences(shift_a: str, shift_b: str, preferences: List[str]) -> bool:
+        day_a, slot_a = shift_a.split("-")
+        day_b, slot_b = shift_b.split("-")
+
+        if day_a != day_b:
+            return False
+
+        if abs(int(slot_a) - int(slot_b)) != 1:
+            return shift_a in preferences and shift_b in preferences
+
+        return True
 
     def penalize_staff_discrepancy(self, employees_per_store_slot: defaultdict[str, int],
                                    stores_ideal_employee_number: StoresIdealEmployeeNumber) -> float:
@@ -109,7 +139,8 @@ class SolutionEvaluator:
     def calculate_employee_penalty(self, employee: EmployeeSchedule) -> float:
         return (
                 self.slot_preferences_penalty(employee) +
-                self.main_store_penalty(employee)
+                self.main_store_penalty(employee) +
+                SolutionEvaluator.__non_consecutive_shifts_penalty(employee)
         )
 
     @staticmethod
@@ -131,11 +162,13 @@ class SolutionEvaluator:
 
         if employee_id in self.advanced_report_info.information_by_employee:
             self.advanced_report_info.information_by_employee[employee_id].increase_main_store_total(total_slots)
-            self.advanced_report_info.information_by_employee[employee_id].increase_main_store_unattended(unmet_main_store)
+            self.advanced_report_info.information_by_employee[employee_id].increase_main_store_unattended(
+                unmet_main_store)
         else:
             self.advanced_report_info.information_by_employee[employee_id] = EmployeeReportInformation()
             self.advanced_report_info.information_by_employee[employee_id].increase_main_store_total(total_slots)
-            self.advanced_report_info.information_by_employee[employee_id].increase_main_store_unattended(unmet_main_store)
+            self.advanced_report_info.information_by_employee[employee_id].increase_main_store_unattended(
+                unmet_main_store)
 
     def fill_slot_preference_information(self, employee_id: int, unmet_preferences: int, total_slots: int) -> None:
         self.simple_report_info.employee_information.increase_slot_preferences_total(total_slots)
@@ -143,8 +176,19 @@ class SolutionEvaluator:
 
         if employee_id in self.advanced_report_info.information_by_employee:
             self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_total(total_slots)
-            self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_unattended(unmet_preferences)
+            self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_unattended(
+                unmet_preferences)
         else:
             self.advanced_report_info.information_by_employee[employee_id] = EmployeeReportInformation()
             self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_total(total_slots)
-            self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_unattended(unmet_preferences)
+            self.advanced_report_info.information_by_employee[employee_id].increase_slot_preferences_unattended(
+                unmet_preferences)
+
+    def fill_non_consecutive_shifts_information(self, employee_id: int, shifts: List[str]) -> None:
+        self.simple_report_info.employee_information.add_non_consecutive_shifts(shifts)
+
+        if employee_id in self.advanced_report_info.information_by_employee:
+            self.advanced_report_info.information_by_employee[employee_id].add_non_consecutive_shifts(shifts)
+        else:
+            self.advanced_report_info.information_by_employee[employee_id] = EmployeeReportInformation()
+            self.advanced_report_info.information_by_employee[employee_id].add_non_consecutive_shifts(shifts)

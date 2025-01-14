@@ -20,11 +20,11 @@ class ReportGenerator:
         advanced_report_info = evaluator.advanced_report_info
 
         current_dir = os.path.dirname(os.path.abspath(__file__))
-        artifacts_folder = os.path.join(current_dir, '..', '..', 'reports')
-        os.makedirs(artifacts_folder, exist_ok=True)
+        reports_folder = os.path.join(current_dir, '..', '..', 'reports')
+        os.makedirs(reports_folder, exist_ok=True)
 
-        simple_file_name = os.path.join(artifacts_folder, f'{year}-week-{week}-simple-report.txt')
-        advanced_file_name = os.path.join(artifacts_folder, f'{year}-week-{week}-employees-report.txt')
+        simple_file_name = os.path.join(reports_folder, f'{year}-week-{week}-simple-report.txt')
+        advanced_file_name = os.path.join(reports_folder, f'{year}-week-{week}-employees-report.txt')
 
         ReportGenerator.generate_simple_report(simple_report_info, solution_fitness[0], simple_file_name)
         ReportGenerator.generate_employees_report(advanced_report_info, solution_fitness[0], advanced_file_name)
@@ -69,3 +69,25 @@ class ReportGenerator:
                     f"Slot preferences unattended: {report_info.slot_preferences_unattended}/{report_info.slot_preferences_total}\n")
                 if idx < len(information_by_employee) - 1:
                     file.write("\n")
+
+    @staticmethod
+    def fetch_report_content(year: int, week: int, report_type: str) -> str:
+        """
+        Fetch the content of the simple report.
+        :param year: The year of the report.
+        :param week: The week of the report.
+        :param report_type: The type of the report.
+        :return: The content of the simple report.
+        """
+        file_name = f'{year}-week-{week}-{report_type}-report.txt'
+
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        reports_folder = os.path.join(current_dir, '..', '..', 'reports')
+        file_path = os.path.join(reports_folder, file_name)
+
+        try:
+            with open(file_path, 'r') as file:
+                return file.read()
+        except FileNotFoundError:
+            print(f'The file {file_name} does not exist.')
+            raise FileNotFoundError(f'The file {file_name} does not exist.')

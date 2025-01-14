@@ -28,7 +28,7 @@ async def schedule_week(
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-@schedule_week_router.get("/schedule-week/export-to-csv")
+@schedule_week_router.post("/schedule-week/export-to-csv")
 async def schedule_week(schedule: WeekScheduleResponse):
     try:
         file_data = WeekScheduleCsvExporter.produce_employees_schedule_response(schedule)

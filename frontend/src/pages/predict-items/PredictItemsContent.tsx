@@ -1,6 +1,6 @@
 import React, {useState} from "react";
 import './PredictItemsContent.css'
-import BaseComboBox from "../../components/BaseComboBox";
+import BaseComboBox from "../../components/base-combo-box/BaseComboBox";
 import {Alert, CircularProgress, SelectChangeEvent, Snackbar} from "@mui/material";
 import BaseDatePicker from "../../components/base-date-picker/BaseDatePicker";
 import BaseButton from "../../components/base-button/BaseButton";
@@ -67,28 +67,28 @@ const PredictItemsContent: React.FC = () => {
   };
 
   const comboBoxOptions = [
-    {value: '2	', label: 'S Via Catarina Shopping'},
-    {value: '4', label: 'S Amoreiras Shopping'},
-    {value: '5', label: 'S GaiaShopping'},
-    {value: '6', label:   'LS ArrÃ¡bida Shopping'},
-    {value: '7', label: 'FO Campera Shopping Village'},
-    {value: '8', label: 'SO Freeport'},
+    {value: '2', label: 'LS Via Catarina Shopping'},
+    {value: '4', label: 'LS Amoreiras Shopping'},
+    {value: '5', label: 'LS GaiaShopping'},
+    {value: '6', label: 'LS Arrábida Shopping'},
+    {value: '7', label: 'LFO Campera Shopping Village'},
+    {value: '8', label: 'LFO Freeport'},
     {value: '10', label: 'LS Nova Arcada'},
-    {value: '14', label: 'LS GuimarÃ£esShopping'},
-    {value: '18', label: '	LFO Freeport Lisboa Fashion Outlet'},
-    {value: '21', label: '	LS NorteShopping'},
+    {value: '14', label: 'LS GuimarãesShopping'},
+    {value: '18', label: 'LFO Freeport Lisboa Fashion Outlet'},
+    {value: '21', label: 'LS NorteShopping'},
     {value: '22', label: 'LS Forum Coimbra'},
     {value: '27', label: 'LS Vasco da Gama'},
     {value: '28', label: 'LFO Design Outlet Algarve'},
-    {value: '30', label: '	LS Alameda Shop & Spot'},
+    {value: '30', label: 'LS Alameda Shop & Spot'},
     {value: '31', label: 'LS AlgarveShopping'},
-    {value: '32', label: 'LS CascaiShopping'},
+    {value: '32', label: 'LS CascaisShopping'},
     {value: '34', label: 'LS Oeiras Parque'},
-    {value: '35', label: '	LS LeiriaShopping'},
+    {value: '35', label: 'LS LeiriaShopping'},
     {value: '36', label: 'LS Braga Parque'},
     {value: '37', label: 'LS Alegro Sintra'},
     {value: '39', label: 'LFO Vila do Conde Porto Fashion Outlet'},
-    {value: '42', label: 'LS PalÃ¡cio do Gelo'},
+    {value: '42', label: 'LS Palácio do Gelo'},
     {value: '44', label: 'LS Chiado'},
     {value: '45', label: 'LS Colombo'},
     {value: '47', label: 'LS Almada Forum'},

@@ -1,9 +1,8 @@
 import React, {useState} from "react";
 import {FaBars} from "react-icons/fa";
 import SidebarMenuItem from "./SidebarMenuItem";
-import logo from "../../assets/logo.png"; // Replace with your logo path
-import generateScheduleLogo from '../../assets/generate-schedule.png'
-import predictItemsLogo from '../../assets/predict-items.png'
+import generateScheduleLogo from '../../assets/calendar.png'
+import predictItemsLogo from '../../assets/generate-schedule.png'
 import statsLogo from '../../assets/stats.png'
 import './SideBar.css'
 
@@ -13,7 +12,7 @@ const Sidebar: React.FC = () => {
   const menuItems = [
     {icon: generateScheduleLogo, label: "Generate Schedule", path: "/"},
     {icon: predictItemsLogo, label: "Predict Items", path: "/predict"},
-    {icon: statsLogo, label: "Statistics", path: "/statistics"},
+    {icon: statsLogo, label: "Statistics", path: "/statistics"}
   ];
 
   const toggleSidebar = () => {
@@ -24,14 +23,11 @@ const Sidebar: React.FC = () => {
     <div className={`sidebar ${isCollapsed ? "collapsed" : ""}`}>
       {/* Logo Section */}
       <div className="logo">
-        <img src={logo} alt="Logo" className="logo-img"/>
-        {!isCollapsed && <span className="app-name">My App</span>}
+        <button className="toggle-btn" onClick={toggleSidebar}>
+          <FaBars/>
+        </button>
+        {!isCollapsed && <span className="app-name">OptiShift</span>}
       </div>
-
-      {/* Toggle Button */}
-      <button className="toggle-btn" onClick={toggleSidebar}>
-        <FaBars/>
-      </button>
 
       {/* Menu Items */}
       <ul className="menu">

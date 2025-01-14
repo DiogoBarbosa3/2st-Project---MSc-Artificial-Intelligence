@@ -69,3 +69,24 @@ class ReportGenerator:
                     f"Slot preferences unattended: {report_info.slot_preferences_unattended}/{report_info.slot_preferences_total}\n")
                 if idx < len(information_by_employee) - 1:
                     file.write("\n")
+
+    @staticmethod
+    def fetch_report_content(year: int, week: int, report_type: str) -> str:
+        """
+        Fetch the content of the simple report.
+        :param year: The year of the report.
+        :param week: The week of the report.
+        :param report_type: The type of the report.
+        :return: The content of the simple report.
+        """
+        file_name = f'{year}-week-{week}-{report_type}-report.txt'
+
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        artifacts_folder = os.path.join(current_dir, '..', '..', 'reports')
+        file_path = os.path.join(artifacts_folder, file_name)
+
+        try:
+            with open(file_path, 'r') as file:
+                return file.read()
+        except FileNotFoundError:
+            raise FileNotFoundError(f'The file {file_name} does not exist.')

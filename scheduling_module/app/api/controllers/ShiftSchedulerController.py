@@ -1,9 +1,10 @@
 from fastapi import File, UploadFile, HTTPException, APIRouter
 import pandas as pd
 from io import StringIO
-from pydantic import conint
+from pydantic import conint, constr
 from starlette.responses import StreamingResponse
 
+from scheduling_module.app.api.adapters.exporters.ReportTextExporter import ReportTextExporter
 from scheduling_module.app.api.adapters.exporters.WeekScheduleCsvExporter import WeekScheduleCsvExporter
 from scheduling_module.app.api.models.WeekScheduleResponse import WeekScheduleResponse
 from scheduling_module.domain.Configuration import Configuration
@@ -42,5 +43,27 @@ async def schedule_week(schedule: WeekScheduleResponse):
             media_type="text/csv"
         )
 
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@schedule_week_router.get("/schedule-week/{year}/{week}/report/{report_type}")
+async def schedule_week(
+        year: conint(ge=1900, le=2100),
+        week: conint(ge=1, le=53),
+        report_type: str = constr(pattern='simple|employees')):
+    try:
+        file_data = ReportTextExporter.export_report_text(
+            year=year,
+            week=week,
+            report_type=report_type
+        )
+
+        return StreamingResponse(
+            file_data,
+            media_type="text/plain"
+        )
+
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

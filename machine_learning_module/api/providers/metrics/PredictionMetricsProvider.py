@@ -37,17 +37,21 @@ class PredictionMetricsProvider:
             (self.historical_data["slot"] == slot) & (self.historical_data["actual_date"] == day)
             ]["total_items_transacted"].values[0]
 
-    def get_prediction_metrics_for_day_slot_store(self, store_id: int, day: str, slot: int) -> PredictionMetricsOptional:
+    def get_prediction_metrics_for_day_slot_store(self, store_id: int, day: str,
+                                                  slot: int) -> PredictionMetricsOptional:
 
         filtered_data = self.get_filtered_data(store_id, slot, day)
         if filtered_data is None:
             return PredictionMetricsOptional(value=None)
 
-        metrics = None
-        if PREDICTION_METRICS_STRATEGY == EPredictionMetricsStrategy.FIVE_FEATURES:
-            metrics = FeaturesMetricsHelper.five_features_calculate_metrics(filtered_data, slot)
-        elif PREDICTION_METRICS_STRATEGY == EPredictionMetricsStrategy.TEN_FEATURES:
-            metrics = FeaturesMetricsHelper.ten_features_calculate_metrics(filtered_data, slot)
+        strategy_to_function = {
+            EPredictionMetricsStrategy.FIVE_FEATURES: FeaturesMetricsHelper.five_features_calculate_metrics,
+            EPredictionMetricsStrategy.TEN_FEATURES: FeaturesMetricsHelper.ten_features_calculate_metrics,
+            EPredictionMetricsStrategy.FIFTEEN_FEATURES: FeaturesMetricsHelper.fifteen_features_calculate_metrics,
+        }
+
+        metrics = strategy_to_function.get(PREDICTION_METRICS_STRATEGY, lambda data, slot: None)(filtered_data, slot)
+
 
         return PredictionMetricsOptional(value=metrics)
 
@@ -66,10 +70,8 @@ class PredictionMetricsProvider:
             print(f"\033[91mNo data available for store: {store_id}, slot: {slot}, day: {target_date}")
             return None
 
-        # Filter rows up to the target date (exclude future data and the target date itself)
         historical_data = historical_data[historical_data["actual_date"] < target_date]
 
-        # Add conversion_tax column
         historical_data["conversion_tax"] = historical_data.apply(self.calculate_conversion_tax, axis=1)
 
         return historical_data
@@ -77,5 +79,5 @@ class PredictionMetricsProvider:
     @staticmethod
     def calculate_conversion_tax(row):
         if row["people_count"] > 0:
-            round(row["total_items_transacted"] / row["people_count"], Utils.DEFAULT_ROUND_DIGITS)
+            return round(row["total_items_transacted"] / row["people_count"], Utils.DEFAULT_ROUND_DIGITS)
         return np.nan

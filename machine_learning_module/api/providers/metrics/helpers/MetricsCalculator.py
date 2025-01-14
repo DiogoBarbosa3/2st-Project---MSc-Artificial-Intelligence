@@ -13,5 +13,5 @@ class MetricsCalculator:
         ))
 
     @staticmethod
-    def past_n_days_metric(data, field, n_days):
+    def before_n_days_metric(data, field, n_days):
         return float(data[field].shift(n_days).iloc[-1])

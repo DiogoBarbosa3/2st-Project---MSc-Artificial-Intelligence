@@ -26,7 +26,7 @@ menu-item active-link {
 .icon {
     width: 30px;
     height: auto; /* To maintain the aspect ratio of the icon */
-    display: block; /* Prevents the icon from being inline, which could affect centering */
+   /* Prevents the icon from being inline, which could affect centering */
 }
 
 .label {

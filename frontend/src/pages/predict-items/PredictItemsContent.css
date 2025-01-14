@@ -1,0 +1,55 @@
+.parentDiv {
+    height: 50%;
+}
+
+.form-row {
+    display: flex;
+    gap: 16px;
+    margin: 30px 0;
+}
+
+.form-column {
+    flex: 1;
+}
+
+.form-button button {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+/* Style for the loading spinner */
+.form-button .MuiCircularProgress-root {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.sales-display {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+.sales-number {
+    font-size: 72px;
+    font-weight: bold;
+    margin: 0;
+    position: relative;
+}
+
+.sales-text {
+    font-size: 24px;
+    color: #333;
+    margin: 0;
+}
+
+.loading-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}

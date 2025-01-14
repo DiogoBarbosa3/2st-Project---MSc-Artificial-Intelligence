@@ -24,6 +24,10 @@
     height: 40px;
 }
 
+.generate-schedule-img {
+    height: 85px;
+}
+
 .app-name {
     font-size: 1.2rem;
     font-weight: bold;
@@ -36,4 +40,8 @@
     font-size: 1.5rem;
     cursor: pointer;
     margin-bottom: 1rem;
+}
+
+.toggle-btn:hover {
+    background-color: #292e3e;
 }

@@ -1,0 +1,40 @@
+.tabs {
+    width: 100%;
+    /* max-width: 800px; */
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .tabs-header {
+    display: flex;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .tab-button{
+    flex: 1;
+  }
+  
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-weight: bold;
+    color: #555;
+  }
+  
+  .tab:hover {
+    background-color: #f1f1f1;
+  }
+
+  .tabs-content {
+    padding: 20px;
+  }
+  
+  .tab-button.active {
+    border: 4px solid #2c3e50; /* Linha inferior para indicar seleção */
+    font-weight: bold; /* Texto em negrito para tab ativa */
+  }

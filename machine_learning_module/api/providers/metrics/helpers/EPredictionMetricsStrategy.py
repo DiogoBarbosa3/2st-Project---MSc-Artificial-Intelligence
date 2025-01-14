@@ -6,3 +6,4 @@ class EPredictionMetricsStrategy(Enum):
     """
     FIVE_FEATURES = 5
     TEN_FEATURES = 10
+    FIFTEEN_FEATURES = 15

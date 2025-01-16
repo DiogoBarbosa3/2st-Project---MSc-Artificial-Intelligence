@@ -35,7 +35,7 @@ const ScheduleTable: React.FC<ScheduleTableProps> = ({
         marginBottom: "16px"
       }}>
         <Typography variant="h6" gutterBottom sx={{color: "#2D3142"}}>
-          Score: {schedule.solution_fitness}
+          Score: {schedule.solution_fitness}/100
         </Typography>
     </div>
       <div style={{ marginBottom: "16px" }}>

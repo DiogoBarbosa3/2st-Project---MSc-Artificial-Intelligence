@@ -10,7 +10,6 @@ const ReportsContent: React.FC = () => {
   const [selectedYear, setSelectedYear] = useState<string>("");
   const [selectedWeek, setSelectedWeek] = useState<string>("");
   const [selectedType, setSelectedType] = useState<string>("");
-  const [reportBlob, setReportBlob] = useState<Blob | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [notification, setNotification] = useState<{
     open: boolean;
@@ -57,32 +56,30 @@ const ReportsContent: React.FC = () => {
         parseInt(selectedWeek, 10),
         selectedType
       );
-      setReportBlob(blob);
-      setNotification({
-        open: true,
-        message: "Report fetched successfully",
-        severity: "success",
-      });
-    } catch (error) {
-      console.error("Failed to fetch report:", error);
-      setNotification({
-        open: true,
-        message: "An error occurred while fetching the report.",
-        severity: "error",
-      });
-    } finally {
-      setIsLoading(false); // Hide loading indicator
-    }
-  };
 
-  const handleTransferFile = () => {
-    if (reportBlob) {
+      // Create and trigger a download of the fetched file
       const link = document.createElement("a");
-      const url = URL.createObjectURL(reportBlob);
+      const url = URL.createObjectURL(blob);
       link.href = url;
       link.download = `schedule_week_${selectedYear}_${selectedWeek}_${selectedType}.txt`;
       link.click();
       URL.revokeObjectURL(url);
+
+      setNotification({
+        open: true,
+        message: "Report downloaded successfully",
+        severity: "success",
+      });
+    } catch (error: any) {
+      console.error("Failed to fetch report:", error);
+
+      setNotification({
+        open: true,
+        message: `There isn't information for week ${selectedWeek} in ${selectedYear}.`,
+        severity: "error",
+      });
+    } finally {
+      setIsLoading(false); // Hide loading indicator
     }
   };
 
@@ -119,20 +116,12 @@ const ReportsContent: React.FC = () => {
 
       <div className="button-row">
         <BaseButton
-          text={"Obtain Report"}
+          text={isLoading ? "Loading..." : "Obtain Report"}
           onClick={handleReportsButton}
-          style={{ width: '100%' }}
+          style={{ width: "100%" }}
+          disabled={isLoading}
         />
-
         {isLoading && <CircularProgress size={24} style={{ marginLeft: 16 }} />}
-
-        {reportBlob && (
-          <BaseButton
-            text={"Transfer File"}
-            onClick={handleTransferFile}
-            style={{ width: '100%' }}
-          />
-        )}
       </div>
 
       <Snackbar
@@ -151,5 +140,6 @@ const ReportsContent: React.FC = () => {
     </>
   );
 };
+
 
 export default ReportsContent;

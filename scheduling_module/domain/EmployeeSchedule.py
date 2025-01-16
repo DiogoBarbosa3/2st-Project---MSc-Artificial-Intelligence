@@ -77,7 +77,7 @@ class EmployeeSchedule:
         return len(self.schedule) == self.weekly_hours // Configuration.SHIFT_HOURS
 
     def get_day_shifts(self, weekday: int):
-        return [self.schedule[key] for key in self.schedule if get_week_day_from_shift(key) == weekday]
+        return [shift for shift in self.schedule.keys() if int(shift.split("-")[0]) == weekday]
 
     def can_cover_shift(self, store_id: str, slot: str):
         weekday = int(slot.split("-")[0])

@@ -121,7 +121,7 @@ const GenerateScheduleContent: React.FC = () => {
     setLoading(true);
 
     try {
-      const scheduleJson = await mockSendFile(selectedYear, selectedWeek, selectedFile);
+      const scheduleJson = await sendFile(selectedYear, selectedWeek, selectedFile);
       setScheduleData(scheduleJson);
       setNotification({
         open: true,

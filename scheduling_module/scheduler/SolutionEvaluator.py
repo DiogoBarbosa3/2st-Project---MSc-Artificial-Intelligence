@@ -140,7 +140,7 @@ class SolutionEvaluator:
         return (
                 self.slot_preferences_penalty(employee) +
                 self.main_store_penalty(employee) +
-                SolutionEvaluator.__non_consecutive_shifts_penalty(employee)
+                self.__non_consecutive_shifts_penalty(employee)
         )
 
     @staticmethod

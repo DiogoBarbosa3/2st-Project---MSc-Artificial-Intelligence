@@ -81,7 +81,7 @@ Where:
 
 ### High Level Architecture
 
-![Architecture Diagram](../docs/HighLevelArch.png)
+![Architecture Diagram](../docs/HighLevelArchFinal.png)
 
 ### Machine Learning Module - API Endpoints
 

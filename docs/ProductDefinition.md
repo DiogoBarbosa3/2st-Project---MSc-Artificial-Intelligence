@@ -77,6 +77,18 @@ Where:
 - **SlotPreferences**: The slots the employee prefers to work (WEEKDAY-SLOT or WEEKDAY, e.g. 0-1), seperated by comma
 - **MainStore**: The base store for the employee. Can rotate through multiple stores
 
+#### Hard Constraints/Restrictions
+
+In order for a solution to be valid, it must comply with the following restrictions:
+
+- The employee must work the number of slots that corresponds to the WeeklyHours (e.g. 32 hours = 8 slots)
+- The employee can't work more than 2 slots in a day
+- The employee can't work 7 days in a row
+- The employee can only work in one store per day
+- The employee can't work in a store that is not in the StoreIDs
+- The employee can't work in a slot that is in the SlotRestrictions
+- Each store must have at least one employee in each slot
+
 ## Architecture
 
 ### High Level Architecture

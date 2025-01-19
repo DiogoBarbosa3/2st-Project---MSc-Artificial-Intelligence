@@ -12,8 +12,8 @@ import concurrent.futures
 # Pandas config to improve performance
 pd.options.mode.copy_on_write = True
 
-DEFAULT_INPUT_DATASET_PATH = "./../artifacts/datasets/input_dataset.csv"
-DEFAULT_TIME_SERIES_DATA_PATH = "../artifacts/datasets/time_series_data.csv"
+DEFAULT_INPUT_DATASET_PATH = "machine_learning_module/artifacts/datasets/input_dataset.csv"
+DEFAULT_TIME_SERIES_DATA_PATH = "machine_learning_module/artifacts/datasets/time_series_data.csv"
 DEFAULT_OUTPUT_FILE_NAME = "final_data"
 
 

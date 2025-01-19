@@ -116,7 +116,7 @@ const ReportsContent: React.FC = () => {
 
       <div className="button-row">
         <BaseButton
-          text={isLoading ? "Loading..." : "Obtain Report"}
+          text={isLoading ? "Loading..." : "Download Report"}
           onClick={handleReportsButton}
           style={{ width: "100%" }}
           disabled={isLoading}

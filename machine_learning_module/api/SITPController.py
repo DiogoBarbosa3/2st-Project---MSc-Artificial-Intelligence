@@ -9,7 +9,7 @@ from machine_learning_module.api.services.WeekPredictionService import WeekPredi
 from machine_learning_module.api.services.StatsService import (stat_sales, stat_affluence)
 
 sitp_controller = APIRouter()
-DEFAULT_INPUT_DATASET_PATH = "./../artifacts/datasets/input_dataset.csv"
+DEFAULT_INPUT_DATASET_PATH = "machine_learning_module/artifacts/datasets/input_dataset.csv"
 
 
 

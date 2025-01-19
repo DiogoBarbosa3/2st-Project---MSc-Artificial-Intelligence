@@ -60,7 +60,7 @@ class GeneticShiftScheduler(IShiftScheduler):
         toolbox.register("select", tools.selTournament, tournsize=3)
 
         # 3. Create the Population
-        population = toolbox.population(n=100)
+        population = toolbox.population(n=50)
 
         offspring = [toolbox.clone(ind) for ind in population]
 
@@ -74,7 +74,7 @@ class GeneticShiftScheduler(IShiftScheduler):
         # 4. Run the Genetic Algorithm
         cxpb = Configuration.CROSSOVER_PROBABILITY
         mutpb = Configuration.MUTATION_PROBABILITY
-        ngen = 100
+        ngen = 50
         result = algorithms.eaSimple(
             population, toolbox, cxpb=cxpb, mutpb=mutpb, ngen=ngen, verbose=True
         )

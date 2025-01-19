@@ -5,6 +5,7 @@ import Sidebar from "./components/side-bar/Sidebar";
 import PredictItemsPage from "./pages/predict-items/PredictItemsPage";
 import StatisticsPage from "./pages/statistics/StatisticsPage";
 import {initializeConfig} from "./services/ConfigService";
+import ReportsPage from "./pages/reports-page/ReportsPage";
 import './App.css'
 
 initializeConfig(
@@ -25,12 +26,17 @@ const App: React.FC = () => {
             element={<GenerateSchedulePage/>}
           />
           <Route
+            path="/reports"
+            element={<ReportsPage/>}
+          />
+          <Route
             path="/predict"
             element={<PredictItemsPage/>}
           />
           <Route
             path="/statistics"
-            element={<StatisticsPage/>}/>
+            element={<StatisticsPage/>}
+          />
         </Routes>
       </div>
     </Router>

@@ -1,39 +1,48 @@
 import {appConfig} from "./ConfigService";
 import {SchedulesDTO} from "../dtos/Schedule";
 
-export const sendFile = async (year: string, week: string, file: File): Promise<{ blob: Blob; filename: string }> => {
+/**
+ * Fetches a schedule report from the server and returns a Blob.
+ *
+ * @param year - The year of the schedule (e.g., 2025).
+ * @param week - The week of the schedule (1-53).
+ * @param reportType - The type of report ("simple" or "employees").
+ * @returns A Blob containing the report file.
+ * @throws An error if the request fails.
+ */
+export async function fetchScheduleReport(
+  year: number,
+  week: number,
+  reportType: string
+): Promise<Blob> {
   const baseURL = <string>appConfig.SchedulingApi;
-  const formData = new FormData();
+  const endpoint = `${baseURL}/schedule-week/${year}/${week}/reports/${reportType}`;
 
-  // Append file and other data to formData
-  formData.append("file", file);
+  try {
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: {
+        "Accept": "text/plain", // Ensure the server knows the client expects text
+      },
+    });
 
-  const response = await fetch(`${baseURL}/schedule-week/${year}/${week}`, {
-    method: "POST",
-    body: formData,
-  });
-
-  if (!response.ok) {
-    const errorMessage = await response.text(); // Get error details from the response
-    throw new Error(errorMessage || "Network response was not ok");
-  }
-
-  const contentDisposition = response.headers.get("content-disposition");
-  let filename = "downloaded-file.csv"; // Default filename
-
-  if (contentDisposition && contentDisposition.includes("filename=")) {
-    const matches = contentDisposition.match(/filename="?([^"]+)"?/);
-    if (matches && matches[1]) {
-      filename = matches[1];
+    if (!response.ok) {
+      throw new Error(`Failed to fetch report: ${response.status} ${response.statusText}`);
     }
+
+    const textData = await response.text();
+
+    // Convert text to Blob
+    return new Blob([textData], { type: "text/plain" });
+  } catch (error) {
+    console.error("Error fetching schedule report:", error);
+    throw error; // Propagate error for caller to handle
   }
-
-  const blob = await response.blob();
-  return { blob, filename };
-};
+}
 
 
-export const sendFile2 = async (year: string, week: string, file: File): Promise<SchedulesDTO> => {
+
+export const sendFile = async (year: string, week: string, file: File): Promise<SchedulesDTO> => {
   const baseURL = <string>appConfig.SchedulingApi;
   const formData = new FormData();
 
@@ -110,6 +119,7 @@ export const downloadScheduleCSV = async (
 
 export const mockSendFile = async (year: string, week: string, file: File): Promise<SchedulesDTO> => {
   return {
+    solution_fitness: 5,
     schedules: [
       {
         store_id: "1",

@@ -20,7 +20,7 @@ DEFAULT_OUTPUT_FILE_NAME = "final_data"
 class DataProcessorRunner:
 
     def multiple_n_features_selection_run(self):
-        time_series_data = self.get_time_series_data("../artifacts/datasets/time_series_data_with_lot_of_features.csv")
+        time_series_data = self.get_time_series_data("machine_learning_module/artifacts/datasets/time_series_data_with_lot_of_features.csv")
 
         print("=== Running the processing for different values of n_features_to_select ===")
         print("Values of n_features_to_select: [5, 7, 10, 15]")
@@ -45,7 +45,7 @@ class DataProcessorRunner:
             for future in concurrent.futures.as_completed(futures):
                 n_features = future.result()[0]
                 final_data = future.result()[1]
-                save_dataframe_to_csv(f"./../artifacts/datasets/{n_features}_features_data", final_data)
+                save_dataframe_to_csv(f"machine_learning_module/artifacts/datasets/{n_features}_features_data", final_data)
 
     def get_time_series_data(self, file_path=DEFAULT_TIME_SERIES_DATA_PATH):
         try:
@@ -77,7 +77,7 @@ class DataProcessorRunner:
         time_series_eda_performer = TimeSeriesEdaPerformer(time_series_data)
         after_time_series_eda_performer = time_series_eda_performer.perform_time_series_eda()
 
-        save_dataframe_to_csv("./../artifacts/time_series_data", after_time_series_eda_performer)
+        save_dataframe_to_csv("machine_learning_module/artifacts/time_series_data", after_time_series_eda_performer)
 
     @staticmethod
     def perform_historical_data_preprocessing(after_eda_data):
@@ -85,7 +85,7 @@ class DataProcessorRunner:
         pre_processed_historical_data = historical_data_pre_processor.perform_preprocessing()
 
         # Save the excluded data as it will be useful for the API module
-        save_dataframe_to_csv("./../artifacts/datasets/july_to_december2024data",
+        save_dataframe_to_csv("machine_learning_module/artifacts/datasets/july_to_december2024data",
                               historical_data_pre_processor.get_excluded_data())
         return pre_processed_historical_data
 
@@ -110,3 +110,4 @@ class DataProcessorRunner:
 if __name__ == "__main__":
     processor = DataProcessorRunner()
     processor.multiple_n_features_selection_run()
+    # processor.run_initial_process()
